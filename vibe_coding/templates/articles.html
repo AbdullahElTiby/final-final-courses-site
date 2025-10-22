@@ -1,0 +1,235 @@
+{% extends "layout.html" %}
+
+{% block title %}Articles - Talent Scope{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12">
+    <div class="container mx-auto px-4 max-w-7xl">
+        <!-- Header Section -->
+        <div class="text-center mb-12 fade-in">
+            <div class="inline-block">
+                <span class="bg-red-100 text-red-600 px-4 py-2 rounded-full text-sm font-semibold mb-4 inline-block">
+                    <i class="fas fa-newspaper mr-2"></i><span data-translate="knowledge_hub">Knowledge Hub</span>
+                </span>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+                <span data-translate="articles_title">Expert Insights & Articles</span>
+            </h1>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto" data-translate="articles_subtitle">
+                Discover practical advice, best practices, and in-depth explanations on career growth, certifications, and organizational strategies inspired by real learner questions.
+            </p>
+        </div>
+
+        <!-- Featured Article -->
+        {% if featured_article %}
+        <div class="mb-12 slide-in-left">
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
+                <div class="md:flex">
+                    <div class="md:w-1/2">
+                        {% if featured_article.image_url %}
+                        <img src="{{ featured_article.image_url }}" alt="{{ featured_article.get_localized_title(language) }}" class="w-full h-64 md:h-full object-cover">
+                        {% else %}
+                        <div class="w-full h-64 md:h-full bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center">
+                            <i class="fas fa-newspaper text-white text-6xl"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="md:w-1/2 p-8">
+                        <div class="flex items-center mb-4">
+                            <span class="bg-red-100 text-red-600 px-3 py-1 rounded-full text-sm font-semibold mr-3" data-translate="featured">Featured</span>
+                            {% if featured_article.category %}
+                            <span class="bg-gray-100 text-gray-600 px-3 py-1 rounded-full text-sm">{{ featured_article.get_localized_category(language) }}</span>
+                            {% endif %}
+                        </div>
+                        <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-4">{{ featured_article.get_localized_title(language) }}</h2>
+                        <p class="text-gray-600 mb-6 line-clamp-3">{{ featured_article.get_localized_excerpt(language) or featured_article.get_localized_content(language)[:200] + '...' }}</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center text-sm text-gray-500">
+                                {% if featured_article.author %}
+                                <i class="fas fa-user mr-2"></i>
+                                <span>{{ featured_article.get_localized_author(language) }}</span>
+                                {% endif %}
+                                {% if featured_article.reading_time %}
+                                <span class="mx-3">•</span>
+                                <i class="fas fa-clock mr-1"></i>
+                                <span>{{ featured_article.reading_time }} {{ 'min read' if language == 'en' else 'دقيقة قراءة' }}</span>
+                                {% endif %}
+                            </div>
+                            <a href="{{ url_for('main.article_detail', id=featured_article.id) }}" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg font-medium transition-all duration-300 transform hover:scale-105" data-translate="read_more">
+                                Read More
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Filter Section -->
+        <div class="mb-8">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex flex-wrap gap-4 items-center">
+                    <div class="flex-1 min-w-[200px]">
+                        <input type="text" id="searchInput" placeholder="{{ 'Search articles...' if language == 'en' else 'البحث عن المقالات...' }}" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                    </div>
+                    <div class="flex gap-2 flex-wrap">
+                        <button class="category-filter px-4 py-2 rounded-lg border border-gray-300 hover:bg-red-50 hover:border-red-300 transition-all duration-300" data-category="all">
+                            {{ 'All' if language == 'en' else 'الكل' }}
+                        </button>
+                        {% for category in categories %}
+                        <button class="category-filter px-4 py-2 rounded-lg border border-gray-300 hover:bg-red-50 hover:border-red-300 transition-all duration-300" data-category="{{ category }}">
+                            {{ category }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Articles Grid -->
+        <div id="articlesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for article in articles %}
+            <article class="article-card bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2" data-category="{{ article.category or 'uncategorized' }}">
+                {% if article.image_url %}
+                <img src="{{ article.image_url }}" alt="{{ article.get_localized_title(language) }}" class="w-full h-48 object-cover">
+                {% else %}
+                <div class="w-full h-48 bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center">
+                    <i class="fas fa-newspaper text-white text-4xl"></i>
+                </div>
+                {% endif %}
+                <div class="p-6">
+                    <div class="flex items-center mb-3">
+                        {% if article.category %}
+                        <span class="bg-red-100 text-red-600 px-3 py-1 rounded-full text-xs font-semibold">
+                            {{ article.get_localized_category(language) }}
+                        </span>
+                        {% endif %}
+                        {% if article.featured %}
+                        <span class="bg-yellow-100 text-yellow-600 px-3 py-1 rounded-full text-xs font-semibold ml-2" data-translate="featured">Featured</span>
+                        {% endif %}
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3 line-clamp-2">{{ article.get_localized_title(language) }}</h3>
+                    <p class="text-gray-600 mb-4 line-clamp-3">{{ article.get_localized_excerpt(language) or article.get_localized_content(language)[:150] + '...' }}</p>
+                    
+                    {% if article.get_tag_list(language) %}
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        {% for tag in article.get_tag_list(language) %}
+                        <span class="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs">#{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                        {% if article.author %}
+                        <div class="flex items-center">
+                            <i class="fas fa-user mr-2"></i>
+                            <span>{{ article.get_localized_author(language) }}</span>
+                        </div>
+                        {% endif %}
+                        {% if article.reading_time %}
+                        <div class="flex items-center">
+                            <i class="fas fa-clock mr-1"></i>
+                            <span>{{ article.reading_time }} {{ 'min' if language == 'en' else 'دقيقة' }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-500">
+                            {{ article.published_at.strftime('%b %d, %Y') if language == 'en' else article.published_at.strftime('%d %b %Y') }}
+                        </span>
+                        <a href="{{ url_for('main.article_detail', id=article.id) }}" class="text-red-600 hover:text-red-700 font-medium transition-colors duration-300">
+                            {{ 'Read More →' if language == 'en' else 'اقرأ المزيد →' }}
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <!-- No Articles Message -->
+        {% if not articles %}
+        <div class="text-center py-12">
+            <i class="fas fa-newspaper text-gray-300 text-6xl mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-600 mb-2" data-translate="no_articles">No articles found</h3>
+            <p class="text-gray-500" data-translate="no_articles_desc">Check back later for new content.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    .line-clamp-3 {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    .category-filter.active {
+        background-color: #dc2626;
+        color: white;
+        border-color: #dc2626;
+    }
+    
+    .article-card.hidden {
+        display: none;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const categoryFilters = document.querySelectorAll('.category-filter');
+    const articleCards = document.querySelectorAll('.article-card');
+    
+    // Set initial active filter
+    categoryFilters[0].classList.add('active');
+    
+    // Search functionality
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        filterArticles();
+    });
+    
+    // Category filter functionality
+    categoryFilters.forEach(filter => {
+        filter.addEventListener('click', function() {
+            // Remove active class from all filters
+            categoryFilters.forEach(f => f.classList.remove('active'));
+            // Add active class to clicked filter
+            this.classList.add('active');
+            filterArticles();
+        });
+    });
+    
+    function filterArticles() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const activeCategory = document.querySelector('.category-filter.active').dataset.category;
+        
+        articleCards.forEach(card => {
+            const title = card.querySelector('h3').textContent.toLowerCase();
+            const excerpt = card.querySelector('p').textContent.toLowerCase();
+            const category = card.dataset.category;
+            
+            const matchesSearch = title.includes(searchTerm) || excerpt.includes(searchTerm);
+            const matchesCategory = activeCategory === 'all' || category === activeCategory;
+            
+            if (matchesSearch && matchesCategory) {
+                card.classList.remove('hidden');
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

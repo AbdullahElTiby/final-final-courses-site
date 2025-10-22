@@ -1,0 +1,1431 @@
+{% extends "layout.html" %}
+
+{% block title %}Courses - Talent Scope{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Line clamp styles */
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Responsive Table Styles */
+@media (max-width: 1023px) {
+    /* Hide desktop table on tablets and mobile */
+    .lg\:block {
+        display: none !important;
+    }
+    
+    /* Show mobile card view */
+    .lg\:hidden {
+        display: block !important;
+    }
+}
+
+/* Medium tablet optimization */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .course-table-row {
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .grid-cols-2 {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+}
+
+/* Small mobile optimization */
+@media (max-width: 640px) {
+    .space-y-4 > * + * {
+        margin-top: 1rem;
+    }
+    
+    .course-table-row {
+        margin-bottom: 1rem;
+    }
+    
+    .grid-cols-2 {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+    
+    .col-span-2 {
+        grid-column: span 1;
+    }
+}
+
+/* Ensure table doesn't overflow on large screens */
+@media (min-width: 1024px) {
+    .min-w-full {
+        min-width: 100%;
+    }
+    
+    /* Prevent horizontal scroll */
+    .overflow-x-auto {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    /* Ensure table is fully visible */
+    .table-container {
+        width: 100%;
+        overflow-x: auto;
+    }
+    
+    /* Make table columns responsive */
+    .course-table {
+        table-layout: fixed;
+        width: 100%;
+    }
+    
+    .course-table th,
+    .course-table td {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    /* Set specific column widths */
+    .course-table th:nth-child(1),
+    .course-table td:nth-child(1) { width: 25%; } /* Course title */
+    .course-table th:nth-child(2),
+    .course-table td:nth-child(2) { width: 12%; } /* Category */
+    .course-table th:nth-child(3),
+    .course-table td:nth-child(3) { width: 8%; }  /* Students */
+    .course-table th:nth-child(4),
+    .course-table td:nth-child(4) { width: 10%; } /* Price */
+    .course-table th:nth-child(5),
+    .course-table td:nth-child(5) { width: 12%; } /* City */
+    .course-table th:nth-child(6),
+    .course-table td:nth-child(6) { width: 15%; } /* Schedule */
+    .course-table th:nth-child(7),
+    .course-table td:nth-child(7) { width: 10%; } /* Status */
+    .course-table th:nth-child(8),
+    .course-table td:nth-child(8) { width: 8%; }  /* Actions */
+}
+
+/* Improve touch targets on mobile */
+@media (max-width: 1023px) {
+    .interactive-rating-table .star {
+        padding: 2px;
+        font-size: 14px;
+    }
+    
+    .course-table-row {
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+    
+    .course-table-row:active {
+        background-color: #f9fafb;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+{% set user_id = session.get('user_id') %}
+{% set current_lang = session.get('language', 'en') %}
+
+{% set translations = {
+    'en': {
+        'continue': 'Continue',
+        'preview': 'Preview',
+        'enroll': 'Enroll',
+        'start': 'Start',
+        'course_schedule': 'Course Schedule',
+        'progress': 'Progress',
+        'students': 'students',
+        'only_left': 'Only {count} left!',
+        'enrolled': 'Enrolled',
+        'course': 'Course',
+        'category': 'Category',
+        'price': 'Price',
+        'city': 'City',
+        'status': 'Status',
+        'actions': 'Actions'
+    },
+    'ar': {
+        'continue': 'متابعة',
+        'preview': 'معاينة',
+        'enroll': 'التسجيل',
+        'start': 'ابدأ',
+        'course_schedule': 'جدول الدورة',
+        'progress': 'التقدم',
+        'students': 'طالب',
+        'only_left': 'متبقي {count} فقط!',
+        'enrolled': 'مسجل',
+        'course': 'الدورة',
+        'category': 'الفئة',
+        'price': 'السعر',
+        'city': 'المدينة',
+        'status': 'الحالة',
+        'actions': 'الإجراءات'
+    }
+} %}
+{% set category_emojis = {
+    'Web Development': '🌐',
+    'Python': '🐍',
+    'AI & ML': '🤖',
+    'Mobile Development': '📱',
+    'Programming': '💻',
+    'Data Science': '📊',
+    'JavaScript': '⚡',
+    'React': '⚛️',
+    'Node.js': '🟢',
+    'Database': '🗄️',
+    'DevOps': '🔧',
+    'Security': '🔒',
+    'Design': '🎨',
+    'Blockchain': '⛓️',
+    'Game Development': '🎮'
+} %}
+
+{% macro get_course_emoji(category) %}
+    {{ category_emojis.get(category, '📚') }}
+{% endmacro %}
+
+<section class="py-12 bg-gradient-to-br from-gray-50 to-gray-100">
+    <div class="container mx-auto px-4 max-w-7xl">
+        <!-- Header Section -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+                <span data-translate="courses">Our Courses</span>
+            </h1>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto" data-translate="chooseCourses">
+                Choose from our comprehensive selection of coding courses designed to accelerate your career growth.
+            </p>
+            
+            <!-- Search Bar -->
+            <div class="max-w-2xl mx-auto mt-8">
+                <div class="relative">
+                    <input
+                        type="text"
+                        id="courseSearch"
+                        class="w-full px-5 py-3 pr-12 text-gray-700 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                        placeholder="Search for courses..."
+                        data-translate-placeholder="search_placeholder"
+                    >
+                    <button
+                        id="searchBtn"
+                        class="absolute right-2 top-1/2 transform -translate-y-1/2 p-2 text-gray-500 hover:text-red-600 focus:outline-none"
+                    >
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- View Toggle Button -->
+            <div class="flex justify-center mt-8">
+                <div class="bg-white rounded-lg p-1 inline-flex shadow-md">
+                    <button id="cardViewBtn" class="view-toggle-btn active px-4 py-2 rounded-md text-sm font-medium transition-all duration-200">
+                        <i class="fas fa-th-large mr-2"></i>
+                        <span data-translate="card_view">Card View</span>
+                    </button>
+                    <button id="tableViewBtn" class="view-toggle-btn px-4 py-2 rounded-md text-sm font-medium transition-all duration-200">
+                        <i class="fas fa-table mr-2"></i>
+                        <span data-translate="table_view">Table View</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Filter Sidebar -->
+            <div class="lg:w-80 flex-shrink-0">
+                <div class="sidebar">
+                    <div class="sidebar-header">
+                        <h2 class="sidebar-title" data-translate="filters">Filters</h2>
+                        <button class="clear-btn" onclick="clearAllFilters()" data-translate="clear_all">Clear All</button>
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div class="filter-group active">
+                        <div class="filter-title" onclick="toggleFilterGroup(this)">
+                            <span data-translate="categories">Categories</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="filter-content">
+                            <label class="checkbox-item">
+                                <input type="checkbox" data-category="all" checked onchange="applyFilters()">
+                                <span class="checkbox-custom"></span>
+                                <span class="checkbox-label"><span data-translate="all_courses">All Courses</span></span>
+                            </label>
+                            {% for category, count in category_counts.items() %}
+                            <label class="checkbox-item">
+                                <input type="checkbox" data-category="{{ category }}" onchange="applyFilters()">
+                                <span class="checkbox-custom"></span>
+                                <span class="checkbox-label">{{ category }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Price Range -->
+                    <div class="filter-group active">
+                        <div class="filter-title" onclick="toggleFilterGroup(this)">
+                            <span data-translate="price_range">Price Range</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="filter-content">
+                            <div class="range-container">
+                                <div class="range-values">
+                                    <span id="minPrice">$0</span>
+                                    <span id="maxPrice">$500+</span>
+                                </div>
+                                <input type="range" min="0" max="500" value="500" class="range-slider" id="priceRange" oninput="updatePriceRange(this.value); applyFilters()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rating Filter -->
+                    <div class="filter-group">
+                        <div class="filter-title" onclick="toggleFilterGroup(this)">
+                            <span data-translate="rating">Rating</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="filter-content">
+                            <label class="checkbox-item">
+                                <input type="checkbox" data-rating="4.5" onchange="applyFilters()">
+                                <span class="checkbox-custom"></span>
+                                <span class="checkbox-label"><span data-translate="rating_4_5_up">4.5 & Up</span></span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" data-rating="4.0" onchange="applyFilters()">
+                                <span class="checkbox-custom"></span>
+                                <span class="checkbox-label"><span data-translate="rating_4_0_up">4.0 & Up</span></span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" data-rating="3.5" onchange="applyFilters()">
+                                <span class="checkbox-custom"></span>
+                                <span class="checkbox-label"><span data-translate="rating_3_5_up">3.5 & Up</span></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Level Filter -->
+                    <div class="filter-group">
+                        <div class="filter-title" onclick="toggleFilterGroup(this)">
+                            <span data-translate="level">Level</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="filter-content">
+                            {% for level, count in {}.items() %}
+                            <label class="checkbox-item">
+                                <input type="checkbox" data-level="{{ level }}" onchange="applyFilters()">
+                                <span class="checkbox-custom"></span>
+                                <span class="checkbox-label">{{ level }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <button class="apply-btn" onclick="applyFilters()" data-translate="apply_filters">Apply Filters</button>
+                </div>
+            </div>
+
+            <!-- Courses Grid -->
+            <div class="flex-1">
+                <div id="coursesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for course in courses %}
+            {% set is_enrolled = false %}
+            {% if user_id %}
+                {% for enrollment in course.enrollments %}
+                    {% if enrollment.user_id == user_id %}
+                        {% set is_enrolled = true %}
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+            {% set spots_left = (course.max_students or 50) - (course.students_count or 0) %}
+            {% set is_limited = spots_left <= 10 and spots_left > 0 %}
+            {% set course_title = course.get_localized_title(current_lang) %}
+            {% set course_description = course.get_localized_description(current_lang) %}
+            {% set course_category = course.get_localized_category(current_lang) %}
+            <article class="insight-card bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2" data-category="{{ course_category or 'Programming' }}" data-course-id="{{ course.id }}">
+                {% if course.image_url %}
+                <img src="{{ course.image_url }}" alt="{{ course_title }}" class="w-full h-48 object-cover">
+                {% else %}
+                <div class="w-full h-48 bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center">
+                    <i class="fas fa-graduation-cap text-white text-4xl"></i>
+                </div>
+                {% endif %}
+                <div class="p-6">
+                    <div class="flex items-center mb-3">
+                        {% if course_category %}
+                        <span class="bg-red-100 text-red-600 px-2 py-1 rounded-full text-xs font-semibold course-category" data-translate="course_category">{{ course_category }}</span>
+                        {% endif %}
+                        {% if is_enrolled %}
+                        <span class="bg-green-100 text-green-600 px-2 py-1 rounded-full text-xs font-semibold ml-2">{{ translations[current_lang].enrolled }}</span>
+                        {% endif %}
+                        {% if is_limited %}
+                        <span class="bg-red-100 text-red-600 px-2 py-1 rounded-full text-xs font-semibold ml-2">
+                            <i class="fas fa-fire mr-1"></i>{{ translations[current_lang].only_left.format(count=spots_left) }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3 line-clamp-2 course-title" data-translate="course_title">{{ course_title }}</h3>
+                    <p class="text-gray-600 mb-4 line-clamp-3 course-description" data-translate="course_description">{{ course_description }}</p>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center text-sm text-gray-500">
+                            <i class="fas fa-users mr-1"></i>
+                            <span>{{ course.students_count or '0' }} {{ translations[current_lang].students }}</span>
+                            {% if course.rating %}
+                            <span class="mx-2">•</span>
+                            <i class="fas fa-star mr-1 text-yellow-400"></i>
+                            <span>{{ course.rating }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="text-lg font-bold text-gray-900" data-price="{{ course.price }}">
+                            ${{ "%.2f"|format(course.price) }}
+                            {% if course.original_price and course.original_price > course.price %}
+                            <span class="text-sm text-gray-500 line-through ml-1">${{ "%.2f"|format(course.original_price) }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <!-- Progress Indicator (if enrolled) -->
+                    {% if is_enrolled %}
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                <span data-translate="progress">Progress</span>
+                                <span>{{ course.progress or 25 }}%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-red-600 h-2 rounded-full transition-all duration-300" style="width: {{ course.progress or 25 }}%"></div>
+                            </div>
+                        </div>
+                    {% endif %}
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center text-sm text-gray-500">
+                            {% if course.created_at %}
+                            <i class="fas fa-calendar mr-1"></i>
+                            <span>{{ course.created_at.strftime('%Y-%m-%d') }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="flex gap-2">
+                            {% if is_enrolled %}
+                                <a href="{{ url_for('courses.course_detail', id=course.id) }}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm">
+                                    <i class="fas fa-play mr-1"></i>
+                                    {{ translations[current_lang].continue }}
+                                </a>
+                            {% else %}
+                                {% if user_id %}
+                                    <a href="{{ url_for('courses.enroll_course', course_id=course.id) }}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm">
+                                        <i class="fas fa-graduation-cap mr-1"></i>
+                                        {{ translations[current_lang].enroll }}
+                                    </a>
+                                {% else %}
+                                    <a href="{{ url_for('main.login') }}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm">
+                                        <i class="fas fa-user-plus mr-1"></i>
+                                        {{ translations[current_lang].start }}
+                                    </a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+                </div>
+                
+                <!-- Table View (Hidden by default) -->
+                <div id="coursesTable" class="hidden">
+                    <!-- Desktop Table View -->
+                    <div class="hidden lg:block bg-white rounded-lg shadow-lg overflow-hidden">
+                        <div class="table-container">
+                            <table class="course-table w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ translations[current_lang].course }}</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ translations[current_lang].category }}</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ translations[current_lang].students }}</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ translations[current_lang].price }}</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ translations[current_lang].city }}</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ translations[current_lang].course_schedule }}</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ translations[current_lang].status }}</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ translations[current_lang].actions }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    {% for course in courses %}
+                                    {% set is_enrolled = false %}
+                                    {% if user_id %}
+                                        {% for enrollment in course.enrollments %}
+                                            {% if enrollment.user_id == user_id %}
+                                                {% set is_enrolled = true %}
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% endif %}
+                                    {% set spots_left = (course.max_students or 50) - (course.students_count or 0) %}
+                                    {% set is_limited = spots_left <= 10 and spots_left > 0 %}
+                                    {% set course_title = course.get_localized_title(current_lang) %}
+                                    {% set course_description = course.get_localized_description(current_lang) %}
+                                    {% set course_category = course.get_localized_category(current_lang) %}
+                                    <tr class="course-table-row hover:bg-gray-50 transition-colors" data-category="{{ course_category or 'Programming' }}" data-course-id="{{ course.id }}">
+                                        <td class="px-4 py-3 whitespace-nowrap">
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-900 truncate max-w-xs course-title" data-translate="course_title">{{ course_title }}</div>
+                                                <div class="text-xs text-gray-500 truncate max-w-xs course-description" data-translate="course_description">{{ course_description[:30] }}{% if course_description|length > 30 %}...{% endif %}</div>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 course-category" data-translate="course_category">
+                                                {{ course_category or 'Programming' }}
+                                            </span>
+                                        </td>
+
+                                        <td class="px-4 py-3 whitespace-nowrap text-xs text-gray-900">
+                                            <div class="flex items-center">
+                                                <i class="fas fa-users mr-1 text-gray-400"></i>
+                                                {{ course.students_count or '0' }}
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3 whitespace-nowrap">
+                                            <div class="text-xs text-gray-900">
+                                                <span class="font-semibold">${{ "%.2f"|format(course.price) }}</span>
+                                                {% if course.original_price and course.original_price > course.price %}
+                                                    <span class="text-xs text-gray-500 line-through ml-1">${{ "%.2f"|format(course.original_price) }}</span>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3 whitespace-nowrap">
+                                            <div class="text-xs text-gray-900">
+                                                {% if course.dates %}
+                                                    {% for date in course.dates[:1] %}
+                                                        {% if date.get_localized_location(current_lang) %}
+                                                            <div class="flex items-center">
+                                                                <i class="fas fa-map-marker-alt mr-1 text-gray-400"></i>
+                                                                <span>{{ date.get_localized_location(current_lang) }}</span>
+                                                            </div>
+                                                        {% elif course.cities %}
+                                                            {% for city in course.cities[:1] %}
+                                                                {% if city.is_active %}
+                                                                    <div class="flex items-center">
+                                                                        <i class="fas fa-map-marker-alt mr-1 text-gray-400"></i>
+                                                                        <span>{{ city.get_localized_city_name(current_lang) }}</span>
+                                                                    </div>
+                                                                {% endif %}
+                                                            {% endfor %}
+                                                        {% else %}
+                                                            <span class="text-gray-400">Online</span>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                    {% if course.dates|length > 1 %}
+                                                        <div class="text-xs text-gray-500">+{{ course.dates|length - 1 }} more locations</div>
+                                                    {% elif course.cities and course.cities|length > 1 %}
+                                                        <div class="text-xs text-gray-500">+{{ course.cities|length - 1 }} more cities</div>
+                                                    {% endif %}
+                                                {% elif course.cities %}
+                                                    {% for city in course.cities[:1] %}
+                                                        {% if city.is_active %}
+                                                            <div class="flex items-center">
+                                                                <i class="fas fa-map-marker-alt mr-1 text-gray-400"></i>
+                                                                <span>{{ city.get_localized_city_name(current_lang) }}</span>
+                                                            </div>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                    {% if course.cities|length > 1 %}
+                                                        <div class="text-xs text-gray-500">+{{ course.cities|length - 1 }} more</div>
+                                                    {% endif %}
+                                                {% else %}
+                                                    <span class="text-gray-400">Online</span>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="text-xs text-gray-900">
+                                                {% if course.dates %}
+                                                    {% for date in course.dates[:1] %}
+                                                        {% if date.start_date %}
+                                                            <div class="flex items-center">
+                                                                <i class="fas fa-calendar mr-1 text-gray-400"></i>
+                                                                <span>
+                                                                    {{ date.start_date.strftime('%Y-%m-%d') }}
+                                                                </span>
+                                                            </div>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                    {% if course.dates|length > 1 %}
+                                                        <div class="text-xs text-gray-500">+{{ course.dates|length - 1 }} more</div>
+                                                    {% endif %}
+                                                {% elif course.schedule %}
+                                                    <div class="flex items-center">
+                                                        <i class="fas fa-clock mr-1 text-gray-400"></i>
+                                                        <span>{{ course.schedule }}</span>
+                                                    </div>
+                                                {% else %}
+                                                    <span class="text-gray-400">Flexible</span>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3 whitespace-nowrap">
+                                            {% if is_limited %}
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                                                    <i class="fas fa-fire mr-1"></i>{{ spots_left }} left
+                                                </span>
+                                            {% elif is_enrolled %}
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                                    <i class="fas fa-check mr-1"></i>Enrolled
+                                                </span>
+                                            {% else %}
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                                                    Available
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-xs font-medium">
+                                            {% if user_id %}
+                                                {% if not is_enrolled %}
+                                                    <a href="{{ url_for('courses.enroll_course', course_id=course.id) }}" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs font-medium inline-block text-center">
+                                                        {% if current_lang == 'ar' %}سجل{% else %}Enroll{% endif %}
+                                                    </a>
+                                                {% else %}
+                                                    <a href="{{ url_for('courses.course_detail', id=course.id) }}" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-xs font-medium inline-block text-center">
+                                                        {% if current_lang == 'ar' %}متابعة{% else %}Continue{% endif %}
+                                                    </a>
+                                                {% endif %}
+                                            {% else %}
+                                                <a href="{{ url_for('main.login') }}" class="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded text-xs font-medium inline-block text-center">
+                                                    {% if current_lang == 'ar' %}سجل{% else %}Enroll{% endif %}
+                                                </a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Card View (Responsive Table) -->
+                    <div class="lg:hidden space-y-4">
+                        {% for course in courses %}
+                        {% set is_enrolled = false %}
+                        {% if user_id %}
+                            {% for enrollment in course.enrollments %}
+                                {% if enrollment.user_id == user_id %}
+                                    {% set is_enrolled = true %}
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                        {% set spots_left = (course.max_students or 50) - (course.students_count or 0) %}
+                        {% set is_limited = spots_left <= 10 and spots_left > 0 %}
+                        {% set course_title = course.get_localized_title(current_lang) %}
+                        {% set course_description = course.get_localized_description(current_lang) %}
+                        {% set course_category = course.get_localized_category(current_lang) %}
+                        
+                        <article class="insight-card bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2" data-category="{{ course_category or 'Programming' }}" data-course-id="{{ course.id }}">
+                            {% if course.image_url %}
+                            <img src="{{ course.image_url }}" alt="{{ course_title }}" class="w-full h-48 object-cover">
+                            {% else %}
+                            <div class="w-full h-48 bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center">
+                                <i class="fas fa-graduation-cap text-white text-4xl"></i>
+                            </div>
+                            {% endif %}
+                            <div class="p-6">
+                                <div class="flex items-center mb-3">
+                                    {% if course_category %}
+                                    <span class="bg-red-100 text-red-600 px-2 py-1 rounded-full text-xs font-semibold course-category" data-translate="course_category">{{ course_category }}</span>
+                                    {% endif %}
+                                    {% if is_enrolled %}
+                                    <span class="bg-green-100 text-green-600 px-2 py-1 rounded-full text-xs font-semibold ml-2">{{ translations[current_lang].enrolled }}</span>
+                                    {% endif %}
+                                    {% if is_limited %}
+                                    <span class="bg-red-100 text-red-600 px-2 py-1 rounded-full text-xs font-semibold ml-2">
+                                        <i class="fas fa-fire mr-1"></i>{{ translations[current_lang].only_left.format(count=spots_left) }}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-800 mb-3 line-clamp-2 course-title" data-translate="course_title">{{ course_title }}</h3>
+                                <p class="text-gray-600 mb-4 line-clamp-3 course-description" data-translate="course_description">{{ course_description }}</p>
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="flex items-center text-sm text-gray-500">
+                                        <i class="fas fa-users mr-1"></i>
+                                        <span>{{ course.students_count or '0' }} {{ translations[current_lang].students }}</span>
+                                        {% if course.rating %}
+                                        <span class="mx-2">•</span>
+                                        <i class="fas fa-star mr-1 text-yellow-400"></i>
+                                        <span>{{ course.rating }}</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="text-lg font-bold text-gray-900" data-price="{{ course.price }}">
+                                        ${{ "%.2f"|format(course.price) }}
+                                        {% if course.original_price and course.original_price > course.price %}
+                                        <span class="text-sm text-gray-500 line-through ml-1">${{ "%.2f"|format(course.original_price) }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <!-- Progress Indicator (if enrolled) -->
+                                {% if is_enrolled %}
+                                    <div class="mb-4">
+                                        <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                            <span data-translate="progress">Progress</span>
+                                            <span>{{ course.progress or 25 }}%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-red-600 h-2 rounded-full transition-all duration-300" style="width: {{ course.progress or 25 }}%"></div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center text-sm text-gray-500">
+                                        {% if course.created_at %}
+                                        <i class="fas fa-calendar mr-1"></i>
+                                        <span>{{ course.created_at.strftime('%Y-%m-%d') }}</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex gap-2">
+                                        {% if is_enrolled %}
+                                            <a href="{{ url_for('courses.course_detail', id=course.id) }}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm">
+                                                <i class="fas fa-play mr-1"></i>
+                                                {{ translations[current_lang].continue }}
+                                            </a>
+                                        {% else %}
+                                            {% if user_id %}
+                                                <a href="{{ url_for('courses.enroll_course', course_id=course.id) }}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm">
+                                                    <i class="fas fa-graduation-cap mr-1"></i>
+                                                    {{ translations[current_lang].enroll }}
+                                                </a>
+                                            {% else %}
+                                                <a href="{{ url_for('main.login') }}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm">
+                                                    <i class="fas fa-user-plus mr-1"></i>
+                                                    {{ translations[current_lang].start }}
+                                                </a>
+                                            {% endif %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                {% if not courses %}
+                <div class="text-center py-12">
+                    <i class="fas fa-graduation-cap text-gray-300 text-6xl mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-600 mb-2" data-translate="no_courses">No courses found</h3>
+                    <p class="text-gray-500" data-translate="no_courses_desc">Check back later for new courses.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+// Search functionality
+function initializeSearch() {
+    const searchInput = document.getElementById('courseSearch');
+    const searchBtn = document.getElementById('searchBtn');
+    
+    // Initialize search with URL parameters if present
+    const urlParams = new URLSearchParams(window.location.search);
+    const searchQuery = urlParams.get('search');
+    if (searchQuery) {
+        searchInput.value = searchQuery;
+        performSearch(searchQuery);
+    }
+    
+    // Search on button click
+    searchBtn.addEventListener('click', () => {
+        performSearch(searchInput.value.trim());
+    });
+    
+    // Search on Enter key
+    searchInput.addEventListener('keyup', (e) => {
+        if (e.key === 'Enter') {
+            performSearch(searchInput.value.trim());
+        }
+    });
+    
+    // Real-time search as user types (with debounce)
+    let searchTimeout;
+    searchInput.addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            performSearch(searchInput.value.trim());
+        }, 300);
+    });
+}
+
+function performSearch(query) {
+    const courseCards = document.querySelectorAll('.insight-card');
+    const courseRows = document.querySelectorAll('.course-table-row');
+    
+    // Update URL with search parameter
+    const url = new URL(window.location);
+    if (query) {
+        url.searchParams.set('search', query);
+    } else {
+        url.searchParams.delete('search');
+    }
+    window.history.replaceState({}, '', url);
+    
+    // If no search query, show all courses
+    if (!query) {
+        courseCards.forEach(card => card.style.display = 'block');
+        courseRows.forEach(row => row.style.display = '');
+        hideNoResultsMessage();
+        return;
+    }
+    
+    // Convert query to lowercase for case-insensitive search
+    const lowerQuery = query.toLowerCase();
+    let visibleCardCount = 0;
+    let visibleRowCount = 0;
+    
+    // Filter cards
+    courseCards.forEach(card => {
+        const title = card.querySelector('h3')?.textContent.toLowerCase() || '';
+        const description = card.querySelector('p')?.textContent.toLowerCase() || '';
+        const category = card.querySelector('.bg-red-100')?.textContent.toLowerCase() || '';
+        
+        if (title.includes(lowerQuery) || description.includes(lowerQuery) || category.includes(lowerQuery)) {
+            card.style.display = 'block';
+            visibleCardCount++;
+        } else {
+            card.style.display = 'none';
+        }
+    });
+    
+    // Filter table rows
+    courseRows.forEach(row => {
+        const title = row.querySelector('td:first-child .text-sm')?.textContent.toLowerCase() || '';
+        const description = row.querySelector('td:first-child .text-xs')?.textContent.toLowerCase() || '';
+        const category = row.querySelector('td:nth-child(2) span')?.textContent.toLowerCase() || '';
+        
+        if (title.includes(lowerQuery) || description.includes(lowerQuery) || category.includes(lowerQuery)) {
+            row.style.display = '';
+            visibleRowCount++;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+    
+    // Show/hide no results message
+    if (visibleCardCount === 0 && visibleRowCount === 0) {
+        showNoResultsMessage(query);
+    } else {
+        hideNoResultsMessage();
+    }
+}
+
+function showNoResultsMessage(query) {
+    const coursesGrid = document.getElementById('coursesGrid');
+    const coursesTable = document.querySelector('#coursesTable tbody');
+    
+    // Remove existing message if any
+    hideNoResultsMessage();
+    
+    const currentLang = localStorage.getItem('language') || 'en';
+    const noResultsText = currentLang === 'ar'
+        ? `لم يتم العثور على دورات مطابقة لـ "${query}"`
+        : `No courses found matching "${query}"`;
+    
+    // Add message to card view
+    const cardMessage = document.createElement('div');
+    cardMessage.id = 'noSearchResultsCard';
+    cardMessage.className = 'col-span-full text-center py-16';
+    cardMessage.innerHTML = `
+        <i class="fas fa-search text-6xl text-gray-400 mb-4"></i>
+        <h3 class="text-2xl font-semibold text-gray-600 mb-2">${noResultsText}</h3>
+        <p class="text-gray-500">${currentLang === 'ar' ? 'حاول تعديل بحثك' : 'Try adjusting your search'}</p>
+    `;
+    coursesGrid.appendChild(cardMessage);
+    
+    // Add message to table view
+    const tableMessage = document.createElement('tr');
+    tableMessage.id = 'noSearchResultsTable';
+    tableMessage.innerHTML = `
+        <td colspan="8" class="px-6 py-16 text-center">
+            <i class="fas fa-search text-6xl text-gray-400 mb-4"></i>
+            <h3 class="text-2xl font-semibold text-gray-600 mb-2">${noResultsText}</h3>
+            <p class="text-gray-500">${currentLang === 'ar' ? 'حاول تعديل بحثك' : 'Try adjusting your search'}</p>
+        </td>
+    `;
+    coursesTable.appendChild(tableMessage);
+}
+
+function hideNoResultsMessage() {
+    const cardMessage = document.getElementById('noSearchResultsCard');
+    const tableMessage = document.getElementById('noSearchResultsTable');
+    
+    if (cardMessage) cardMessage.remove();
+    if (tableMessage) tableMessage.remove();
+}
+
+// Toggle filter groups
+function toggleFilterGroup(element) {
+    const group = element.parentElement;
+    group.classList.toggle('active');
+}
+
+// Clear all filters
+function clearAllFilters() {
+    document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+        checkbox.checked = false;
+    });
+    document.querySelector('#priceRange').value = 500;
+    document.querySelector('#maxPrice').textContent = '$500+';
+    applyFilters();
+}
+
+// Update price range display
+function updatePriceRange(value) {
+    document.querySelector('#maxPrice').textContent = '$' + value + '+';
+}
+
+// Apply filters
+function applyFilters() {
+    const courseCards = document.querySelectorAll('.insight-card');
+    const courseRows = document.querySelectorAll('.course-table-row');
+    const selectedCategories = Array.from(document.querySelectorAll('input[data-category]:checked')).map(cb => cb.dataset.category);
+    const maxPrice = parseFloat(document.querySelector('#priceRange').value);
+    const selectedRatings = Array.from(document.querySelectorAll('input[data-rating]:checked')).map(cb => parseFloat(cb.dataset.rating));
+    const selectedLevels = Array.from(document.querySelectorAll('input[data-level]:checked')).map(cb => cb.dataset.level);
+    
+    let visibleCardCount = 0;
+    let visibleRowCount = 0;
+    
+    // Filter cards
+    courseCards.forEach(card => {
+        let showCard = shouldShowItem(card, selectedCategories, maxPrice, selectedRatings, selectedLevels, 'card');
+        
+        card.style.display = showCard ? 'block' : 'none';
+        if (showCard) visibleCardCount++;
+    });
+    
+    // Filter table rows
+    courseRows.forEach(row => {
+        let showRow = shouldShowItem(row, selectedCategories, maxPrice, selectedRatings, selectedLevels, 'table');
+        
+        row.style.display = showRow ? '' : 'none';
+        if (showRow) visibleRowCount++;
+    });
+    
+    // Show/hide no courses message for cards
+    const coursesGrid = document.getElementById('coursesGrid');
+    const existingCardMessage = document.getElementById('noCoursesMessage');
+    
+    if (visibleCardCount === 0) {
+        if (!existingCardMessage) {
+            const currentLang = localStorage.getItem('language') || 'en';
+            const noCoursesMsg = document.createElement('div');
+            noCoursesMsg.id = 'noCoursesMessage';
+            noCoursesMsg.className = 'col-span-full text-center py-16';
+            noCoursesMsg.innerHTML = `
+                <i class="fas fa-search text-6xl text-gray-600 mb-4"></i>
+                <h3 class="text-2xl font-semibold mb-2">${translations[currentLang].no_courses_found || 'No courses found'}</h3>
+                <p class="text-gray-400">${translations[currentLang].try_adjusting_filters || 'Try adjusting your filters'}</p>
+            `;
+            coursesGrid.appendChild(noCoursesMsg);
+        }
+    } else {
+        if (existingCardMessage) {
+            existingCardMessage.remove();
+        }
+    }
+    
+    // Show/hide no courses message for table
+    const coursesTable = document.querySelector('#coursesTable tbody');
+    const existingTableMessage = document.getElementById('noTableCoursesMessage');
+    
+    if (visibleRowCount === 0) {
+        if (!existingTableMessage) {
+            const currentLang = localStorage.getItem('language') || 'en';
+            const noCoursesMsg = document.createElement('tr');
+            noCoursesMsg.id = 'noTableCoursesMessage';
+            noCoursesMsg.innerHTML = `
+                <td colspan="8" class="px-6 py-16 text-center">
+                    <i class="fas fa-search text-6xl text-gray-600 mb-4"></i>
+                    <h3 class="text-2xl font-semibold mb-2">${translations[currentLang].no_courses_found || 'No courses found'}</h3>
+                    <p class="text-gray-400">${translations[currentLang].try_adjusting_filters || 'Try adjusting your filters'}</p>
+                </td>
+            `;
+            coursesTable.appendChild(noCoursesMsg);
+        }
+    } else {
+        if (existingTableMessage) {
+            existingTableMessage.remove();
+        }
+    }
+    
+    // Animate apply button
+    const applyBtn = document.querySelector('.apply-btn');
+    const currentLang = localStorage.getItem('language') || 'en';
+    applyBtn.textContent = translations[currentLang].applied || 'Applied!';
+    applyBtn.style.background = '#4CAF50';
+    
+    setTimeout(() => {
+        applyBtn.textContent = translations[currentLang].apply_filters || 'Apply Filters';
+        applyBtn.style.background = '#e84545';
+    }, 1500);
+}
+
+// Helper function to determine if an item should be shown
+function shouldShowItem(item, selectedCategories, maxPrice, selectedRatings, selectedLevels, viewType) {
+    let showItem = true;
+    
+    // Category filter
+    if (selectedCategories.length > 0 && !selectedCategories.includes('all')) {
+        const itemCategory = item.dataset.category || '';
+        if (!selectedCategories.some(cat => itemCategory.toLowerCase().includes(cat.toLowerCase()))) {
+            showItem = false;
+        }
+    }
+    
+    // Price filter
+    let itemPrice = 0;
+    if (viewType === 'card') {
+        const priceElement = item.querySelector('[data-price]');
+        itemPrice = parseFloat(priceElement?.dataset.price || priceElement?.textContent?.replace('$', '') || '0');
+    } else {
+        const priceText = item.querySelector('td:nth-child(5) .font-semibold')?.textContent || '0';
+        itemPrice = parseFloat(priceText.replace('$', ''));
+    }
+    
+    if (itemPrice > maxPrice) {
+        showItem = false;
+    }
+    
+    // Rating filter
+    if (selectedRatings.length > 0) {
+        let itemRating = 0;
+        if (viewType === 'card') {
+            // Try to find rating in the new card structure
+            const ratingElement = item.querySelector('.fa-star').parentElement;
+            if (ratingElement) {
+                const ratingText = ratingElement.textContent.trim();
+                const ratingMatch = ratingText.match(/[\d.]+/);
+                if (ratingMatch) {
+                    itemRating = parseFloat(ratingMatch[0]);
+                }
+            }
+        } else {
+            const ratingText = item.querySelector('td:nth-child(3) .text-gray-900, td:nth-child(3) .dark\\:text-white')?.textContent || '0';
+            itemRating = parseFloat(ratingText.trim());
+        }
+        
+        if (!selectedRatings.some(rating => itemRating >= rating)) {
+            showItem = false;
+        }
+    }
+    
+    // Level filter (if level data is available)
+    if (selectedLevels.length > 0) {
+        const itemLevel = item.dataset.level || '';
+        if (!selectedLevels.includes(itemLevel)) {
+            showItem = false;
+        }
+    }
+    
+    return showItem;
+}
+
+// Interactive Rating System
+function initializeRatings() {
+    const ratingContainers = document.querySelectorAll('.interactive-rating');
+    
+    ratingContainers.forEach(container => {
+        const stars = container.querySelectorAll('.star');
+        const courseId = container.dataset.courseId;
+        const currentRating = parseFloat(container.dataset.currentRating) || 0;
+        const ratingValue = container.parentElement.querySelector('.rating-value');
+        
+        // Set initial star states
+        updateStarDisplay(stars, currentRating);
+        
+        // Add hover effects
+        stars.forEach((star, index) => {
+            star.addEventListener('mouseenter', () => {
+                highlightStars(stars, index + 1);
+            });
+            
+            star.addEventListener('click', () => {
+                const rating = index + 1;
+                submitRating(courseId, rating, stars, ratingValue, container);
+            });
+        });
+        
+        container.addEventListener('mouseleave', () => {
+            updateStarDisplay(stars, currentRating);
+        });
+    });
+}
+
+function updateStarDisplay(stars, rating) {
+    stars.forEach((star, index) => {
+        star.classList.remove('filled', 'hover', 'empty');
+        if (index < Math.floor(rating)) {
+            star.classList.add('filled');
+        } else if (index < rating && rating % 1 !== 0) {
+            star.classList.add('filled');
+            star.style.opacity = '0.7';
+        } else {
+            star.classList.add('empty');
+        }
+    });
+}
+
+function highlightStars(stars, rating) {
+    stars.forEach((star, index) => {
+        star.classList.remove('filled', 'hover', 'empty');
+        if (index < rating) {
+            star.classList.add('hover');
+        } else {
+            star.classList.add('empty');
+        }
+    });
+}
+
+function submitRating(courseId, rating, stars, ratingValue, container) {
+    // Add pulse animation to clicked star
+    stars[rating - 1].classList.add('pulse');
+    
+    // Show feedback message
+    showRatingFeedback(container, rating);
+    
+    // Update display immediately for better UX
+    updateStarDisplay(stars, rating);
+    ratingValue.textContent = rating.toFixed(1);
+    
+    // Send rating to server
+    const headers = {
+        'Content-Type': 'application/json'
+    };
+    
+    const csrfToken = getCsrfToken();
+    if (csrfToken) {
+        headers['X-CSRFToken'] = csrfToken;
+    }
+    
+    fetch('/api/rate-course', {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify({
+            course_id: courseId,
+            rating: rating
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update with server-calculated average rating
+            updateStarDisplay(stars, data.new_average);
+            ratingValue.textContent = data.new_average.toFixed(1);
+            container.dataset.currentRating = data.new_average;
+        } else {
+            // Revert to original rating if there was an error
+            const originalRating = parseFloat(container.dataset.currentRating);
+            updateStarDisplay(stars, originalRating);
+            ratingValue.textContent = originalRating.toFixed(1);
+            const currentLang = localStorage.getItem('language') || 'en';
+            showRatingFeedback(container, null, translations[currentLang].error_saving_rating || 'Error saving rating');
+        }
+    })
+    .catch(error => {
+        console.error('Error submitting rating:', error);
+        // Revert to original rating
+        const originalRating = parseFloat(container.dataset.currentRating);
+        updateStarDisplay(stars, originalRating);
+        ratingValue.textContent = originalRating.toFixed(1);
+        const currentLang = localStorage.getItem('language') || 'en';
+        showRatingFeedback(container, null, translations[currentLang].error_saving_rating || 'Error saving rating');
+    })
+    .finally(() => {
+        // Remove pulse animation
+        setTimeout(() => {
+            stars[rating - 1].classList.remove('pulse');
+        }, 400);
+    });
+}
+
+function showRatingFeedback(container, rating, message = null) {
+    // Remove existing feedback
+    const existingFeedback = container.querySelector('.rating-feedback');
+    if (existingFeedback) {
+        existingFeedback.remove();
+    }
+    
+    // Create feedback element
+    const feedback = document.createElement('div');
+    feedback.className = 'rating-feedback';
+    
+    if (message) {
+        feedback.textContent = message;
+        feedback.style.background = '#ef4444';
+    } else {
+        const currentLang = localStorage.getItem('language') || 'en';
+        const messages = [
+            translations[currentLang].rating_needs_improvement || 'Needs improvement',
+            translations[currentLang].rating_fair || 'Fair', 
+            translations[currentLang].rating_good || 'Good',
+            translations[currentLang].rating_very_good || 'Very Good',
+            translations[currentLang].rating_excellent || 'Excellent!'
+        ];
+        feedback.textContent = messages[rating - 1];
+        feedback.style.background = '#10b981';
+    }
+    
+    container.style.position = 'relative';
+    container.appendChild(feedback);
+    
+    // Show feedback
+    setTimeout(() => {
+        feedback.classList.add('show');
+    }, 10);
+    
+    // Hide feedback after 2 seconds
+    setTimeout(() => {
+        feedback.classList.remove('show');
+        setTimeout(() => {
+            if (feedback.parentNode) {
+                feedback.remove();
+            }
+        }, 300);
+    }, 2000);
+}
+
+function getCsrfToken() {
+    const token = document.querySelector('meta[name="csrf-token"]');
+    return token ? token.getAttribute('content') : '';
+}
+
+// View Toggle Functionality
+function initializeViewToggle() {
+    const cardViewBtn = document.getElementById('cardViewBtn');
+    const tableViewBtn = document.getElementById('tableViewBtn');
+    const coursesGrid = document.getElementById('coursesGrid');
+    const coursesTable = document.getElementById('coursesTable');
+    
+    // Load saved view preference
+    const savedView = localStorage.getItem('coursesViewPreference') || 'card';
+    
+    if (savedView === 'table') {
+        showTableView();
+    } else {
+        showCardView();
+    }
+    
+    cardViewBtn.addEventListener('click', () => {
+        showCardView();
+        localStorage.setItem('coursesViewPreference', 'card');
+    });
+    
+    tableViewBtn.addEventListener('click', () => {
+        showTableView();
+        localStorage.setItem('coursesViewPreference', 'table');
+    });
+    
+    function showCardView() {
+        coursesGrid.classList.remove('hidden');
+        coursesTable.classList.add('hidden');
+        cardViewBtn.classList.add('active');
+        tableViewBtn.classList.remove('active');
+    }
+    
+    function showTableView() {
+        coursesGrid.classList.add('hidden');
+        coursesTable.classList.remove('hidden');
+        cardViewBtn.classList.remove('active');
+        tableViewBtn.classList.add('active');
+    }
+}
+
+// Make table rows clickable
+function initializeClickableRows() {
+    const tableRows = document.querySelectorAll('.course-table-row');
+    
+    tableRows.forEach(row => {
+        row.addEventListener('click', function(e) {
+            // Prevent click if clicking on action buttons or links
+            if (e.target.closest('td:last-child') || 
+                e.target.closest('a') || 
+                e.target.closest('button') ||
+                e.target.closest('.interactive-rating-table')) {
+                return;
+            }
+            
+            // Get course ID from data attribute
+            const courseId = this.dataset.courseId;
+            if (courseId) {
+                // Navigate to course detail page
+                window.location.href = `/course/${courseId}`;
+            }
+        });
+        
+        // Add keyboard support
+        row.setAttribute('tabindex', '0');
+        row.setAttribute('role', 'button');
+        row.setAttribute('aria-label', `View course details`);
+        
+        row.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                const courseId = this.dataset.courseId;
+                if (courseId) {
+                    window.location.href = `/course/${courseId}`;
+                }
+            }
+        });
+    });
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', () => {
+    // Initialize search functionality
+    initializeSearch();
+    
+    // Set initial state
+    applyFilters();
+    
+    // Initialize view toggle
+    initializeViewToggle();
+    
+    // Initialize interactive ratings
+    initializeRatings();
+    
+    // Initialize table ratings
+    initializeTableRatings();
+    
+    // Initialize clickable table rows
+    initializeClickableRows();
+    
+    // Add hover effects to checkbox items
+    document.querySelectorAll('.checkbox-item').forEach(item => {
+        item.addEventListener('mouseenter', () => {
+            item.style.transform = 'translateX(5px)';
+        });
+        
+        item.addEventListener('mouseleave', () => {
+            item.style.transform = 'translateX(0)';
+        });
+    });
+});
+
+// Table Rating System
+function initializeTableRatings() {
+    const ratingContainers = document.querySelectorAll('.interactive-rating-table');
+    
+    ratingContainers.forEach(container => {
+        const stars = container.querySelectorAll('.star');
+        const courseId = container.dataset.courseId;
+        const currentRating = parseFloat(container.dataset.currentRating) || 0;
+        
+        // Add hover effects
+        stars.forEach((star, index) => {
+            star.addEventListener('mouseenter', () => {
+                highlightTableStars(stars, index + 1);
+            });
+            
+            star.addEventListener('click', () => {
+                const rating = index + 1;
+                submitTableRating(courseId, rating, stars, container);
+            });
+        });
+        
+        container.addEventListener('mouseleave', () => {
+            updateTableStarDisplay(stars, currentRating);
+        });
+    });
+}
+
+function updateTableStarDisplay(stars, rating) {
+    stars.forEach((star, index) => {
+        star.classList.remove('filled', 'hover', 'empty');
+        if (index < Math.floor(rating)) {
+            star.classList.add('filled');
+            star.classList.remove('text-gray-300');
+            star.classList.add('text-yellow-400');
+        } else {
+            star.classList.add('empty');
+            star.classList.remove('text-yellow-400');
+            star.classList.add('text-gray-300');
+        }
+    });
+}
+
+function highlightTableStars(stars, rating) {
+    stars.forEach((star, index) => {
+        star.classList.remove('filled', 'hover', 'empty');
+        if (index < rating) {
+            star.classList.add('hover');
+            star.classList.remove('text-gray-300');
+            star.classList.add('text-yellow-400');
+        } else {
+            star.classList.add('empty');
+            star.classList.remove('text-yellow-400');
+            star.classList.add('text-gray-300');
+        }
+    });
+}
+
+function submitTableRating(courseId, rating, stars, container) {
+    // Add pulse animation to clicked star
+    stars[rating - 1].classList.add('pulse');
+    
+    // Update display immediately for better UX
+    updateTableStarDisplay(stars, rating);
+    
+    // Send rating to server
+    const headers = {
+        'Content-Type': 'application/json'
+    };
+    
+    const csrfToken = getCsrfToken();
+    if (csrfToken) {
+        headers['X-CSRFToken'] = csrfToken;
+    }
+    
+    fetch('/api/rate-course', {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify({
+            course_id: courseId,
+            rating: rating
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update with server-calculated average rating
+            updateTableStarDisplay(stars, data.new_average);
+            container.dataset.currentRating = data.new_average;
+            
+            // Update rating text in the table
+            const ratingText = container.parentElement.querySelector('.text-gray-900');
+            if (ratingText) {
+                ratingText.textContent = data.new_average.toFixed(1);
+            }
+        } else {
+            // Revert to original rating if there was an error
+            const originalRating = parseFloat(container.dataset.currentRating);
+            updateTableStarDisplay(stars, originalRating);
+        }
+    })
+    .catch(error => {
+        console.error('Error submitting rating:', error);
+        // Revert to original rating
+        const originalRating = parseFloat(container.dataset.currentRating);
+        updateTableStarDisplay(stars, originalRating);
+    })
+    .finally(() => {
+        // Remove pulse animation
+        setTimeout(() => {
+            stars[rating - 1].classList.remove('pulse');
+        }, 400);
+    });
+}
+</script>
+{% endblock %}

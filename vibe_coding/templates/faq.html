@@ -1,0 +1,209 @@
+{% extends "layout.html" %}
+
+{% block title %}Frequently Asked Questions - Talent Scope{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-yellow-50 to-yellow-100 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header Section -->
+        <div class="text-center mb-12 fade-in">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4 neon-text" data-translate="faq_title">
+                {% if language == 'ar' %}الأسئلة الشائعة{% else %}Frequently Asked Questions{% endif %}
+            </h1>
+            <p class="text-xl text-gray-600 max-w-2xl mx-auto" data-translate="faq_subtitle">
+                {% if language == 'ar' %}كل ما تحتاج لمعرفته عن منصة التعلم الإلكتروني الخاصة بنا{% else %}Everything you need to know about our e-learning platform{% endif %}
+            </p>
+        </div>
+
+        <!-- FAQ Container -->
+        <div class="space-y-4 stagger-animation">
+            <!-- FAQ Item 1 -->
+            <div class="faq-item bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                <button class="faq-question w-full px-6 py-5 text-left flex justify-between items-center hover:bg-yellow-50 transition-colors duration-200">
+                    <span class="text-lg font-semibold text-gray-900" data-translate="faq_q1">{% if language == 'ar' %}ما هو Talent Scope؟{% else %}What is Talent Scope?{% endif %}</span>
+                    <i class="fas fa-chevron-down text-yellow-600 transition-transform duration-300"></i>
+                </button>
+                <div class="faq-answer hidden px-6 py-5 bg-gray-50 border-t border-gray-200">
+                    <p class="text-gray-700 leading-relaxed" data-translate="faq_a1">
+                        {% if language == 'ar' %}Talent Scope هي منصة تعلم إلكتروني مبتكرة مصممة لمساعدة المتعلمين من جميع المستويات على اكتساب مهارات ومعرفة جديدة من خلال الدورات التفاعلية والدروس التي يقودها الخبراء ومسارات التعلم المخصصة.{% else %}Talent Scope is an innovative e-learning platform designed to help learners of all levels acquire new skills and knowledge through interactive courses, expert-led tutorials, and personalized learning paths.{% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- FAQ Item 2 -->
+            <div class="faq-item bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                <button class="faq-question w-full px-6 py-5 text-left flex justify-between items-center hover:bg-yellow-50 transition-colors duration-200">
+                    <span class="text-lg font-semibold text-gray-900" data-translate="faq_q2">{% if language == 'ar' %}كيف ألتحق بدورة تدريبية؟{% else %}How do I enroll in a course?{% endif %}</span>
+                    <i class="fas fa-chevron-down text-yellow-600 transition-transform duration-300"></i>
+                </button>
+                <div class="faq-answer hidden px-6 py-5 bg-gray-50 border-t border-gray-200">
+                    <p class="text-gray-700 leading-relaxed">
+                        <span data-translate="faq_a2_part1">{% if language == 'ar' %}التسجيل بسيط! فقط تصفح كتالوج الدورات التدريبية الخاصة بنا، واختر الدورة التي تهمك، وانقر على زر{% else %}Enrolling is simple! Just browse our course catalog, select the course that interests you, and click the{% endif %}</span> 
+                        <span class="highlight font-semibold text-yellow-600" data-translate="faq_a2_enroll">{% if language == 'ar' %}سجل الآن{% else %}Enroll Now{% endif %}</span> 
+                        <span data-translate="faq_a2_part2">{% if language == 'ar' %}. ستحتاج إلى إنشاء حساب إذا لم تكن قد فعلت ذلك بالفعل.{% else %}button. You'll need to create an account if you haven't already.{% endif %}</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- FAQ Item 3 -->
+            <div class="faq-item bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                <button class="faq-question w-full px-6 py-5 text-left flex justify-between items-center hover:bg-yellow-50 transition-colors duration-200">
+                    <span class="text-lg font-semibold text-gray-900" data-translate="faq_q3">{% if language == 'ar' %}هل هناك دورات تدريبية مجانية متاحة؟{% else %}Are there any free courses available?{% endif %}</span>
+                    <i class="fas fa-chevron-down text-yellow-600 transition-transform duration-300"></i>
+                </button>
+                <div class="faq-answer hidden px-6 py-5 bg-gray-50 border-t border-gray-200">
+                    <p class="text-gray-700 leading-relaxed">
+                        <span data-translate="faq_a3_part1">{% if language == 'ar' %}نعم! نحن نقدم مجموعة من الدورات التدريبية المجانية لمساعدتك على البدء. ابحث عن{% else %}Yes! We offer a selection of free courses to help you get started. Look for the{% endif %}</span> 
+                        <span class="highlight font-semibold text-yellow-600" data-translate="faq_a3_free">{% if language == 'ar' %}مجاني{% else %}Free{% endif %}</span> 
+                        <span data-translate="faq_a3_part2">{% if language == 'ar' %}عند تصفح كتالوج الدورات التدريبية الخاصة بنا. توفر الدورات المميزة ميزات إضافية مثل الشهادات ودعم المدرب.{% else %}tag when browsing our course catalog. Premium courses provide additional features like certificates and instructor support.{% endif %}</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- FAQ Item 4 -->
+            <div class="faq-item bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                <button class="faq-question w-full px-6 py-5 text-left flex justify-between items-center hover:bg-yellow-50 transition-colors duration-200">
+                    <span class="text-lg font-semibold text-gray-900" data-translate="faq_q4">{% if language == 'ar' %}هل يمكنني الوصول إلى الدورات التدريبية على الأجهزة المحمولة؟{% else %}Can I access courses on mobile devices?{% endif %}</span>
+                    <i class="fas fa-chevron-down text-yellow-600 transition-transform duration-300"></i>
+                </button>
+                <div class="faq-answer hidden px-6 py-5 bg-gray-50 border-t border-gray-200">
+                    <p class="text-gray-700 leading-relaxed" data-translate="faq_a4">
+                        {% if language == 'ar' %}بالتأكيد! Talent Scope متجاوب بالكامل ويعمل بسلاسة على الهواتف الذكية والأجهزة اللوحية. لدينا أيضاً تطبيقات مخصصة لنظامي iOS و Android لأفضل تجربة تعلم على الهاتف المحمول.{% else %}Absolutely! Talent Scope is fully responsive and works seamlessly on smartphones and tablets. We also have dedicated iOS and Android apps for the best mobile learning experience.{% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- FAQ Item 5 -->
+            <div class="faq-item bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                <button class="faq-question w-full px-6 py-5 text-left flex justify-between items-center hover:bg-yellow-50 transition-colors duration-200">
+                    <span class="text-lg font-semibold text-gray-900" data-translate="faq_q5">{% if language == 'ar' %}هل أحصل على شهادة بعد إكمال دورة تدريبية؟{% else %}Do I receive a certificate after completing a course?{% endif %}</span>
+                    <i class="fas fa-chevron-down text-yellow-600 transition-transform duration-300"></i>
+                </button>
+                <div class="faq-answer hidden px-6 py-5 bg-gray-50 border-t border-gray-200">
+                    <p class="text-gray-700 leading-relaxed" data-translate="faq_a5">
+                        {% if language == 'ar' %}نعم، عند إكمال أي دورة تدريبية مميزة بنجاح، ستحصل على شهادة رقمية قابلة للتحقق يمكنك مشاركتها على LinkedIn أو إضافتها إلى سيرتك الذاتية. تشمل الدورات المجانية شارة إكمال.{% else %}Yes, upon successful completion of any premium course, you'll receive a verifiable digital certificate that you can share on LinkedIn or add to your resume. Free courses include a completion badge.{% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- FAQ Item 6 -->
+            <div class="faq-item bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                <button class="faq-question w-full px-6 py-5 text-left flex justify-between items-center hover:bg-yellow-50 transition-colors duration-200">
+                    <span class="text-lg font-semibold text-gray-900" data-translate="faq_q6">{% if language == 'ar' %}ماذا لو احتجت إلى مساعدة خلال دوري التدريبي؟{% else %}What if I need help during my course?{% endif %}</span>
+                    <i class="fas fa-chevron-down text-yellow-600 transition-transform duration-300"></i>
+                </button>
+                <div class="faq-answer hidden px-6 py-5 bg-gray-50 border-t border-gray-200">
+                    <p class="text-gray-700 leading-relaxed" data-translate="faq_a6">
+                        {% if language == 'ar' %}لقد قمنا بتغطيتك! تشمل جميع الدورات التدريبية المميزة الوصول إلى أسئلة وأجوبة المدرب، ومنتديات النقاش، وفريق دعم الطلاب على مدار الساعة طوال أيام الأسبوع. يمكنك أيضاً التواصل مع المتعلمين الآخرين في مساحات مجتمعنا.{% else %}We've got you covered! All premium courses include access to instructor Q&A, discussion forums, and our 24/7 student support team. You can also connect with fellow learners in our community spaces.{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Section -->
+        <div class="mt-16 text-center bg-white rounded-2xl shadow-xl p-8 neon-glow">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4" data-translate="faq_still_questions">{% if language == 'ar' %}ما زلت لديك أسئلة؟{% else %}Still have questions?{% endif %}</h2>
+            <p class="text-gray-600 mb-6" data-translate="faq_support_here">{% if language == 'ar' %}فريق الدعم لدينا هنا لمساعدتك{% else %}Our support team is here to help you{% endif %}</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="/contact" class="btn-glow bg-yellow-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-yellow-700 transition-colors duration-200">
+                    <i class="fas fa-envelope mr-2"></i>                    <span data-translate="contact_support">{% if language == 'ar' %}تواصل مع الدعم{% else %}Contact Support{% endif %}</span>
+                </a>
+                <a href="/courses" class="btn-glow bg-yellow-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-yellow-700 transition-colors duration-200">
+                    <i class="fas fa-graduation-cap mr-2"></i>                    <span data-translate="browse_courses">{% if language == 'ar' %}تصفح الدورات{% else %}Browse Courses{% endif %}</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const faqItems = document.querySelectorAll('.faq-item');
+    
+    faqItems.forEach(item => {
+        const question = item.querySelector('.faq-question');
+        const answer = item.querySelector('.faq-answer');
+        const icon = question.querySelector('i');
+        
+        question.addEventListener('click', () => {
+            const isOpen = !answer.classList.contains('hidden');
+            
+            // Close all other items
+            faqItems.forEach(otherItem => {
+                const otherAnswer = otherItem.querySelector('.faq-answer');
+                const otherIcon = otherItem.querySelector('.faq-question i');
+                otherAnswer.classList.add('hidden');
+                otherIcon.style.transform = 'rotate(0deg)';
+            });
+            
+            // Toggle current item
+            if (isOpen) {
+                answer.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                answer.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            }
+        });
+    });
+});
+</script>
+
+<style>
+.highlight {
+    color: #e84545;
+    font-weight: 600;
+}
+
+.faq-item {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.faq-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 25px -5px rgba(232, 69, 69, 0.1), 0 10px 10px -5px rgba(232, 69, 69, 0.04);
+}
+
+.faq-question i {
+    transition: transform 0.3s ease;
+}
+
+/* RTL Support */
+body[dir="rtl"] .faq-question {
+    text-align: right;
+}
+
+body[dir="rtl"] .faq-question i {
+    margin-left: 0;
+    margin-right: auto;
+}
+
+body[dir="rtl"] .highlight {
+    color: #e84545;
+    font-weight: 600;
+}
+
+/* Animation for staggered appearance */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.stagger-animation > * {
+    animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.stagger-animation > *:nth-child(1) { animation-delay: 0.1s; }
+.stagger-animation > *:nth-child(2) { animation-delay: 0.2s; }
+.stagger-animation > *:nth-child(3) { animation-delay: 0.3s; }
+.stagger-animation > *:nth-child(4) { animation-delay: 0.4s; }
+.stagger-animation > *:nth-child(5) { animation-delay: 0.5s; }
+.stagger-animation > *:nth-child(6) { animation-delay: 0.6s; }
+</style>
+{% endblock %}

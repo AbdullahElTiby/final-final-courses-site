@@ -1,0 +1,168 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Users Management - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-3xl font-bold theme-text-primary mb-2" data-admin-translate="users_management">Users Management</h1>
+            <p class="theme-text-muted" data-admin-translate="manage_all_users">Manage all users on your platform</p>
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filters -->
+<div class="theme-card rounded-xl p-6 border theme-border mb-6">
+    <form method="GET" class="flex flex-col sm:flex-row gap-4">
+        <div class="flex-1">
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <i class="fas fa-search theme-text-muted"></i>
+                </div>
+                <input type="text" name="search" value="{{ search }}" placeholder="Search users..." data-admin-placeholder="search_users"
+                       class="w-full pl-10 pr-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500">
+            </div>
+        </div>
+        <div class="sm:w-48">
+            <select name="role" class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-red-500">
+                <option value="" data-admin-translate="all_roles">All Roles</option>
+                <option value="user" {% if role_filter == 'user' %}selected{% endif %} data-admin-translate="users">Users</option>
+                <option value="admin" {% if role_filter == 'admin' %}selected{% endif %} data-admin-translate="administrator">Admins</option>
+            </select>
+        </div>
+        <button type="submit" class="bg-white/60 hover:bg-white/80 theme-text-primary px-4 py-2 rounded-lg transition-colors border border-red-200">
+            <i class="fas fa-filter mr-2"></i>
+            <span data-admin-translate="filter">Filter</span>
+        </button>
+    </form>
+</div>
+
+<!-- Users Table -->
+<div class="theme-card rounded-xl border theme-border overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-red-50/50">
+                <tr>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider" data-admin-translate="user">User</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider" data-admin-translate="email">Email</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider" data-admin-translate="role">Role</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider" data-admin-translate="created">Created</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider" data-admin-translate="actions">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-red-200">
+                {% for user in users.items %}
+                <tr class="hover:bg-red-50/30 transition-colors">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 h-10 w-10">
+                                <div class="h-10 w-10 bg-red-600 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user theme-text-primary text-sm"></i>
+                                </div>
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-medium theme-text-primary">{{ user.username }}</div>
+                                <div class="text-sm theme-text-muted">ID: {{ user.id }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm theme-text-primary">{{ user.email }}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                            {% if user.is_admin %}bg-red-600/20 text-red-400
+                            {% else %}bg-blue-600/20 text-blue-400{% endif %}">
+                            {% if user.is_admin %}Admin{% else %}User{% endif %}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm theme-text-muted">
+                        {{ user.created_at.strftime('%b %d, %Y') if user.created_at else 'N/A' }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <div class="flex space-x-2">
+                            <a href="#" class="text-blue-400 hover:text-blue-300">
+                                <i class="fas fa-eye text-red-600"></i>
+                            </a>
+                            <a href="#" class="text-yellow-400 hover:text-yellow-300">
+                                <i class="fas fa-edit text-red-600"></i>
+                            </a>
+                            {% if not user.is_admin %}
+                            <form method="POST" action="#" onsubmit="return confirm('Are you sure you want to delete this user?')" class="inline">
+                                <button type="submit" class="text-red-400 hover:text-red-300">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="px-6 py-12 text-center">
+                        <div class="theme-text-muted">
+                            <i class="fas fa-users-slash text-4xl mb-4"></i>
+                            <p>
+                                {% if search %}
+                                    No users found matching "{{ search }}"
+                                {% else %}
+                                    <span data-admin-translate="no_users_found">No users found</span>
+                                {% endif %}
+                            </p>
+                            {% if search %}
+                            <a href="{{ url_for('admin_users') }}" class="text-red-600 hover:text-red-500 mt-2 inline-block">
+                                <i class="fas fa-times mr-2"></i>
+                                Clear Search
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pagination -->
+    {% if users.pages > 1 %}
+    <div class="bg-red-50/50 px-6 py-4 border-t theme-border">
+        <div class="flex items-center justify-between">
+            <div class="text-sm theme-text-muted">
+                <span class="admin-showing-of" data-count="{{ users.items|length }}" data-total="{{ users.total }}">Showing {{ users.items|length }} of {{ users.total }} users</span>
+            </div>
+            <div class="flex space-x-2">
+                {% if users.has_prev %}
+                <a href="{{ url_for('admin_users', page=users.prev_num, search=search, role=role_filter) }}" 
+                   class="px-3 py-1 bg-white/60 hover:bg-white/80 theme-text-primary rounded transition-colors border border-red-200">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                {% endif %}
+                
+                {% for page_num in users.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num != users.page %}
+                        <a href="{{ url_for('admin_users', page=page_num, search=search, role=role_filter) }}" 
+                           class="px-3 py-1 bg-white/60 hover:bg-white/80 theme-text-primary rounded transition-colors border border-red-200">
+                            {{ page_num }}
+                        </a>
+                        {% else %}
+                        <span class="px-3 py-1 btn-glow text-white rounded">{{ page_num }}</span>
+                        {% endif %}
+                    {% else %}
+                    <span class="px-3 py-1">...</span>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if users.has_next %}
+                <a href="{{ url_for('admin_users', page=users.next_num, search=search, role=role_filter) }}" 
+                   class="px-3 py-1 bg-white/60 hover:bg-white/80 theme-text-primary rounded transition-colors border border-red-200">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

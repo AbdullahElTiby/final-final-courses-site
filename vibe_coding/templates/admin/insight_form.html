@@ -1,0 +1,186 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ 'New Insight' if not insight else 'Edit Insight' }}{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-3xl font-bold theme-text-primary">{{ 'New Insight' if not insight else 'Edit Insight' }}</h1>
+    <p class="mt-2 theme-text-muted">{{ 'Create a new insight article' if not insight else 'Update insight details' }}</p>
+</div>
+
+<div class="theme-card rounded-lg shadow-sm">
+    <form method="POST" enctype="multipart/form-data" class="p-6">
+        <!-- English Content -->
+        <div class="mb-8">
+            <h2 class="text-xl font-semibold theme-text-primary mb-4 flex items-center">
+                <span class="mr-2">🇺🇸</span> English Content
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Title *</label>
+                    <input type="text" name="title_en" required
+                           value="{{ insight.title_en if insight else '' }}"
+                           class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Excerpt</label>
+                    <textarea name="excerpt_en" rows="3"
+                              class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">{{ insight.excerpt_en if insight else '' }}</textarea>
+                </div>
+            </div>
+            <div class="mt-4">
+                <label class="block text-sm font-medium theme-text-secondary mb-2">Content *</label>
+                <textarea name="content_en" rows="10" required
+                          class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">{{ insight.content_en if insight else '' }}</textarea>
+            </div>
+        </div>
+
+        <!-- Arabic Content -->
+        <div class="mb-8">
+            <h2 class="text-xl font-semibold theme-text-primary mb-4 flex items-center">
+                <span class="mr-2">🇸🇦</span> Arabic Content
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">العنوان *</label>
+                    <input type="text" name="title_ar" required dir="rtl"
+                           value="{{ insight.title_ar if insight else '' }}"
+                           class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">المقتطف</label>
+                    <textarea name="excerpt_ar" rows="3" dir="rtl"
+                              class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">{{ insight.excerpt_ar if insight else '' }}</textarea>
+                </div>
+            </div>
+            <div class="mt-4">
+                <label class="block text-sm font-medium theme-text-secondary mb-2">المحتوى *</label>
+                <textarea name="content_ar" rows="10" required dir="rtl"
+                          class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">{{ insight.content_ar if insight else '' }}</textarea>
+            </div>
+        </div>
+
+        <!-- Metadata -->
+        <div class="mb-8">
+            <h2 class="text-xl font-semibold theme-text-primary mb-4">Metadata</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Author *</label>
+                    <input type="text" name="author" required
+                           value="{{ insight.author if insight else '' }}"
+                           class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Category *</label>
+                    <select name="category" required
+                            class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Select Category</option>
+                        <option value="Technology" {% if insight and insight.category == 'Technology' %}selected{% endif %}>Technology</option>
+                        <option value="Business" {% if insight and insight.category == 'Business' %}selected{% endif %}>Business</option>
+                        <option value="Education" {% if insight and insight.category == 'Education' %}selected{% endif %}>Education</option>
+                        <option value="Marketing" {% if insight and insight.category == 'Marketing' %}selected{% endif %}>Marketing</option>
+                        <option value="Design" {% if insight and insight.category == 'Design' %}selected{% endif %}>Design</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Status</label>
+                    <select name="status"
+                            class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="draft" {% if insight and insight.status == 'draft' %}selected{% endif %}>Draft</option>
+                        <option value="published" {% if insight and insight.status == 'published' %}selected{% endif %}>Published</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Reading Time (minutes)</label>
+                    <input type="number" name="reading_time" min="1"
+                           value="{{ insight.reading_time if insight else '' }}"
+                           class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Tags (comma-separated)</label>
+                    <input type="text" name="tags"
+                           value="{{ insight.tags if insight else '' }}"
+                           placeholder="e.g., python, programming, tutorial"
+                           class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Featured Image</label>
+                    <input type="file" name="image" accept="image/*"
+                           class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    {% if insight and insight.image_url %}
+                    <div class="mt-2">
+                        <img src="{{ insight.image_url }}" alt="Current image" class="h-20 w-20 object-cover rounded">
+                        <p class="text-xs text-gray-500 mt-1">Current image</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="mt-6">
+                <label class="flex items-center">
+                    <input type="checkbox" name="featured" value="true" 
+                           {% if insight and insight.featured %}checked{% endif %}
+                           class="mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                    <span class="text-sm font-medium theme-text-secondary">Featured Insight</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Live Preview -->
+        <div class="mb-8">
+            <h2 class="text-xl font-semibold theme-text-primary mb-4">Live Preview</h2>
+            <div class="border theme-border rounded-lg p-6 bg-red-50/30">
+                <div id="preview-title" class="text-2xl font-bold theme-text-primary mb-2">Title will appear here...</div>
+                <div id="preview-excerpt" class="theme-text-muted mb-4">Excerpt will appear here...</div>
+                <div id="preview-content" class="prose max-w-none theme-text-secondary">Content will appear here...</div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex justify-end space-x-4">
+            <a href="{{ url_for('admin.admin_insights') }}"
+               class="px-4 py-2 border border-red-200 rounded-md theme-text-secondary hover:bg-red-50/30">
+                Cancel
+            </a>
+            <button type="submit" 
+                    class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                {{ 'Create Insight' if not insight else 'Update Insight' }}
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+// Live preview functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const titleEn = document.querySelector('input[name="title_en"]');
+    const titleAr = document.querySelector('input[name="title_ar"]');
+    const excerptEn = document.querySelector('textarea[name="excerpt_en"]');
+    const excerptAr = document.querySelector('textarea[name="excerpt_ar"]');
+    const contentEn = document.querySelector('textarea[name="content_en"]');
+    const contentAr = document.querySelector('textarea[name="content_ar"]');
+    
+    const previewTitle = document.getElementById('preview-title');
+    const previewExcerpt = document.getElementById('preview-excerpt');
+    const previewContent = document.getElementById('preview-content');
+    
+    function updatePreview() {
+        const title = titleEn.value || titleAr.value || 'Title will appear here...';
+        const excerpt = excerptEn.value || excerptAr.value || 'Excerpt will appear here...';
+        const content = contentEn.value || contentAr.value || 'Content will appear here...';
+        
+        previewTitle.textContent = title;
+        previewExcerpt.textContent = excerpt;
+        previewContent.innerHTML = content.replace(/\n/g, '<br>');
+    }
+    
+    [titleEn, titleAr, excerptEn, excerptAr, contentEn, contentAr].forEach(element => {
+        element.addEventListener('input', updatePreview);
+    });
+    
+    // Initialize preview
+    updatePreview();
+});
+</script>
+{% endblock %}

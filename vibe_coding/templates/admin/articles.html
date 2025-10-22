@@ -1,0 +1,186 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Articles Management - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-3xl font-bold theme-text-primary mb-2" data-admin-translate="articles_management">Articles Management</h1>
+            <p class="theme-text-muted" data-admin-translate="manage_all_articles">Manage all articles in your Knowledge Hub</p>
+        </div>
+        <a href="{{ url_for('admin.admin_new_article') }}" class="mt-4 sm:mt-0 bg-blue-600 hover:bg-blue-700 theme-text-primary px-4 py-2 rounded-lg btn-glow">
+            <i class="fas fa-plus mr-2"></i>
+            <span data-admin-translate="add_new_article">Add New Article</span>
+        </a>
+    </div>
+</div>
+
+<!-- Search and Filters -->
+<div class="theme-card rounded-xl p-6 border theme-border mb-6">
+    <form method="GET" class="flex flex-col sm:flex-row gap-4">
+        <div class="flex-1">
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <i class="fas fa-search theme-text-muted"></i>
+                </div>
+                <input type="text" name="search" value="{{ search }}" placeholder="Search articles..." data-admin-placeholder="search_articles"
+                       class="w-full pl-10 pr-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+        </div>
+        <div class="sm:w-48">
+            <select name="status" class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="" data-admin-translate="all_status">All Status</option>
+                <option value="published" {% if status_filter == 'published' %}selected{% endif %} data-admin-translate="published">Published</option>
+                <option value="draft" {% if status_filter == 'draft' %}selected{% endif %} data-admin-translate="draft">Draft</option>
+                <option value="archived" {% if status_filter == 'archived' %}selected{% endif %} data-admin-translate="archived">Archived</option>
+            </select>
+        </div>
+        <div class="sm:w-48">
+            <select name="category" class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="" data-admin-translate="all_categories">All Categories</option>
+                <option value="Career Development" {% if category_filter == 'Career Development' %}selected{% endif %}>Career Development</option>
+                <option value="Technology" {% if category_filter == 'Technology' %}selected{% endif %}>Technology</option>
+                <option value="Business" {% if category_filter == 'Business' %}selected{% endif %}>Business</option>
+                <option value="Leadership" {% if category_filter == 'Leadership' %}selected{% endif %}>Leadership</option>
+                <option value="Skills" {% if category_filter == 'Skills' %}selected{% endif %}>Skills</option>
+            </select>
+        </div>
+        <button type="submit" class="bg-white/80 hover:bg-gray-600 theme-text-primary px-4 py-2 rounded-lg transition-colors">
+            <i class="fas fa-filter mr-2"></i>
+            <span data-admin-translate="filter">Filter</span>
+        </button>
+    </form>
+</div>
+
+<!-- Articles Table -->
+<div class="theme-card rounded-xl border theme-border overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-white/80/50">
+                <tr>
+                    <th class="px-6 py-4 text-left text-xs font-medium theme-text-secondary uppercase tracking-wider" data-admin-translate="article">Article</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium theme-text-secondary uppercase tracking-wider" data-admin-translate="author">Author</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium theme-text-secondary uppercase tracking-wider" data-admin-translate="category">Category</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium theme-text-secondary uppercase tracking-wider" data-admin-translate="status">Status</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium theme-text-secondary uppercase tracking-wider" data-admin-translate="views">Views</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium theme-text-secondary uppercase tracking-wider" data-admin-translate="created">Created</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium theme-text-secondary uppercase tracking-wider" data-admin-translate="actions">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-red-200">
+                {% for article in articles.items %}
+                <tr class="hover:bg-white/80/30 transition-colors">
+                    <td class="px-6 py-4">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 h-10 w-10">
+                                {% if article.image_url %}
+                                <img class="h-10 w-10 rounded-lg object-cover" src="{{ article.image_url }}" alt="{{ article.title }}">
+                                {% else %}
+                                <div class="h-10 w-10 bg-green-600 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-newspaper theme-text-primary text-sm"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-medium theme-text-primary">{{ article.title }}</div>
+                                <div class="text-sm theme-text-muted line-clamp-2">{{ article.excerpt or 'No excerpt' }}</div>
+                                {% if article.featured %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-600 mt-1">
+                                    <i class="fas fa-star mr-1"></i>Featured
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm theme-text-primary">{{ article.author or 'Admin' }}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm theme-text-primary">{{ article.category or 'Uncategorized' }}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                            {% if article.status == 'published' %}bg-green-100 text-green-600
+                            {% elif article.status == 'draft' %}bg-yellow-100 text-yellow-600
+                            {% else %}bg-gray-100 text-gray-600{% endif %}">
+                            {{ article.status|title }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm theme-text-primary">{{ article.view_count or 0 }}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm theme-text-muted">
+                        {{ article.created_at.strftime('%b %d, %Y') if article.created_at else 'N/A' }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <div class="flex space-x-2">
+                            <a href="{{ url_for('admin.admin_edit_article', article_id=article.id) }}"
+                               class="text-blue-600 hover:text-blue-500" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form method="POST" action="{{ url_for('admin.admin_delete_article', article_id=article.id) }}"
+                                  onsubmit="return confirm('Are you sure you want to delete this article?')" class="inline">
+                                <button type="submit" class="text-red-600 hover:text-red-500" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="px-6 py-12 text-center">
+                        <div class="theme-text-muted">
+                            <i class="fas fa-newspaper text-4xl mb-4"></i>
+                            <p data-admin-translate="no_articles_found">No articles found</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pagination -->
+    {% if articles.pages > 1 %}
+    <div class="bg-red-50/50 px-6 py-4 border-t theme-border">
+        <div class="flex items-center justify-between">
+            <div class="text-sm theme-text-muted">
+                <span class="admin-showing-of" data-count="{{ articles.items|length }}" data-total="{{ articles.total }}">Showing {{ articles.items|length }} of {{ articles.total }} articles</span>
+            </div>
+            <div class="flex space-x-2">
+                {% if articles.has_prev %}
+                <a href="{{ url_for('admin.admin_articles', page=articles.prev_num, search=search, status=status_filter, category=category_filter) }}"
+                   class="px-3 py-1 bg-white/60 hover:bg-white/80 theme-text-primary rounded transition-colors border border-red-200">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                {% endif %}
+                
+                {% for page_num in articles.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num != articles.page %}
+                        <a href="{{ url_for('admin.admin_articles', page=page_num, search=search, status=status_filter, category=category_filter) }}"
+                           class="px-3 py-1 bg-white/60 hover:bg-white/80 theme-text-primary rounded transition-colors border border-red-200">
+                            {{ page_num }}
+                        </a>
+                        {% else %}
+                        <span class="px-3 py-1 btn-glow text-white rounded">{{ page_num }}</span>
+                        {% endif %}
+                    {% else %}
+                    <span class="px-3 py-1">...</span>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if articles.has_next %}
+                <a href="{{ url_for('admin.admin_articles', page=articles.next_num, search=search, status=status_filter, category=category_filter) }}"
+                   class="px-3 py-1 bg-white/60 hover:bg-white/80 theme-text-primary rounded transition-colors border border-red-200">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,238 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Dashboard - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold theme-text-primary mb-2" data-admin-translate="dashboard">Dashboard</h1>
+    <p class="theme-text-muted admin-welcome-back" data-username="{{ current_user.username }}">Welcome back, {{ current_user.username }}! Here's what's happening on your platform.</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="theme-card rounded-xl p-6 border theme-border card-hover">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="theme-text-muted text-sm font-medium" data-admin-translate="total_courses">Total Courses</p>
+                <p class="text-3xl font-bold theme-text-primary mt-2">{{ total_courses }}</p>
+                <p class="theme-text-muted text-sm mt-2">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    <span data-admin-translate="total_courses_desc">Total courses</span>
+                </p>
+            </div>
+            <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center">
+                <i class="fas fa-graduation-cap theme-text-primary text-xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="theme-card rounded-xl p-6 border theme-border card-hover">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="theme-text-muted text-sm font-medium" data-admin-translate="total_users">Total Users</p>
+                <p class="text-3xl font-bold theme-text-primary mt-2">{{ total_users }}</p>
+                <p class="theme-text-muted text-sm mt-2">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    <span data-admin-translate="total_users_desc">Total users</span>
+                </p>
+            </div>
+            <div class="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center">
+                <i class="fas fa-users theme-text-primary text-xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="theme-card rounded-xl p-6 border theme-border card-hover">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="theme-text-muted text-sm font-medium" data-admin-translate="total_instructors">Instructors</p>
+                <p class="text-3xl font-bold theme-text-primary mt-2">{{ total_instructors }}</p>
+                <p class="theme-text-muted text-sm mt-2">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    <span data-admin-translate="total_instructors_desc">Total instructors</span>
+                </p>
+            </div>
+            <div class="w-12 h-12 bg-green-600 rounded-lg flex items-center justify-center">
+                <i class="fas fa-chalkboard-teacher theme-text-primary text-xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="theme-card rounded-xl p-6 border theme-border card-hover">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="theme-text-muted text-sm font-medium" data-admin-translate="total_revenue">Total Revenue</p>
+                <p class="text-3xl font-bold theme-text-primary mt-2">${{ "%.2f"|format(total_revenue) }}</p>
+                <p class="theme-text-muted text-sm mt-2">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    <span data-admin-translate="total_revenue_desc">Total revenue</span>
+                </p>
+            </div>
+            <div class="w-12 h-12 bg-yellow-600 rounded-lg flex items-center justify-center">
+                <i class="fas fa-dollar-sign theme-text-primary text-xl"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <!-- Revenue Chart -->
+    <div class="theme-card rounded-xl p-6 border theme-border">
+        <h3 class="text-lg font-semibold theme-text-primary mb-4" data-admin-translate="revenue_overview">Revenue Overview</h3>
+        <div style="height: 250px;">
+            <canvas id="revenueChart"></canvas>
+        </div>
+    </div>
+    
+    <!-- User Growth Chart -->
+    <div class="theme-card rounded-xl p-6 border theme-border">
+        <h3 class="text-lg font-semibold theme-text-primary mb-4" data-admin-translate="user_growth">User Growth</h3>
+        <div style="height: 250px;">
+            <canvas id="userGrowthChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity & Top Courses -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Recent Enrollments -->
+    <div class="theme-card rounded-xl p-6 border theme-border">
+        <h3 class="text-lg font-semibold theme-text-primary mb-4" data-admin-translate="recent_enrollments">Recent Enrollments</h3>
+        <div class="space-y-4">
+            {% for enrollment in recent_enrollments %}
+            <div class="flex items-center justify-between p-3 bg-red-50/30 rounded-lg">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-xs"></i>
+                    </div>
+                    <div>
+                        <p class="theme-text-primary font-medium">User #{{ enrollment.user_id }}</p>
+                        <p class="theme-text-muted text-sm">{{ enrollment.course.title if enrollment.course else 'Unknown Course' }}</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="theme-text-muted text-sm">{{ enrollment.enrolled_at.strftime('%b %d, %Y') if enrollment.enrolled_at else 'N/A' }}</p>
+                    <p class="text-green-400 text-sm">{{ enrollment.progress }}% complete</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Top Courses -->
+    <div class="theme-card rounded-xl p-6 border theme-border">
+        <h3 class="text-lg font-semibold theme-text-primary mb-4" data-admin-translate="top_courses">Top Courses</h3>
+        <div class="space-y-4">
+            {% for course in top_courses %}
+            <div class="flex items-center justify-between p-3 bg-red-50/30 rounded-lg">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-graduation-cap text-xs"></i>
+                    </div>
+                    <div>
+                        <p class="theme-text-primary font-medium">{{ course.title }}</p>
+                        <p class="theme-text-muted text-sm">{{ course.enrollments }} enrollments</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-blue-400 font-semibold">#{{ loop.index }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Revenue Chart - Will be populated with real data
+const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+const revenueChart = new Chart(revenueCtx, {
+    type: 'line',
+    data: {
+        labels: {{ revenue_labels | tojson }},
+        datasets: [{
+            label: 'Revenue',
+            data: {{ revenue_data | tojson }},
+            borderColor: 'rgb(59, 130, 246)',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: {
+                    color: 'rgba(232, 69, 69, 0.1)'
+                },
+                ticks: {
+                    color: '#374151'
+                },
+                max: 1000 // Prevent infinite growth
+            },
+            x: {
+                grid: {
+                    color: 'rgba(232, 69, 69, 0.1)'
+                },
+                ticks: {
+                    color: '#374151'
+                }
+            }
+        }
+    }
+});
+
+// User Growth Chart - Will be populated with real data
+const userGrowthCtx = document.getElementById('userGrowthChart').getContext('2d');
+const userGrowthChart = new Chart(userGrowthCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ user_growth_labels | tojson }},
+        datasets: [{
+            label: 'New Users',
+            data: {{ user_growth_data | tojson }},
+            backgroundColor: 'rgba(139, 92, 246, 0.8)',
+            borderColor: 'rgb(139, 92, 246)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: {
+                    color: 'rgba(232, 69, 69, 0.1)'
+                },
+                ticks: {
+                    color: '#374151'
+                },
+                max: 1000 // Prevent infinite growth
+            },
+            x: {
+                grid: {
+                    color: 'rgba(232, 69, 69, 0.1)'
+                },
+                ticks: {
+                    color: '#374151'
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

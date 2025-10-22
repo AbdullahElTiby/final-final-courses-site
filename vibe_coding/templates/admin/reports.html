@@ -1,0 +1,223 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Reports Management - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-2xl font-bold text-white" data-admin-translate="reports_management">Reports Management</h1>
+            <p class="text-gray-300 mt-1" data-admin-translate="manage_all_reports">Manage all reports on your platform</p>
+        </div>
+        <a href="{{ url_for('admin.admin_new_report') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors">
+            <i class="fas fa-plus"></i>
+            <span data-admin-translate="add_new_report">Add New Report</span>
+        </a>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="theme-card p-6 rounded-lg">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-300 text-sm" data-admin-translate="total_reports">Total Reports</p>
+                    <p class="text-2xl font-bold text-white">{{ reports.total }}</p>
+                </div>
+                <i class="fas fa-file-alt text-blue-400 text-2xl"></i>
+            </div>
+        </div>
+        
+        <div class="theme-card p-6 rounded-lg">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-300 text-sm" data-admin-translate="published_reports">Published</p>
+                    <p class="text-2xl font-bold text-white">{{ reports.items | selectattr('status', 'equalto', 'published') | list | length }}</p>
+                </div>
+                <i class="fas fa-check-circle text-green-400 text-2xl"></i>
+            </div>
+        </div>
+        
+        <div class="theme-card p-6 rounded-lg">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-300 text-sm" data-admin-translate="draft_reports">Draft</p>
+                    <p class="text-2xl font-bold text-white">{{ reports.items | selectattr('status', 'equalto', 'draft') | list | length }}</p>
+                </div>
+                <i class="fas fa-edit text-yellow-400 text-2xl"></i>
+            </div>
+        </div>
+        
+        <div class="theme-card p-6 rounded-lg">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-300 text-sm" data-admin-translate="total_downloads">Total Downloads</p>
+                    <p class="text-2xl font-bold text-white">{{ reports.items | sum(attribute='download_count') }}</p>
+                </div>
+                <i class="fas fa-download text-purple-400 text-2xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="theme-card p-6 rounded-lg">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
+            <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
+                <div class="relative">
+                    <input type="text" 
+                           placeholder="{{ 'Search reports...' if adminCurrentLanguage == 'en' else 'البحث عن التقارير...' }}" 
+                           value="{{ search }}"
+                           class="pl-10 pr-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-blue-500"
+                           onkeyup="if(event.key === 'Enter') window.location.href='?search='+this.value+'&status={{ status_filter }}'">
+                    <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                </div>
+                
+                <select class="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-blue-500"
+                        onchange="window.location.href='?search={{ search }}&status='+this.value">
+                    <option value="">{{ 'All Status' if adminCurrentLanguage == 'en' else 'جميع الحالات' }}</option>
+                    <option value="published" {% if status_filter == 'published' %}selected{% endif %}>
+                        {{ 'Published' if adminCurrentLanguage == 'en' else 'منشور' }}
+                    </option>
+                    <option value="draft" {% if status_filter == 'draft' %}selected{% endif %}>
+                        {{ 'Draft' if adminCurrentLanguage == 'en' else 'مسودة' }}
+                    </option>
+                    <option value="archived" {% if status_filter == 'archived' %}selected{% endif %}>
+                        {{ 'Archived' if adminCurrentLanguage == 'en' else 'مؤرشف' }}
+                    </option>
+                </select>
+            </div>
+            
+            <button onclick="window.location.href='?search={{ search }}&status={{ status_filter }}'" 
+                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
+                <i class="fas fa-filter mr-2"></i>
+                <span data-admin-translate="filter">Filter</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Reports Table -->
+    <div class="theme-card rounded-lg overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-700">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider" data-admin-translate="report">Report</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider" data-admin-translate="author">Author</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider" data-admin-translate="category">Category</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider" data-admin-translate="status">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider" data-admin-translate="downloads">Downloads</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider" data-admin-translate="created">Created</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider" data-admin-translate="actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-700">
+                    {% for report in reports.items %}
+                    <tr class="hover:bg-gray-700 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                {% if report.image_url %}
+                                <img src="{{ report.image_url }}" alt="{{ report.title }}" class="w-10 h-10 rounded-lg object-cover mr-3">
+                                {% else %}
+                                <div class="w-10 h-10 bg-gray-600 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-file-alt text-gray-400"></i>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <div class="text-sm font-medium text-white">{{ report.title }}</div>
+                                    {% if report.file_type %}
+                                    <div class="text-xs text-gray-400">{{ report.file_type.upper }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-300">{{ report.author or 'N/A' }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-300">{{ report.category or 'N/A' }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                {% if report.status == 'published' %}bg-green-100 text-green-800
+                                {% elif report.status == 'draft' %}bg-yellow-100 text-yellow-800
+                                {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                {{ report.status.title() }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                            {{ report.download_count }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                            {{ report.created_at.strftime('%Y-%m-%d') }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <div class="flex space-x-2">
+                                <a href="{{ url_for('admin.admin_edit_report', report_id=report.id) }}"
+                                   class="text-blue-400 hover:text-blue-300 transition-colors">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('admin.admin_delete_report', report_id=report.id) }}"
+                                      onsubmit="return confirm('Are you sure you want to delete this report?')" 
+                                      class="inline">
+                                    <button type="submit" class="text-red-400 hover:text-red-300 transition-colors">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="px-6 py-12 text-center text-gray-400">
+                            <i class="fas fa-file-alt text-4xl mb-4"></i>
+                            <p class="text-lg" data-admin-translate="no_reports_found">No reports found</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        {% if reports.pages > 1 %}
+        <div class="bg-gray-700 px-6 py-3 flex items-center justify-between border-t border-gray-600">
+            <div class="text-sm text-gray-300">
+                <span data-admin-translate="showing_of_reports">
+                    Showing {{ reports.items | length }} of {{ reports.total }} reports
+                </span>
+            </div>
+            <div class="flex space-x-2">
+                {% if reports.has_prev %}
+                <a href="{{ url_for('admin.admin_reports', page=reports.prev_num, search=search, status=status_filter) }}"
+                   class="px-3 py-1 bg-gray-600 hover:bg-gray-500 text-white rounded transition-colors">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                {% endif %}
+                
+                {% for page_num in reports.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num != reports.page %}
+                        <a href="{{ url_for('admin.admin_reports', page=page_num, search=search, status=status_filter) }}"
+                           class="px-3 py-1 bg-gray-600 hover:bg-gray-500 text-white rounded transition-colors">
+                            {{ page_num }}
+                        </a>
+                        {% else %}
+                        <span class="px-3 py-1 bg-blue-600 text-white rounded">{{ page_num }}</span>
+                        {% endif %}
+                    {% else %}
+                    <span class="px-3 py-1">...</span>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if reports.has_next %}
+                <a href="{{ url_for('admin.admin_reports', page=reports.next_num, search=search, status=status_filter) }}"
+                   class="px-3 py-1 bg-gray-600 hover:bg-gray-500 text-white rounded transition-colors">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

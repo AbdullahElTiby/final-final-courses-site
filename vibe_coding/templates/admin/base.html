@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Panel - Talent Scope{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        /* Import Local Fonts - Matching Main Site */
+        @font-face {
+            font-family: 'Changa';
+            src: url('{{ url_for("static", filename="fonts/Changa-Regular.ttf") }}') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Changa';
+            src: url('{{ url_for("static", filename="fonts/Changa-Bold.ttf") }}') format('truetype');
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Saira';
+            src: url('{{ url_for("static", filename="fonts/Saira-Regular.ttf") }}') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Saira';
+            src: url('{{ url_for("static", filename="fonts/Saira-Bold.ttf") }}') format('truetype');
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700;800&display=swap');
+        
+        /* Base Styles - Matching Main Site */
+        body {
+            font-family: 'Saira', 'Inter', sans-serif;
+            background-color: #eae0be;
+            color: #111827;
+            padding-top: 0;
+        }
+        
+        body[dir="rtl"] {
+            font-family: 'Changa', 'Cairo', 'Tajawal', 'Noto Sans Arabic', sans-serif;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+        
+        body[dir="rtl"] .sidebar-item:hover {
+            background: rgba(232, 69, 69, 0.1);
+            border-right: 3px solid #e84545;
+            border-left: none;
+        }
+        
+        body[dir="rtl"] .sidebar-item.active {
+            background: rgba(232, 69, 69, 0.1);
+            border-right: 3px solid #e84545;
+            border-left: none;
+        }
+        
+        .neon-glow {
+            box-shadow: 0 0 20px rgba(232, 69, 69, 0.5);
+        }
+        
+        .neon-text {
+            text-shadow: none;
+        }
+        
+        .gradient-bg {
+            background: #eae0be;
+        }
+        
+        /* Solid color components - Matching Main Site */
+        .theme-bg-primary {
+            background-color: #eae0be;
+        }
+        
+        .theme-bg-secondary {
+            background-color: #eae0be;
+        }
+        
+        .theme-bg-tertiary {
+            background-color: #eae0be;
+        }
+        
+        .theme-text-primary {
+            color: #111827;
+        }
+        
+        .theme-text-secondary {
+            color: #374151;
+        }
+        
+        .theme-text-muted {
+            color: #e84545;
+        }
+        
+        .theme-border {
+            border-color: #e84545;
+        }
+        
+        .theme-card {
+            background-color: #eae0be;
+            border-color: #e84545;
+        }
+        
+        .theme-nav {
+            background: #eae0be;
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.15),
+                0 20px 60px rgba(232, 69, 69, 0.1),
+                0 0 0 1px rgba(232, 69, 69, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            will-change: transform;
+            position: relative;
+        }
+        
+        .theme-nav::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(45deg, 
+                rgba(232, 69, 69, 0.1) 0%,
+                rgba(255, 107, 107, 0.05) 25%,
+                rgba(232, 69, 69, 0.1) 50%,
+                rgba(255, 107, 107, 0.05) 75%,
+                rgba(232, 69, 69, 0.1) 100%);
+            border-radius: 1.5rem;
+            z-index: -1;
+            opacity: 0.6;
+            animation: nav-glow 4s ease-in-out infinite;
+        }
+        
+        @keyframes nav-glow {
+            0%, 100% { 
+                opacity: 0.4;
+                transform: scale(1);
+            }
+            50% { 
+                opacity: 0.8;
+                transform: scale(1.02);
+            }
+        }
+        
+        .btn-glow {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            background: rgba(232, 69, 69, 0.8);
+            border: 1px solid rgba(232, 69, 69, 0.3);
+            box-shadow: 0 4px 15px rgba(232, 69, 69, 0.2);
+        }
+        
+        .btn-glow:hover {
+            box-shadow: 0 0 25px rgba(232, 69, 69, 0.6);
+            transform: scale(1.05);
+            background: rgba(232, 69, 69, 0.9);
+            border-color: rgba(232, 69, 69, 0.5);
+        }
+        
+        .btn-glow::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.2);
+            transition: left 0.5s;
+            z-index: 1;
+        }
+        
+        .btn-glow:hover::before {
+            left: 100%;
+        }
+        
+        .sidebar-item {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .sidebar-item::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #e84545, #eae0be, #e84545);
+            background-size: 200% 100%;
+            transform: translateX(-50%);
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 2px;
+        }
+        
+        .sidebar-item:hover::before {
+            width: 90%;
+            animation: gradient-shift 3s ease-in-out infinite;
+        }
+        
+        .sidebar-item:hover {
+            background: linear-gradient(135deg, rgba(232, 69, 69, 0.1), rgba(234, 224, 190, 0.1)) !important;
+            border-left: 3px solid #e84545 !important;
+            transform: translateX(4px) scale(1.02);
+            box-shadow: 0 4px 20px rgba(232, 69, 69, 0.3);
+        }
+        
+        .sidebar-item.active {
+            background: linear-gradient(135deg, rgba(232, 69, 69, 0.2), rgba(234, 224, 190, 0.2)) !important;
+            border-left: 3px solid #e84545 !important;
+            transform: translateX(2px);
+        }
+        
+        .sidebar-item.active::before {
+            width: 90%;
+            background: linear-gradient(90deg, #e84545, #eae0be, #e84545);
+            background-size: 200% 100%;
+            animation: gradient-shift 2s ease-in-out infinite, pulse-glow 2s ease-in-out infinite;
+        }
+        
+        .sidebar-item:hover i {
+            transform: scale(1.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .sidebar-item.active i {
+            color: #e84545;
+            filter: drop-shadow(0 0 8px rgba(232, 69, 69, 0.6));
+        }
+        
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { 
+                box-shadow: 0 0 5px rgba(232, 69, 69, 0.5);
+            }
+            50% { 
+                box-shadow: 0 0 20px rgba(232, 69, 69, 0.8);
+            }
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(232, 69, 69, 0.2);
+        }
+        
+        /* Override for form inputs to match main site */
+        .form-input {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid #e84545;
+            color: #111827;
+        }
+        
+        .form-input:focus {
+            border-color: #e84545;
+            box-shadow: 0 0 0 3px rgba(232, 69, 69, 0.1);
+        }
+        
+        /* Override for table styling */
+        table {
+            background: rgba(255, 255, 255, 0.9) !important;
+        }
+        
+        thead {
+            background: rgba(232, 69, 69, 0.1) !important;
+        }
+        
+        tbody tr:hover {
+            background: rgba(232, 69, 69, 0.05) !important;
+        }
+        
+        /* Force light theme for all elements */
+        .bg-gray-800, .bg-gray-700, .bg-gray-900 {
+            background-color: #eae0be !important;
+        }
+        
+        .bg-gray-600 {
+            background-color: rgba(255, 255, 255, 0.6) !important;
+        }
+        
+        .text-gray-300, .text-gray-400 {
+            color: #374151 !important;
+        }
+        
+        .border-gray-600, .border-gray-700 {
+            border-color: #e84545 !important;
+        }
+        
+        /* Ensure all dropdowns and modals use light theme */
+        [x-show] {
+            background-color: #eae0be !important;
+        }
+        
+        /* Override any remaining dark Tailwind classes */
+        .dark {
+            background-color: #eae0be !important;
+            color: #111827 !important;
+        }
+        
+        /* Comprehensive light theme override */
+        * {
+            background-color: inherit !important;
+        }
+        
+        body, .theme-bg-primary, .theme-bg-secondary, .theme-bg-tertiary {
+            background-color: #eae0be !important;
+        }
+        
+        /* Force light backgrounds for common containers */
+        .bg-gray-800, .bg-gray-700, .bg-gray-900, 
+        .bg-gray-800\/90, .bg-gray-700\/50, .bg-gray-600\/50 {
+            background-color: #eae0be !important;
+        }
+        
+        /* Ensure dropdowns use light theme */
+        .absolute.right-0.mt-2, .group-hover\:opacity-100 {
+            background-color: #eae0be !important;
+        }
+    </style>
+</head>
+<body class="theme-bg-primary theme-text-primary" x-data="{ sidebarOpen: false }">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="fixed inset-y-0 left-0 z-50 w-64 theme-bg-secondary transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0" 
+               :class="{ '-translate-x-full': !sidebarOpen }">
+            <div class="flex items-center justify-between h-16 px-6 border-b theme-border">
+                <div class="flex items-center space-x-2">
+                    <img src="{{ url_for('static', filename='logo.png') }}" alt="Talent Scope" class="h-8 w-auto">
+                    <span class="text-lg font-bold neon-text" data-admin-translate="admin_panel">Admin Panel</span>
+                </div>
+                <button @click="sidebarOpen = false" class="lg:hidden theme-text-muted hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <nav class="mt-6">
+                <div class="px-3">
+                    <a href="{{ url_for('admin.admin_dashboard') }}" class="sidebar-item flex items-center px-4 py-3 theme-text-secondary rounded-lg {% if request.endpoint == 'admin.admin_dashboard' %}active{% endif %}">
+                        <i class="fas fa-tachometer-alt w-5 mr-3"></i>
+                        <span data-admin-translate="dashboard">Dashboard</span>
+                    </a>
+                    
+                    <a href="{{ url_for('admin.admin_courses') }}" class="sidebar-item flex items-center px-4 py-3 theme-text-secondary rounded-lg mt-2 {% if request.endpoint in ['admin.admin_courses', 'admin.admin_new_course', 'admin.admin_edit_course'] %}active{% endif %}">
+                        <i class="fas fa-graduation-cap w-5 mr-3"></i>
+                        <span data-admin-translate="courses">Courses</span>
+                    </a>
+                    
+                    <!-- Categories route not implemented yet -->
+                    <a href="{{ url_for('admin.admin_categories') }}" class="sidebar-item flex items-center px-4 py-3 theme-text-secondary rounded-lg mt-2 {% if request.endpoint in ['admin.admin_categories', 'admin.admin_new_category', 'admin.admin_edit_category'] %}active{% endif %}">
+                        <i class="fas fa-folder w-5 mr-3"></i>
+                        <span data-admin-translate="categories">Categories</span>
+                    </a> -->
+                    
+                    <!-- Articles route not implemented yet -->
+                    <a href="{{ url_for('admin.admin_articles') }}" class="sidebar-item flex items-center px-4 py-3 theme-text-secondary rounded-lg mt-2 {% if request.endpoint in ['admin.admin_articles', 'admin.admin_new_article', 'admin.admin_edit_article'] %}active{% endif %}">
+                        <i class="fas fa-newspaper w-5 mr-3"></i>
+                        <span data-admin-translate="articles">Articles</span>
+                    </a>
+                    
+                    <a href="{{ url_for('admin.admin_insights') }}" class="sidebar-item flex items-center px-4 py-3 theme-text-secondary rounded-lg mt-2 {% if request.endpoint in ['admin.admin_insights', 'admin.admin_new_insight', 'admin.admin_edit_insight'] %}active{% endif %}">
+                        <i class="fas fa-lightbulb w-5 mr-3"></i>
+                        <span data-admin-translate="insights">Insights</span>
+                    </a>
+                    
+                    <a href="{{ url_for('admin.admin_users') }}" class="sidebar-item flex items-center px-4 py-3 theme-text-secondary rounded-lg mt-2 {% if request.endpoint == 'admin.admin_users' %}active{% endif %}">
+                        <i class="fas fa-users w-5 mr-3"></i>
+                        <span data-admin-translate="users">Users</span>
+                    </a>
+                    
+                    <a href="{{ url_for('admin.admin_instructors') }}" class="sidebar-item flex items-center px-4 py-3 theme-text-secondary rounded-lg mt-2 {% if request.endpoint in ['admin.admin_instructors', 'admin.admin_new_instructor', 'admin.admin_edit_instructor'] %}active{% endif %}">
+                        <i class="fas fa-chalkboard-teacher w-5 mr-3"></i>
+                        <span data-admin-translate="instructors">Instructors</span>
+                    </a>
+                    
+                    <!-- Payments route not implemented yet -->
+                    <a href="{{ url_for('admin.admin_payments') }}" class="sidebar-item flex items-center px-4 py-3 theme-text-secondary rounded-lg mt-2 {% if request.endpoint == 'admin.admin_payments' %}active{% endif %}">
+                        <i class="fas fa-credit-card w-5 mr-3"></i>
+                        <span data-admin-translate="payments">Payments</span>
+                    </a>
+                    
+                    <a href="{{ url_for('admin.admin_analytics') }}" class="sidebar-item flex items-center px-4 py-3 theme-text-secondary rounded-lg mt-2 {% if request.endpoint == 'admin.admin_analytics' %}active{% endif %}">
+                        <i class="fas fa-chart-line w-5 mr-3"></i>
+                        <span data-admin-translate="analytics">Analytics</span>
+                    </a>
+                    
+                    <a href="{{ url_for('admin.admin_reports') }}" class="sidebar-item flex items-center px-4 py-3 theme-text-secondary rounded-lg mt-2 {% if request.endpoint in ['admin.admin_reports', 'admin.admin_new_report', 'admin.admin_edit_report'] %}active{% endif %}">
+                        <i class="fas fa-file-alt w-5 mr-3"></i>
+                        <span data-admin-translate="reports">Reports</span>
+                    </a>
+                    
+                    <a href="{{ url_for('admin.admin_reviews') }}" class="sidebar-item flex items-center px-4 py-3 theme-text-secondary rounded-lg mt-2 {% if request.endpoint == 'admin.admin_reviews' %}active{% endif %}">
+                        <i class="fas fa-star w-5 mr-3"></i>
+                        <span data-admin-translate="reviews">Reviews</span>
+                    </a>
+                    
+                </div>
+            </nav>
+            
+            <!-- User Profile -->
+            <div class="absolute bottom-0 w-full p-4 border-t theme-border">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-sm text-white"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium theme-text-primary">{{ current_user.username }}</p>
+                        <p class="text-xs theme-text-muted" data-admin-translate="administrator">Administrator</p>
+                    </div>
+                </div>
+                <a href="{{ url_for('admin.admin_logout') }}" class="mt-3 w-full btn-glow text-white py-2 px-4 rounded-lg text-sm">
+                    <i class="fas fa-sign-out-alt mr-2"></i>
+                    <span data-admin-translate="logout">Logout</span>
+                </a>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden lg:ml-0">
+            <!-- Top Header -->
+            <header class="theme-bg-secondary border-b theme-border">
+                <div class="flex items-center justify-between px-6 py-4">
+                    <button @click="sidebarOpen = true" class="lg:hidden theme-text-muted hover:text-white">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    
+                    <div class="flex items-center space-x-4">
+                        <!-- Admin Language Switcher -->
+                        <div class="relative group">
+                            <button class="theme-text-muted hover:text-white flex items-center space-x-1">
+                                <i class="fas fa-globe"></i>
+                                <span id="adminCurrentLang">EN</span>
+                                <i class="fas fa-chevron-down text-xs"></i>
+                            </button>
+                            <div class="absolute right-0 mt-2 w-24 theme-card rounded-lg shadow-lg border theme-border opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                                <button onclick="changeAdminLanguage('en')" class="block w-full text-left px-4 py-2 theme-text-secondary hover:bg-red-50 rounded-t-lg">
+                                    🇺🇸 EN
+                                </button>
+                                <button onclick="changeAdminLanguage('ar')" class="block w-full text-left px-4 py-2 theme-text-secondary hover:bg-red-50 rounded-b-lg">
+                                    🇸🇦 AR
+                                </button>
+                            </div>
+                        </div>
+                        
+
+                        
+                        <button class="relative theme-text-muted hover:text-white">
+                            <i class="fas fa-bell"></i>
+                            <span class="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                        </button>
+                        
+                        <div class="relative" x-data="{ open: false }">
+                            <button @click="open = !open" class="flex items-center space-x-2 theme-text-muted hover:text-white">
+                                <i class="fas fa-user-circle text-xl"></i>
+                                <span class="hidden md:block">{{ current_user.username }}</span>
+                                <i class="fas fa-chevron-down text-xs"></i>
+                            </button>
+                            
+                            <div x-show="open" @click.away="open = false" 
+                                 x-transition:enter="transition ease-out duration-200"
+                                 x-transition:enter-start="opacity-0 transform scale-95"
+                                 x-transition:enter-end="opacity-100 transform scale-100"
+                                 x-transition:leave="transition ease-in duration-75"
+                                 x-transition:leave-start="opacity-100 transform scale-100"
+                                 x-transition:leave-end="opacity-0 transform scale-95"
+                                 class="absolute right-0 mt-2 w-48 theme-card rounded-lg shadow-lg border theme-border z-50">
+                                <a href="#" class="block px-4 py-2 theme-text-secondary hover:bg-red-50 rounded-t-lg">
+                                    <i class="fas fa-user mr-2"></i><span data-admin-translate="profile">Profile</span>
+                                </a>
+                                <a href="#" class="block px-4 py-2 theme-text-secondary hover:bg-red-50">
+                                    <i class="fas fa-cog mr-2"></i><span data-admin-translate="settings">Settings</span>
+                                </a>
+                                <div class="border-t theme-border"></div>
+                                <a href="{{ url_for('admin.admin_logout') }}" class="block px-4 py-2 theme-text-secondary hover:bg-red-50 rounded-b-lg">
+                                    <i class="fas fa-sign-out-alt mr-2"></i><span data-admin-translate="logout">Logout</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-x-hidden overflow-y-auto theme-bg-primary">
+                <div class="container mx-auto px-6 py-8">
+                    <!-- Flash Messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="mb-6 p-4 rounded-lg {% if category == 'error' %}bg-red-100 border border-red-300 text-red-700{% else %}bg-green-100 border border-green-300 text-green-700{% endif %}">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-{% if category == 'error' %}exclamation-circle{% else %}check-circle{% endif %} mr-2"></i>
+                                        {{ message }}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+                    
+                    {% block content %}{% endblock %}
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- Overlay for mobile sidebar -->
+    <div x-show="sidebarOpen" @click="sidebarOpen = false" 
+         x-transition:enter="transition-opacity ease-linear duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition-opacity ease-linear duration-300"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 bg-red-900 bg-opacity-20 z-40 lg:hidden"></div>
+    
+    <script>
+        // Admin Translation System
+        const adminTranslations = {
+            en: {
+                dashboard: 'Dashboard',
+                courses: 'Courses',
+                categories: 'Categories',
+                users: 'Users',
+                instructors: 'Instructors',
+                payments: 'Payments',
+                analytics: 'Analytics',
+                reports: 'Reports',
+                reviews: 'Reviews',
+                insights: 'Insights',
+                profile: 'Profile',
+                settings: 'Settings',
+                logout: 'Logout',
+                administrator: 'Administrator',
+                courses_management: 'Courses Management',
+                users_management: 'Users Management',
+                manage_all_courses: 'Manage all courses on your platform',
+                manage_all_users: 'Manage all users on your platform',
+                add_new_course: 'Add New Course',
+                search_courses: 'Search courses...',
+                search_users: 'Search users...',
+                all_status: 'All Status',
+                all_roles: 'All Roles',
+                published: 'Published',
+                draft: 'Draft',
+                archived: 'Archived',
+                filter: 'Filter',
+                course: 'Course',
+                instructor: 'Instructor',
+                price: 'Price',
+                status: 'Status',
+                created: 'Created',
+                actions: 'Actions',
+                user: 'User',
+                email: 'Email',
+                role: 'Role',
+                not_assigned: 'Not assigned',
+                no_courses_found: 'No courses found',
+                no_users_found: 'No users found',
+                showing_of_courses: 'Showing {{count}} of {{total}} courses',
+                showing_of_users: 'Showing {{count}} of {{total}} users',
+                total_courses: 'Total Courses',
+                total_users: 'Total Users',
+                total_instructors: 'Instructors',
+                total_revenue: 'Total Revenue',
+                revenue_overview: 'Revenue Overview',
+                user_growth: 'User Growth',
+                recent_enrollments: 'Recent Enrollments',
+                top_courses: 'Top Courses',
+                welcome_back: 'Welcome back, {{username}}! Here\'s what\'s happening on your platform.',
+                total_courses_desc: 'Total courses',
+                total_users_desc: 'Total users',
+                total_instructors_desc: 'Total instructors',
+                total_revenue_desc: 'Total revenue',
+                admin_panel: 'Admin Panel'
+            },
+            ar: {
+                dashboard: 'لوحة التحكم',
+                courses: 'الدورات',
+                categories: 'الفئات',
+                users: 'المستخدمون',
+                instructors: 'المدربون',
+                payments: 'المدفوعات',
+                analytics: 'التحليلات',
+                reports: 'التقارير',
+                reviews: 'المراجعات',
+                insights: 'رؤى',
+                profile: 'الملف الشخصي',
+                settings: 'الإعدادات',
+                logout: 'تسجيل الخروج',
+                administrator: 'المسؤول',
+                courses_management: 'إدارة الدورات',
+                users_management: 'إدارة المستخدمين',
+                manage_all_courses: 'إدارة جميع الدورات على منصتك',
+                manage_all_users: 'إدارة جميع المستخدمين على منصتك',
+                add_new_course: 'إضافة دورة جديدة',
+                search_courses: 'البحث عن الدورات...',
+                search_users: 'البحث عن المستخدمين...',
+                all_status: 'جميع الحالات',
+                all_roles: 'جميع الأدوار',
+                published: 'منشور',
+                draft: 'مسودة',
+                archived: 'مؤرشف',
+                filter: 'تصفية',
+                course: 'الدورة',
+                instructor: 'المدرب',
+                price: 'السعر',
+                status: 'الحالة',
+                created: 'تاريخ الإنشاء',
+                actions: 'الإجراءات',
+                user: 'المستخدم',
+                email: 'البريد الإلكتروني',
+                role: 'الدور',
+                not_assigned: 'غير محدد',
+                no_courses_found: 'لم يتم العثور على دورات',
+                no_users_found: 'لم يتم العثور على مستخدمين',
+                showing_of_courses: 'عرض {{count}} من {{total}} دورة',
+                showing_of_users: 'عرض {{count}} من {{total}} مستخدم',
+                total_courses: 'إجمالي الدورات',
+                total_users: 'إجمالي المستخدمين',
+                total_instructors: 'المدربون',
+                total_revenue: 'إجمالي الإيرادات',
+                revenue_overview: 'نظرة عامة على الإيرادات',
+                user_growth: 'نمو المستخدمين',
+                recent_enrollments: 'التسجيلات الأخيرة',
+                top_courses: 'أفضل الدورات',
+                welcome_back: 'مرحباً بعودتك، {{username}}! إليك ما يحدث على منصتك.',
+                total_courses_desc: 'إجمالي الدورات',
+                total_users_desc: 'إجمالي المستخدمين',
+                total_instructors_desc: 'إجمالي المدربين',
+                total_revenue_desc: 'إجمالي الإيرادات',
+                admin_panel: 'لوحة التحكم'
+            }
+        };
+        
+        let adminCurrentLanguage = localStorage.getItem('adminLanguage') || 'en';
+        
+        function changeAdminLanguage(lang) {
+            adminCurrentLanguage = lang;
+            localStorage.setItem('adminLanguage', lang);
+            
+            // Update HTML direction
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            
+            // Update language display
+            document.getElementById('adminCurrentLang').textContent = lang.toUpperCase();
+            
+            // Update all translatable elements
+            document.querySelectorAll('[data-admin-translate]').forEach(element => {
+                const key = element.getAttribute('data-admin-translate');
+                if (adminTranslations[lang][key]) {
+                    element.textContent = adminTranslations[lang][key];
+                }
+            });
+            
+            // Update placeholders
+            document.querySelectorAll('[data-admin-placeholder]').forEach(element => {
+                const key = element.getAttribute('data-admin-placeholder');
+                if (adminTranslations[lang][key]) {
+                    element.placeholder = adminTranslations[lang][key];
+                }
+            });
+            
+            // Update dynamic content
+            document.querySelectorAll('.admin-showing-of').forEach(element => {
+                const count = element.getAttribute('data-count');
+                const total = element.getAttribute('data-total');
+                if (lang === 'ar') {
+                    element.textContent = `عرض ${count} من ${total} دورة`;
+                } else {
+                    element.textContent = `Showing ${count} of ${total} courses`;
+                }
+            });
+            
+            document.querySelectorAll('.admin-welcome-back').forEach(element => {
+                const username = element.getAttribute('data-username');
+                if (adminTranslations[lang]['welcome_back']) {
+                    element.textContent = adminTranslations[lang]['welcome_back'].replace('{{username}}', username);
+                }
+            });
+        }
+        
+
+        
+        // Initialize admin language on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            changeAdminLanguage(adminCurrentLanguage);
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,172 @@
+{% extends "layout.html" %}
+
+{% block title %}Edit Review - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-8">
+    <div class="container mx-auto px-4">
+        <div class="max-w-2xl mx-auto">
+            <!-- Header -->
+            <div class="mb-8">
+                <a href="{{ url_for('course_detail', id=review.course_id) }}#reviews" class="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Back to Reviews
+                </a>
+                <h1 class="text-3xl font-bold text-gray-900">Edit Your Review</h1>
+                <p class="text-gray-600 mt-2">Update your review for {{ review.course.title }}</p>
+            </div>
+
+            <!-- Edit Review Form -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} mb-6">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" class="space-y-6">
+                    <!-- Rating -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Rating</label>
+                        <div class="flex gap-2" id="rating-stars">
+                            {% for i in range(1, 6) %}
+                            <button type="button" class="rating-star text-3xl {% if i <= review.rating %}text-yellow-400{% else %}text-gray-300{% endif %} hover:text-yellow-400 transition-colors" data-rating="{{ i }}">
+                                <i class="fas fa-star"></i>
+                            </button>
+                            {% endfor %}
+                        </div>
+                        <input type="hidden" name="rating" id="rating-value" value="{{ review.rating }}" required>
+                    </div>
+                    
+                    <!-- Comment -->
+                    <div>
+                        <label for="comment" class="block text-sm font-medium text-gray-700 mb-2">Your Review</label>
+                        <textarea 
+                            name="comment" 
+                            id="comment" 
+                            rows="6" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            placeholder="Share your experience with this course..."
+                            required>{{ review.comment }}</textarea>
+                    </div>
+                    
+                    <!-- Arabic Comment (Optional) -->
+                    <div>
+                        <label for="comment_ar" class="block text-sm font-medium text-gray-700 mb-2">المراجعة بالعربية (اختياري)</label>
+                        <textarea 
+                            name="comment_ar" 
+                            id="comment_ar" 
+                            rows="6" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            placeholder="شارك تجربتك مع هذه الدورة باللغة العربية...">{{ review.comment_ar or '' }}</textarea>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="flex gap-4">
+                        <button type="submit" class="btn">
+                            <i class="fas fa-save mr-2"></i>
+                            Update Review
+                        </button>
+                        <a href="{{ url_for('course_detail', id=review.course_id) }}#reviews" class="btn btn-outline">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    border: 1px solid #c3e6cb;
+    color: #155724;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    color: #721c24;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn-outline {
+    background-color: white;
+    color: #6b7280;
+    border: 2px solid #e5e7eb;
+}
+
+.btn-outline:hover {
+    background-color: #f9fafb;
+    border-color: #d1d5db;
+}
+</style>
+
+<script>
+// Rating stars functionality
+const ratingStars = document.querySelectorAll('.rating-star');
+const ratingValue = document.getElementById('rating-value');
+
+if (ratingStars.length > 0) {
+    ratingStars.forEach(star => {
+        star.addEventListener('click', () => {
+            const rating = parseInt(star.getAttribute('data-rating'));
+            ratingValue.value = rating;
+            updateStarDisplay(rating);
+        });
+        
+        star.addEventListener('mouseenter', () => {
+            const rating = parseInt(star.getAttribute('data-rating'));
+            updateStarDisplay(rating);
+        });
+    });
+    
+    document.getElementById('rating-stars').addEventListener('mouseleave', () => {
+        const currentRating = parseInt(ratingValue.value);
+        updateStarDisplay(currentRating);
+    });
+    
+    function updateStarDisplay(rating) {
+        ratingStars.forEach((star, index) => {
+            if (index < rating) {
+                star.classList.remove('text-gray-300');
+                star.classList.add('text-yellow-400');
+            } else {
+                star.classList.remove('text-yellow-400');
+                star.classList.add('text-gray-300');
+            }
+        });
+    }
+    
+    // Initialize display
+    updateStarDisplay(parseInt(ratingValue.value));
+}
+</script>
+{% endblock %}

@@ -1,0 +1,182 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Instructors Management - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-3xl font-bold theme-text-primary mb-2">Instructors Management</h1>
+            <p class="theme-text-muted">Manage all instructors on your platform</p>
+        </div>
+        <a href="{{ url_for('admin.admin_new_instructor') }}" class="mt-4 sm:mt-0 bg-blue-600 hover:bg-blue-700 theme-text-primary px-4 py-2 rounded-lg btn-glow">
+            <i class="fas fa-plus mr-2"></i>
+            Add New Instructor
+        </a>
+    </div>
+</div>
+
+<!-- Search and Filters -->
+<div class="theme-card rounded-xl p-6 border theme-border mb-6">
+    <form method="GET" class="flex flex-col sm:flex-row gap-4">
+        <div class="flex-1">
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <i class="fas fa-search theme-text-muted"></i>
+                </div>
+                <input type="text" name="search" value="{{ search }}" placeholder="Search instructors..."
+                       class="w-full pl-10 pr-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+        </div>
+        <div class="sm:w-48">
+            <select name="expertise" class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">All Expertise</option>
+                <option value="Web Development">Web Development</option>
+                <option value="Python">Python</option>
+                <option value="AI & ML">AI & ML</option>
+                <option value="Mobile Development">Mobile Development</option>
+            </select>
+        </div>
+        <button type="submit" class="bg-white/80 hover:bg-white/80 theme-text-primary px-4 py-2 rounded-lg transition-colors">
+            <i class="fas fa-filter mr-2"></i>
+            Filter
+        </button>
+    </form>
+</div>
+
+<!-- Instructors Table -->
+<div class="theme-card rounded-xl border theme-border overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-white/80/50">
+                <tr>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Instructor</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Email</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Expertise</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Courses</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Created</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-700">
+                {% for instructor in instructors %}
+                <tr class="hover:bg-white/80/30 transition-colors">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 h-10 w-10">
+                                {% if instructor.image_url %}
+                                <img class="h-10 w-10 rounded-full object-cover" src="{{ instructor.image_url }}" alt="{{ instructor.name }}">
+                                {% else %}
+                                <div class="h-10 w-10 bg-red-600 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-chalkboard-teacher theme-text-primary text-sm"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-medium theme-text-primary">{{ instructor.name }}</div>
+                                <div class="text-sm theme-text-muted">ID: {{ instructor.id }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm theme-text-primary">{{ instructor.email }}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        {% if instructor.expertise %}
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-600">
+                            {{ instructor.expertise }}
+                        </span>
+                        {% else %}
+                        <span class="text-sm theme-text-muted">Not specified</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-600">
+                            0 courses
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm theme-text-muted">
+                        {{ instructor.created_at.strftime('%b %d, %Y') if instructor.created_at else 'N/A' }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <div class="flex space-x-2">
+                            <a href="{{ url_for('admin.admin_instructors') }}" class="text-blue-400 hover:text-blue-300">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ url_for('admin.admin_edit_instructor', instructor_id=instructor.id) }}" class="text-yellow-400 hover:text-yellow-300">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form method="POST" action="{{ url_for('admin.admin_delete_instructor', instructor_id=instructor.id) }}" onsubmit="return confirm('Are you sure you want to delete this instructor?')" class="inline">
+                                <button type="submit" class="text-red-400 hover:text-red-300">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="px-6 py-12 text-center">
+                        <div class="theme-text-muted">
+                            <i class="fas fa-chalkboard-teacher text-4xl mb-4"></i>
+                            <p>
+                                {% if search %}
+                                    No instructors found matching "{{ search }}"
+                                {% else %}
+                                    No instructors found
+                                {% endif %}
+                            </p>
+                            <a href="{{ url_for('admin_new_instructor') }}" class="text-blue-400 hover:text-blue-300 mt-2 inline-block">
+                                <i class="fas fa-plus mr-2"></i>
+                                Add First Instructor
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pagination -->
+    {% if instructors.pages > 1 %}
+    <div class="bg-white/80/50 px-6 py-4 border-t theme-border">
+        <div class="flex items-center justify-between">
+            <div class="text-sm theme-text-muted">
+                Showing {{ instructors.items|length }} of {{ instructors.total }} instructors
+            </div>
+            <div class="flex space-x-2">
+                {% if instructors.has_prev %}
+                <a href="{{ url_for('admin_instructors', page=instructors.prev_num, search=search, expertise=expertise_filter) }}" 
+                   class="px-3 py-1 bg-gray-600 hover:bg-gray-500 theme-text-primary rounded transition-colors">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                {% endif %}
+                
+                {% for page_num in instructors.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num != instructors.page %}
+                        <a href="{{ url_for('admin_instructors', page=page_num, search=search, expertise=expertise_filter) }}" 
+                           class="px-3 py-1 bg-gray-600 hover:bg-gray-500 theme-text-primary rounded transition-colors">
+                            {{ page_num }}
+                        </a>
+                        {% else %}
+                        <span class="px-3 py-1 bg-blue-600 theme-text-primary rounded">{{ page_num }}</span>
+                        {% endif %}
+                    {% else %}
+                    <span class="px-3 py-1">...</span>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if instructors.has_next %}
+                <a href="{{ url_for('admin_instructors', page=instructors.next_num, search=search, expertise=expertise_filter) }}" 
+                   class="px-3 py-1 bg-gray-600 hover:bg-gray-500 theme-text-primary rounded transition-colors">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

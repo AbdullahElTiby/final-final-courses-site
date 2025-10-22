@@ -1,0 +1,181 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ 'New Report' if not report else 'Edit Report' }}{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-3xl font-bold theme-text-primary">{{ 'New Report' if not report else 'Edit Report' }}</h1>
+    <p class="mt-2 theme-text-muted">{{ 'Create a new report' if not report else 'Update report details' }}</p>
+</div>
+
+<div class="theme-card rounded-lg shadow-sm">
+    <form method="POST" enctype="multipart/form-data" class="p-6">
+        <!-- English Content -->
+        <div class="mb-8">
+            <h2 class="text-xl font-semibold theme-text-primary mb-4 flex items-center">
+                <span class="mr-2">🇺🇸</span> English Content
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Title *</label>
+                    <input type="text" name="title" required
+                           value="{{ report.title if report else '' }}"
+                           class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Description *</label>
+                    <textarea name="description" rows="3" required
+                              class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">{{ report.description if report else '' }}</textarea>
+                </div>
+            </div>
+            <div class="mt-4">
+                <label class="block text-sm font-medium theme-text-secondary mb-2">Content</label>
+                <textarea name="content" rows="10"
+                          class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">{{ report.content if report else '' }}</textarea>
+            </div>
+        </div>
+
+        <!-- Arabic Content -->
+        <div class="mb-8">
+            <h2 class="text-xl font-semibold theme-text-primary mb-4 flex items-center">
+                <span class="mr-2">🇸🇦</span> Arabic Content
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">العنوان</label>
+                    <input type="text" name="title_ar" dir="rtl"
+                           value="{{ report.title_ar if report else '' }}"
+                           class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">الوصف</label>
+                    <textarea name="description_ar" rows="3" dir="rtl"
+                              class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">{{ report.description_ar if report else '' }}</textarea>
+                </div>
+            </div>
+            <div class="mt-4">
+                <label class="block text-sm font-medium theme-text-secondary mb-2">المحتوى</label>
+                <textarea name="content_ar" rows="10" dir="rtl"
+                          class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">{{ report.content_ar if report else '' }}</textarea>
+            </div>
+        </div>
+
+        <!-- Metadata -->
+        <div class="mb-8">
+            <h2 class="text-xl font-semibold theme-text-primary mb-4">Metadata</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Author</label>
+                    <input type="text" name="author"
+                           value="{{ report.author if report else '' }}"
+                           class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Category</label>
+                    <input type="text" name="category"
+                           value="{{ report.category if report else '' }}"
+                           placeholder="e.g., Technology, Business"
+                           class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Status</label>
+                    <select name="status"
+                            class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="draft" {% if report and report.status == 'draft' %}selected{% endif %}>Draft</option>
+                        <option value="published" {% if report and report.status == 'published' %}selected{% endif %}>Published</option>
+                        <option value="archived" {% if report and report.status == 'archived' %}selected{% endif %}>Archived</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Reading Time (minutes)</label>
+                    <input type="number" name="reading_time" min="1"
+                           value="{{ report.reading_time if report else '' }}"
+                           class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Tags (comma-separated)</label>
+                    <input type="text" name="tags"
+                           value="{{ report.tags if report else '' }}"
+                           placeholder="e.g., annual, financial, analysis"
+                           class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Author (Arabic)</label>
+                    <input type="text" name="author_ar" dir="rtl"
+                           value="{{ report.author_ar if report else '' }}"
+                           class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Category (Arabic)</label>
+                    <input type="text" name="category_ar" dir="rtl"
+                           value="{{ report.category_ar if report else '' }}"
+                           placeholder="مثال: التكنولوجيا، الأعمال"
+                           class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Tags (Arabic, comma-separated)</label>
+                    <input type="text" name="tags_ar" dir="rtl"
+                           value="{{ report.tags_ar if report else '' }}"
+                           placeholder="مثال: سنوي، مالي، تحليل"
+                           class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+            <div class="mt-6">
+                <label class="flex items-center">
+                    <input type="checkbox" name="featured" value="true" 
+                           {% if report and report.featured %}checked{% endif %}
+                           class="mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                    <span class="text-sm font-medium theme-text-secondary">Featured Report</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Media Uploads -->
+        <div class="mb-8">
+            <h2 class="text-xl font-semibold theme-text-primary mb-4">Media</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Featured Image</label>
+                    <input type="file" name="image" accept="image/*"
+                           class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    {% if report and report.image_url %}
+                    <div class="mt-2">
+                        <img src="{{ report.image_url }}" alt="Current image" class="h-20 w-20 object-cover rounded">
+                        <p class="text-xs text-gray-500 mt-1">Current image</p>
+                    </div>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-secondary mb-2">Report File (PDF, DOC, DOCX, TXT)</label>
+                    <input type="file" name="report_file" accept=".pdf,.doc,.docx,.txt"
+                           class="w-full px-3 py-2 border border-red-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    {% if report and report.file_url %}
+                    <div class="mt-2">
+                        <a href="{{ report.file_url }}" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm">
+                            <i class="fas fa-file-alt mr-1"></i>
+                            View current file ({{ report.file_type or 'Unknown' }}, {{ report.file_size or 'Unknown size' }})
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex justify-end space-x-4">
+            <a href="{{ url_for('admin.admin_reports') }}"
+               class="px-4 py-2 border border-red-200 rounded-md theme-text-secondary hover:bg-red-50/30">
+                Cancel
+            </a>
+            <button type="submit" 
+                    class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                {{ 'Create Report' if not report else 'Update Report' }}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,5344 @@
+<!DOCTYPE html>
+<html lang="{{ language or 'en' }}" dir="{{ 'rtl' if (language or 'en') == 'ar' else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() if csrf_token is defined else '' }}">
+    <title>{% block title %}Talent Scope{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% block extra_css %}{% endblock %}
+    <style>
+        /* Import Local Fonts */
+        @font-face {
+            font-family: 'Changa';
+            src: url('{{ url_for("static", filename="fonts/Changa-Regular.ttf") }}') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Changa';
+            src: url('{{ url_for("static", filename="fonts/Changa-Bold.ttf") }}') format('truetype');
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Changa';
+            src: url('{{ url_for("static", filename="fonts/Changa-Light.ttf") }}') format('truetype');
+            font-weight: 300;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Changa';
+            src: url('{{ url_for("static", filename="fonts/Changa-Medium.ttf") }}') format('truetype');
+            font-weight: 500;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Changa';
+            src: url('{{ url_for("static", filename="fonts/Changa-SemiBold.ttf") }}') format('truetype');
+            font-weight: 600;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Saira';
+            src: url('{{ url_for("static", filename="fonts/Saira-Regular.ttf") }}') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Saira';
+            src: url('{{ url_for("static", filename="fonts/Saira-Bold.ttf") }}') format('truetype');
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Saira';
+            src: url('{{ url_for("static", filename="fonts/Saira-Light.ttf") }}') format('truetype');
+            font-weight: 300;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Saira';
+            src: url('{{ url_for("static", filename="fonts/Saira-Medium.ttf") }}') format('truetype');
+            font-weight: 500;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Saira';
+            src: url('{{ url_for("static", filename="fonts/Saira-SemiBold.ttf") }}') format('truetype');
+            font-weight: 600;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+        body { margin: 0; font-family: 'Inter', sans-serif; }
+        
+        /* REMOVE OLD NAVBAR STYLES - Using new ones below */
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        .logo img {
+            height: 60px;
+            width: auto;
+            transition: transform 0.3s ease;
+        }
+        
+        /* Navbar Container */
+        .navbar {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #eae0be;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            padding: 0 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50px;
+            border: 1px solid rgba(232, 69, 69, 0.1);
+            width: fit-content; /* 👈 This makes it shrink to content */
+            gap: 25px; /* Reduced from 50px */
+        }
+
+        /* Logo */
+        .navbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #333;
+            font-weight: 700;
+            font-size: 18px;
+            min-width: max-content;
+        }
+
+        .navbar-logo:hover {
+            color: #e84545;
+            transition: color 0.3s ease;
+        }
+
+        .navbar-logo img {
+            height: 50px;
+            width: auto;
+        }
+
+        /* Desktop Navigation Links */
+        .navbar-menu {
+            display: flex;
+            gap: 20px; /* instead of 35px */
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            align-items: center;
+        }
+
+        .navbar-menu li {
+            position: relative;
+        }
+
+        .navbar-menu a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            position: relative;
+            transition: color 0.3s ease;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .navbar-menu a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .navbar-menu a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #e84545;
+            transition: width 0.3s ease;
+        }
+
+        /* RTL Navbar Menu Underline Animation */
+        body[dir="rtl"] .navbar-menu a::after {
+            left: auto;
+            right: 0;
+        }
+
+        .navbar-menu a:hover {
+            color: #e84545;
+        }
+
+        .navbar-menu a:hover::after {
+            width: 100%;
+        }
+
+        /* Dropdown Menu */
+        .navbar-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .dropdown-toggle .chevron {
+            font-size: 12px;
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-dropdown:hover .dropdown-toggle .chevron {
+            transform: rotate(180deg);
+        }
+
+        /* RTL Chevron Icons */
+        body[dir="rtl"] .dropdown-toggle .chevron {
+            transform: rotate(180deg);
+        }
+        
+        body[dir="rtl"] .navbar-dropdown:hover .dropdown-toggle .chevron {
+            transform: rotate(0deg);
+        }
+
+        .dropdown-content {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            min-width: 180px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        /* RTL Dropdown Content */
+        body[dir="rtl"] .dropdown-content {
+            left: auto;
+            right: 0;
+        }
+
+        .navbar-dropdown:hover .dropdown-content {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-content a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 24px;
+            color: #333;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        .dropdown-content a:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-content a:hover {
+            background: #f5f5f5;
+            padding-left: 24px;
+        }
+
+        /* RTL Dropdown Hover Effects */
+        body[dir="rtl"] .dropdown-content a:hover {
+            background: #f5f5f5;
+            padding-right: 24px;
+            padding-left: 14px;
+        }
+
+        /* Right Side Actions */
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            margin-left: auto;
+        }
+
+        /* RTL Right Side Actions */
+        body[dir="rtl"] .navbar-actions {
+            margin-left: 0;
+            margin-right: auto;
+        }
+
+        /* Language Switcher */
+        .language-switcher {
+            position: relative;
+        }
+
+        .lang-btn {
+            background: transparent;
+            border: 1px solid #333;
+            border-radius: 5px;
+            padding: 6px 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #333;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .lang-btn:hover {
+            background: rgba(232, 69, 69, 0.1);
+            border-color: #e84545;
+            color: #e84545;
+        }
+
+        .lang-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            min-width: 100px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            margin-top: 8px;
+            z-index: 10;
+        }
+
+        /* RTL Language Dropdown */
+        body[dir="rtl"] .lang-dropdown {
+            right: auto;
+            left: 0;
+        }
+
+        .language-switcher:hover .lang-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .lang-dropdown button {
+            display: block;
+            width: 100%;
+            padding: 10px 15px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.2s ease;
+        }
+
+        .lang-dropdown button:hover {
+            background: #f5f5f5;
+        }
+
+        /* Auth Buttons */
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-login {
+            background: transparent;
+            border: 1px solid #333;
+            color: #333;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .btn-login:hover {
+            background: rgba(232, 69, 69, 0.1);
+            border-color: #e84545;
+            color: #e84545;
+        }
+
+        .btn-signup {
+            background: #e84545;
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .btn-signup:hover {
+            background: #d43a3a;
+            transform: scale(1.05);
+        }
+
+        /* Mobile Menu Toggle */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            padding: 8px;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: #333;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        /* Make hamburger more visible */
+        .hamburger {
+            z-index: 1001;
+        }
+
+        .hamburger:hover span {
+            background: #e84545;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(10px, 10px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            width: 100%;
+            background: #eae0be;
+            max-height: calc(100vh - 70px);
+            overflow-y: auto;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-20px);
+            transition: all 0.3s ease;
+            z-index: 999;
+            display: none;
+        }
+
+        .mobile-menu.active {
+            display: block;
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .mobile-menu-content {
+            padding: 20px;
+        }
+
+        .mobile-menu a {
+            display: block;
+            padding: 12px 16px;
+            color: #333;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            margin-bottom: 8px;
+        }
+
+        .mobile-menu a:hover {
+            background: rgba(232, 69, 69, 0.1);
+            color: #e84545;
+        }
+
+        .mobile-dropdown {
+            margin: 12px 0;
+        }
+
+        .mobile-dropdown-title {
+            padding: 12px 16px;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-radius: 6px;
+            transition: background 0.2s ease;
+        }
+
+        .mobile-dropdown-title:hover {
+            background: rgba(232, 69, 69, 0.1);
+        }
+
+        .mobile-dropdown-title .chevron {
+            transition: transform 0.3s ease;
+        }
+
+        .mobile-dropdown-title.active .chevron {
+            transform: rotate(180deg);
+        }
+
+        /* RTL Mobile Dropdown Chevron */
+        body[dir="rtl"] .mobile-dropdown-title .chevron {
+            transform: rotate(180deg);
+        }
+        
+        body[dir="rtl"] .mobile-dropdown-title.active .chevron {
+            transform: rotate(0deg);
+        }
+
+        .mobile-dropdown-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .mobile-dropdown-content.active {
+            max-height: 300px;
+        }
+
+        .mobile-dropdown-content a {
+            margin-left: 20px;
+        }
+
+        .mobile-auth {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .mobile-auth a {
+            flex: 1;
+            text-align: center;
+            margin: 0;
+        }
+
+        /* Content below navbar */
+        main {
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            min-height: 100vh;
+        }
+
+        main h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar {
+                top: 5px;
+                left: 10px;
+                right: 10px;
+                width: calc(100% - 20px);
+                padding: 10px 20px;
+                border-radius: 25px;
+                gap: 0;
+            }
+
+            .navbar-logo {
+                gap: 8px;
+            }
+
+            .navbar-logo img {
+                height: 40px;
+            }
+
+            .navbar-menu {
+                display: none;
+            }
+
+            .navbar-actions {
+                gap: 12px;
+            }
+
+.hamburger {
+            display: flex !important;
+            order: 3;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+
+            .lang-btn span:first-child {
+                display: none;
+            }
+
+            .auth-buttons {
+                display: none;
+            }
+
+            main {
+                margin-top: 80px;
+                padding: 30px 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                height: 60px;
+                top: 5px;
+                left: 10px;
+                right: 10px;
+                width: calc(100% - 20px);
+                padding: 10px 15px;
+                border-radius: 20px;
+                gap: 0;
+            }
+
+            .navbar-logo img {
+                height: 35px;
+            }
+
+            .navbar-logo {
+                font-size: 16px;
+            }
+
+            main {
+                margin-top: 75px;
+                padding: 20px 12px;
+            }
+
+            main h1 {
+                font-size: 24px;
+            }
+        }
+
+        /* Body scroll lock when menu open */
+        body.menu-open {
+            overflow: hidden;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        .logo img {
+            height: 60px; /* Adjust as needed */
+            width: auto;
+            transition: transform 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .logo img {
+                height: 50px; /* Smaller on mobile */
+            }
+        }
+        .logo img:hover {
+            transform: scale(1.05);
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .nav-links li {
+            margin: 0 15px;
+            position: relative;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            transition: color 0.3s ease;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #ff0000;
+            transition: width 0.3s ease;
+        }
+        .nav-links a:hover {
+            color: #ff0000;
+        }
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        .nav-right {
+            display: flex;
+            align-items: center;
+        }
+        .language {
+            display: flex;
+            align-items: center;
+            margin-right: 15px;
+            color: #333;
+        }
+        .language button {
+            background: transparent;
+            border: 1px solid #333;
+            border-radius: 5px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #333;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .language button:hover {
+            background: rgba(232, 69, 69, 0.1);
+            border-color: #e84545;
+            color: #e84545;
+        }
+        .language button:focus {
+            outline: none;
+            border-color: #e84545;
+            box-shadow: 0 0 0 2px rgba(232, 69, 69, 0.2);
+        }
+        .globe-icon { margin-right: 5px; }
+        .btn {
+            padding: 8px 15px;
+            border-radius: 20px;
+            text-decoration: none;
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+        .login { color: #333; margin-right: 10px; }
+        .get-started {
+            background: #ff0000;
+            color: #fff;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+        }
+        /* REMOVED OLD HAMBURGER STYLES - Using new ones below */
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Add this media query to reduce padding further on very small screens if needed */
+        @media (max-width: 480px) {
+            .navbar {
+                padding: 10px 15px;
+            }
+        }
+
+        /* REMOVED OLD MOBILE RESPONSIVE STYLES - Using new ones below */
+        
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;600;700;800;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Markazi+Text:wght@400;500;600;700&display=swap');
+        
+
+        
+        /* Base Styles */
+        body {
+            font-family: 'Saira', 'Inter', sans-serif;
+            background-color: #eae0be;
+            color: #111827;
+            padding-top: 0; /* ✅ remove top padding */
+        }
+        
+        body[dir="rtl"] {
+            font-family: 'Changa', 'Cairo', 'Tajawal', 'Noto Sans Arabic', sans-serif;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+        
+        /* Enhanced typography for both languages */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Saira', 'Inter', sans-serif;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        /* Enhanced Arabic typography */
+        body[dir="rtl"] h1, body[dir="rtl"] h2, body[dir="rtl"] h3, 
+        body[dir="rtl"] h4, body[dir="rtl"] h5, body[dir="rtl"] h6 {
+            font-family: 'Changa', 'Tajawal', 'Cairo', 'Noto Sans Arabic', sans-serif;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+        
+        body[dir="rtl"] .neon-text {
+            font-family: 'Changa', 'Tajawal', 'Cairo', 'Noto Sans Arabic', sans-serif;
+        }
+        
+        body[dir="rtl"] .font-bold {
+            font-family: 'Changa', 'Tajawal', 'Cairo', 'Noto Sans Arabic', sans-serif;
+            font-weight: 700;
+        }
+        
+        body[dir="rtl"] .font-semibold {
+            font-family: 'Changa', 'Tajawal', 'Cairo', 'Noto Sans Arabic', sans-serif;
+            font-weight: 600;
+        }
+        
+        body[dir="rtl"] .font-medium {
+            font-family: 'Changa', 'Cairo', 'Tajawal', 'Noto Sans Arabic', sans-serif;
+            font-weight: 500;
+        }
+        
+        /* Arabic text improvements */
+        body[dir="rtl"] {
+            text-align: right;
+        }
+        
+        body[dir="rtl"] .text-center {
+            text-align: center;
+        }
+        
+        body[dir="rtl"] .text-left {
+            text-align: right;
+        }
+        
+        body[dir="rtl"] .text-right {
+            text-align: left;
+        }
+        
+        /* Arabic form styling */
+        body[dir="rtl"] input, body[dir="rtl"] textarea, body[dir="rtl"] select {
+            font-family: 'Changa', 'Cairo', 'Tajawal', 'Noto Sans Arabic', sans-serif;
+            text-align: right;
+        }
+        
+        body[dir="rtl"] input::placeholder, body[dir="rtl"] textarea::placeholder {
+            font-family: 'Changa', 'Cairo', 'Tajawal', 'Noto Sans Arabic', sans-serif;
+            text-align: right;
+        }
+        
+        /* Arabic button styling */
+        body[dir="rtl"] button {
+            font-family: 'Changa', 'Cairo', 'Tajawal', 'Noto Sans Arabic', sans-serif;
+            font-weight: 600;
+        }
+        
+        /* Arabic navigation */
+        body[dir="rtl"] nav {
+            font-family: 'Changa', 'Cairo', 'Tajawal', 'Noto Sans Arabic', sans-serif;
+        }
+        
+        /* Arabic card and section styling */
+        body[dir="rtl"] .theme-card {
+            font-family: 'Changa', 'Cairo', 'Tajawal', 'Noto Sans Arabic', sans-serif;
+        }
+        
+        /* Preserve Font Awesome icons in RTL mode */
+        body[dir="rtl"] .fas, 
+        body[dir="rtl"] .far, 
+        body[dir="rtl"] .fab, 
+        body[dir="rtl"] .fa, 
+        body[dir="rtl"] .fa-solid, 
+        body[dir="rtl"] .fa-regular, 
+        body[dir="rtl"] .fa-brands,
+        body[dir="rtl"] [class*="fa-"] {
+            font-family: "Font Awesome 6 Free", "Font Awesome 6 Pro", sans-serif !important;
+        }
+        
+        /* Specific font weights for different Font Awesome types */
+        body[dir="rtl"] .fas,
+        body[dir="rtl"] .fa-solid {
+            font-weight: 900 !important;
+        }
+        
+        body[dir="rtl"] .far,
+        body[dir="rtl"] .fa-regular {
+            font-weight: 400 !important;
+        }
+        
+        body[dir="rtl"] .fab,
+        body[dir="rtl"] .fa-brands {
+            font-family: "Font Awesome 6 Brands", sans-serif !important;
+            font-weight: 400 !important;
+        }
+        
+        /* Additional fixes for specific icons */
+        body[dir="rtl"] .fa-star {
+            font-family: "Font Awesome 6 Free", sans-serif !important;
+            font-weight: 900 !important;
+        }
+        
+        body[dir="rtl"] .fa-whatsapp {
+            font-family: "Font Awesome 6 Brands", sans-serif !important;
+            font-weight: 400 !important;
+        }
+        
+        body[dir="rtl"] .fa-phone {
+            font-family: "Font Awesome 6 Free", sans-serif !important;
+            font-weight: 900 !important;
+        }
+        
+        body[dir="rtl"] .fa-globe {
+            font-family: "Font Awesome 6 Free", sans-serif !important;
+            font-weight: 900 !important;
+        }
+        
+        body[dir="rtl"] .fa-user-plus {
+            font-family: "Font Awesome 6 Free", sans-serif !important;
+            font-weight: 900 !important;
+        }
+        
+        body[dir="rtl"] .fa-graduation-cap {
+            font-family: "Font Awesome 6 Free", sans-serif !important;
+            font-weight: 900 !important;
+        }
+        
+        body[dir="rtl"] .fa-info-circle {
+            font-family: "Font Awesome 6 Free", sans-serif !important;
+            font-weight: 900 !important;
+        }
+        
+        body[dir="rtl"] .fa-play {
+            font-family: "Font Awesome 6 Free", sans-serif !important;
+            font-weight: 900 !important;
+        }
+        
+        body[dir="rtl"] .fa-users {
+            font-family: "Font Awesome 6 Free", sans-serif !important;
+            font-weight: 900 !important;
+        }
+        
+        body[dir="rtl"] .fa-fire {
+            font-family: "Font Awesome 6 Free", sans-serif !important;
+            font-weight: 900 !important;
+        }
+        
+        /* Arabic specific improvements */
+        body[dir="rtl"] {
+            letter-spacing: -0.02em;
+        }
+        
+        body[dir="rtl"] p {
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+        
+        body[dir="rtl"] .text-lg {
+            line-height: 1.7;
+        }
+        
+        body[dir="rtl"] .text-xl {
+            line-height: 1.6;
+        }
+        
+        body[dir="rtl"] .text-2xl {
+            line-height: 1.5;
+        }
+        
+        /* Arabic headings with better typography */
+        body[dir="rtl"] h1 {
+            font-size: 2.5rem;
+            line-height: 1.3;
+            margin-bottom: 1.5rem;
+        }
+        
+        body[dir="rtl"] h2 {
+            font-size: 2rem;
+            line-height: 1.3;
+            margin-bottom: 1.25rem;
+        }
+        
+        body[dir="rtl"] h3 {
+            font-size: 1.5rem;
+            line-height: 1.4;
+            margin-bottom: 1rem;
+        }
+        
+        /* Arabic links */
+        body[dir="rtl"] a {
+            font-family: 'Changa', 'Cairo', 'Tajawal', 'Noto Sans Arabic', sans-serif;
+            text-decoration: none;
+        }
+        
+        /* Arabic labels and form elements */
+        body[dir="rtl"] label {
+            font-family: 'Changa', 'Cairo', 'Tajawal', 'Noto Sans Arabic', sans-serif;
+            font-weight: 600;
+        }
+        
+        /* Arabic modal content */
+        body[dir="rtl"] .modal-content {
+            font-family: 'Changa', 'Cairo', 'Tajawal', 'Noto Sans Arabic', sans-serif;
+        }
+        
+        /* Arabic list items */
+        body[dir="rtl"] li {
+            font-family: 'Changa', 'Cairo', 'Tajawal', 'Noto Sans Arabic', sans-serif;
+            line-height: 1.7;
+        }
+        
+        /* Arabic badges and small text */
+        body[dir="rtl"] .text-sm {
+            font-family: 'Changa', 'Cairo', 'Tajawal', 'Noto Sans Arabic', sans-serif;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+        
+        body[dir="rtl"] .text-xs {
+            font-family: 'Changa', 'Cairo', 'Tajawal', 'Noto Sans Arabic', sans-serif;
+            font-size: 0.75rem;
+            line-height: 1.4;
+        }
+
+        
+        /* RTL Mobile Menu */
+        body[dir="rtl"] .mobile-menu {
+            direction: rtl;
+            text-align: right;
+            left: 0;
+            right: auto;
+        }
+        
+        body[dir="rtl"] .mobile-menu-content {
+            direction: rtl;
+            text-align: right;
+        }
+        
+        body[dir="rtl"] .mobile-menu a {
+            text-align: right;
+            display: block;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        body[dir="rtl"] .mobile-dropdown-title {
+            text-align: right;
+            justify-content: space-between;
+        }
+        
+        body[dir="rtl"] .mobile-dropdown-content a {
+            text-align: right;
+            margin-right: 20px;
+            margin-left: 0;
+        }
+        
+        /* RTL Language Switcher */
+        body[dir="rtl"] .relative.group {
+            direction: ltr;
+        }
+        
+        body[dir="rtl"] .absolute.top-full.right-0 {
+            right: auto;
+            left: 0;
+        }
+        
+        /* Ensure language switcher arrow is visible in RTL */
+        body[dir="rtl"] .relative.group .fas.fa-chevron-down {
+            display: inline-block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            position: relative !important;
+            z-index: 10 !important;
+            color: var(--text-primary) !important;
+            font-size: 0.75rem !important;
+            margin-left: 0.25rem !important;
+            margin-right: 0 !important;
+        }
+        
+        /* Additional arrow visibility fixes */
+        body[dir="rtl"] .lang-arrow {
+            display: inline-block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            color: var(--text-primary) !important;
+            font-size: 0.75rem !important;
+            margin-left: 0.25rem !important;
+            margin-right: 0 !important;
+            width: auto !important;
+            height: auto !important;
+            line-height: 1 !important;
+        }
+        
+        /* Force arrow visibility in all states */
+        body[dir="rtl"] .relative.group:hover .fas.fa-chevron-down,
+        body[dir="rtl"] .relative.group .fas.fa-chevron-down {
+            display: inline-block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        
+        /* RTL Arrow positioning */
+        body[dir="rtl"] .fas.fa-chevron-down {
+            margin-left: 0.25rem;
+            margin-right: 0;
+            transform: rotate(0deg);
+        }
+        
+        body[dir="rtl"] .nav-link .fas.fa-chevron-down {
+            display: inline-block;
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        /* Navigation font fixes for RTL */
+        body[dir="rtl"] .nav-link {
+            font-family: 'Changa', 'Cairo', 'Tajawal', 'Noto Sans Arabic', sans-serif !important;
+        }
+        
+        body[dir="rtl"] .absolute.top-full.right-0 {
+            right: auto;
+            left: 0;
+        }
+        
+        /* RTL Authentication Links */
+        body[dir="rtl"] .border-l.theme-border.pl-4 {
+            border-left: none;
+            border-right: 1px solid var(--border-color);
+            padding-left: 0;
+            padding-right: 1rem;
+        }
+        
+        /* RTL Button Spacing */
+        body[dir="rtl"] button {
+            margin-left: 0.25rem;
+            margin-right: 0.25rem;
+        }
+        
+        body[dir="rtl"] .flex.space-x-3 > button {
+            margin-left: 0.25rem;
+            margin-right: 0.25rem;
+        }
+        
+        /* RTL Icon positioning */
+        body[dir="rtl"] .fas.fa-chevron-down {
+            margin-left: 0.25rem;
+            margin-right: 0;
+        }
+        
+        /* Language arrow specific fixes */
+        body[dir="rtl"] .lang-arrow {
+            display: inline-block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            font-size: 0.75rem !important;
+            margin-left: 0.25rem !important;
+        }
+        
+        body[dir="rtl"] .fas.fa-user.mr-2 {
+            margin-right: 0;
+            margin-left: 0.5rem;
+        }
+        
+        body[dir="rtl"] .fas.fa-sign-out-alt.mr-2 {
+            margin-right: 0;
+            margin-left: 0.5rem;
+        }
+        
+        body[dir="rtl"] .fas.fa-globe {
+            margin-left: 0.25rem;
+        }
+        
+        body[dir="rtl"] .fas.fa-bars {
+            margin-left: 0.5rem;
+        }
+        
+         /* RTL Mobile Menu Items Spacing - Override for LTR */
+         #mobileMenu .px-8.py-4.space-y-3 > a {
+             display: block;
+             width: 100%;
+             padding: 0.75rem 1rem;
+             margin-bottom: 0.75rem;
+             border-radius: 0.5rem;
+             transition: all 0.3s ease;
+             text-align: left !important;
+         }
+
+         #mobileMenu .px-8.py-4.space-y-3 > a:hover {
+             background-color: var(--bg-tertiary);
+             transform: translateX(4px);
+         }
+        
+        /* RTL Mobile Menu Divider */
+        body[dir="rtl"] #mobileMenu .border-t.theme-border.pt-4 {
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+            margin-top: 0.5rem;
+        }
+        
+        /* RTL Mobile Menu Auth Buttons */
+        body[dir="rtl"] #mobileMenu .bg-blue-600 {
+            display: block;
+            width: 100%;
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+        
+        /* RTL Logo and Brand */
+        body[dir="rtl"] .flex.items-center.space-x-3 {
+            direction: ltr;
+        }
+        
+        body[dir="rtl"] .flex.items-center.space-x-3 > span {
+            direction: rtl;
+        }
+        
+        /* RTL Language Dropdown */
+        body[dir="rtl"] .absolute.top-full.right-0 {
+            right: auto;
+            left: 0;
+        }
+        
+        body[dir="rtl"] .group:hover .absolute {
+            display: block;
+        }
+        
+        /* RTL Border Fix */
+        body[dir="rtl"] .border-l.theme-border.pl-4 {
+            border-left: none;
+            border-right: 1px solid var(--border-color);
+            padding-left: 0;
+            padding-right: 1rem;
+        }
+        
+        /* RTL Mobile Menu */
+        body[dir="rtl"] #mobileMenu {
+            direction: rtl;
+            text-align: right;
+        }
+        
+        body[dir="rtl"] #mobileMenu .px-8.py-4.space-y-3 {
+            direction: rtl;
+            text-align: right;
+        }
+        
+        body[dir="rtl"] #mobileMenu .px-8.py-4.space-y-3 > a {
+            text-align: right;
+            display: block;
+        }
+        
+        body[dir="rtl"] .flex.justify-between.items-center {
+            direction: rtl;
+        }
+        
+        /* RTL Specific Navigation Spacing */
+        body[dir="rtl"] nav .hidden.lg\:flex {
+            gap: 2rem;
+            align-items: center;
+            direction: rtl;
+        }
+        
+        body[dir="rtl"] nav .hidden.lg\:flex > a {
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.375rem;
+            transition: all 0.3s ease;
+        }
+        
+        body[dir="rtl"] nav .hidden.lg\:flex > a:hover {
+            background-color: var(--bg-tertiary);
+            transform: translateY(-1px);
+        }
+        
+        /* RTL Right Side Actions */
+        body[dir="rtl"] nav .hidden.lg\:flex.items-center.space-x-4 {
+            gap: 1rem;
+            align-items: center;
+            direction: ltr;
+        }
+        
+        /* RTL Logo and Brand */
+        body[dir="rtl"] nav > div:first-child {
+            direction: ltr;
+        }
+        
+        body[dir="rtl"] nav > div:first-child .flex.items-center.space-x-3 {
+            direction: ltr;
+        }
+        
+        body[dir="rtl"] nav > div:first-child .flex.items-center.space-x-3 > span {
+            direction: rtl;
+        }
+        
+        /* RTL Main Navigation Links */
+        body[dir="rtl"] nav > div:nth-child(2) {
+            direction: rtl;
+        }
+        
+        body[dir="rtl"] nav > div:nth-child(2) .hidden.lg\:flex {
+            direction: rtl;
+            justify-content: flex-end;
+        }
+        
+        /* RTL Language Dropdown */
+        body[dir="rtl"] .absolute.top-full.right-0 {
+            right: auto;
+            left: 0;
+        }
+        
+        body[dir="rtl"] .group:hover .absolute {
+            display: block;
+        }
+        
+         /* RTL Navbar - Allow RTL direction in Arabic mode */
+         
+         /* RTL Logo Section */
+         body[dir="rtl"] .navbar {
+             direction: rtl;
+             justify-content: space-between;
+         }
+         
+         body[dir="rtl"] .navbar-logo {
+             order: 1;
+             margin-right: 0;
+             margin-left: 0;
+         }
+         
+         /* RTL Navigation Links Section */
+         body[dir="rtl"] .navbar-menu {
+             order: 2;
+             direction: rtl;
+             flex-direction: row;
+             margin-right: 0;
+             margin-left: 0;
+         }
+         
+         /* RTL Actions Section */
+         body[dir="rtl"] .navbar-actions {
+             order: 3;
+             direction: ltr;
+             margin-left: 0;
+             margin-right: 0;
+         }
+         
+         /* RTL Navigation Links Order */
+         body[dir="rtl"] .navbar-menu {
+             flex-direction: row;
+             gap: 35px;
+         }
+        
+        /* RTL Mobile Menu */
+        body[dir="rtl"] #mobileMenu {
+            direction: rtl;
+            text-align: right;
+        }
+        
+        body[dir="rtl"] #mobileMenu .px-8.py-4.space-y-3 {
+            direction: rtl;
+            text-align: right;
+        }
+        
+        body[dir="rtl"] #mobileMenu .px-8.py-4.space-y-3 > a {
+            text-align: right;
+            display: block;
+        }
+        
+        /* RTL Border Fix */
+        body[dir="rtl"] .border-l.theme-border.pl-4 {
+            border-left: none;
+            border-right: 1px solid var(--border-color);
+            padding-left: 0;
+            padding-right: 1rem;
+        }
+        
+        body[dir="rtl"] .flex.justify-between.items-center {
+            direction: rtl;
+        }
+        
+        /* RTL Specific Navigation Spacing */
+        body[dir="rtl"] nav .hidden.lg\\:flex {
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        body[dir="rtl"] nav .hidden.lg\\:flex > a {
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.375rem;
+            transition: all 0.3s ease;
+        }
+        
+        body[dir="rtl"] nav .hidden.lg\\:flex > a:hover {
+            background-color: var(--bg-tertiary);
+            transform: translateY(-1px);
+        }
+        
+        /* RTL Right Side Actions */
+        body[dir="rtl"] nav .hidden.lg\\:flex.items-center.space-x-4 {
+            gap: 1rem;
+            align-items: center;
+        }
+        
+         /* RTL Language Dropdown - Override for LTR navbar */
+         .group:hover .absolute {
+             display: block;
+         }
+
+         .absolute.top-full.right-0.mt-2.w-24 {
+             min-width: 6rem;
+             right: 0;
+             left: auto;
+         }
+
+         .absolute.top-full.right-0.mt-2.w-24 button {
+             display: block;
+             width: 100%;
+             text-align: left;
+             padding: 0.5rem 0.75rem;
+         }
+        
+        /* Language dropdown fixes */
+        .absolute.top-full.right-0.mt-2.w-24 {
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+        }
+        
+        .absolute.top-full.right-0.mt-2.w-24 button:hover {
+            background-color: var(--bg-tertiary);
+        }
+        
+        /* Additional Arabic Text Improvements */
+        body[dir="rtl"] {
+            font-variant-ligatures: normal;
+            font-feature-settings: "rlig" 1, "calt" 1;
+        }
+        
+        /* Better Arabic word spacing */
+        body[dir="rtl"] p, body[dir="rtl"] div, body[dir="rtl"] span {
+            word-spacing: 0.1em;
+        }
+        
+        /* Arabic navigation text improvements */
+        body[dir="rtl"] nav a {
+            word-spacing: 0.05em;
+            letter-spacing: 0.01em;
+        }
+        
+        /* Arabic button text improvements */
+        body[dir="rtl"] button span {
+            word-spacing: 0.05em;
+        }
+        
+        /* Arabic form improvements */
+        body[dir="rtl"] input, body[dir="rtl"] textarea {
+            letter-spacing: 0.01em;
+        }
+        
+        /* Arabic list improvements */
+        body[dir="rtl"] ul, body[dir="rtl"] ol {
+            padding-right: 1.5rem;
+            padding-left: 0;
+        }
+        
+        body[dir="rtl"] li {
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Profile Page Enhancements */
+        .profile-cover-gradient {
+            background: #e84545;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .profile-cover-gradient::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.1"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');
+        }
+        
+        .stat-card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .stat-card-hover:hover {
+            transform: translateY(-8px) scale(1.02);
+        }
+        
+        .progress-bar-animated {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-bar-animated::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: rgba(255,255,255,0.3);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .achievement-badge {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .achievement-badge:hover {
+            transform: scale(1.15) rotate(5deg);
+        }
+        
+        .course-card-enhanced {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .course-card-enhanced:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .profile-picture-ring {
+            position: relative;
+        }
+        
+        .profile-picture-ring::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            background: #e84545;
+            border-radius: 50%;
+            z-index: -1;
+            animation: rotate 3s linear infinite;
+        }
+        
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+        
+        .learning-streak-fire {
+            animation: fire 1s ease-in-out infinite alternate;
+        }
+        
+        @keyframes fire {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+        
+        body[dir="rtl"] .partner-scroll-track {
+            animation-direction: reverse;
+        }
+        
+        body[dir="rtl"] .infinite-scroll-reverse {
+            animation-direction: normal;
+        }
+        
+        .neon-glow {
+            box-shadow: 0 0 20px rgba(232, 69, 69, 0.5);
+        }
+        
+        .neon-text {
+            text-shadow: none;
+        }
+        
+        /* Solid color components */
+        .theme-bg-primary {
+            background-color: #eae0be;
+        }
+        
+        .theme-bg-secondary {
+            background-color: #eae0be;
+        }
+        
+        .theme-bg-tertiary {
+            background-color: #eae0be;
+        }
+        
+        .theme-text-primary {
+            color: #111827;
+        }
+        
+        .theme-text-secondary {
+            color: #374151;
+        }
+        
+        .theme-text-muted {
+            color: #e84545;
+        }
+        
+        .theme-border {
+            border-color: #e84545;
+        }
+        
+        .theme-card {
+            background-color: #eae0be;
+            border-color: #e84545;
+        }
+        
+        .theme-nav {
+            background: #eae0be;
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.15),
+                0 20px 60px rgba(232, 69, 69, 0.1),
+                0 0 0 1px rgba(232, 69, 69, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            will-change: transform;
+            position: relative;
+        }
+        
+        .theme-nav::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(45deg, 
+                rgba(232, 69, 69, 0.1) 0%,
+                rgba(255, 107, 107, 0.05) 25%,
+                rgba(232, 69, 69, 0.1) 50%,
+                rgba(255, 107, 107, 0.05) 75%,
+                rgba(232, 69, 69, 0.1) 100%);
+            border-radius: 1.5rem;
+            z-index: -1;
+            opacity: 0.6;
+            animation: nav-glow 4s ease-in-out infinite;
+        }
+        
+        .theme-nav::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.1) 0%,
+                transparent 50%,
+                rgba(232, 69, 69, 0.05) 100%);
+            border-radius: 1.5rem;
+            pointer-events: none;
+        }
+        
+        @keyframes nav-glow {
+            0%, 100% { 
+                opacity: 0.4;
+                transform: scale(1);
+            }
+            50% { 
+                opacity: 0.8;
+                transform: scale(1.02);
+            }
+        }
+        
+        /* Enhanced shadow on scroll */
+        .nav-scrolled {
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.25),
+                0 30px 80px rgba(232, 69, 69, 0.15),
+                0 0 0 1px rgba(232, 69, 69, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        /* Glow effect on hover */
+        .theme-nav:hover {
+            box-shadow: 
+                0 15px 50px rgba(0, 0, 0, 0.2),
+                0 25px 70px rgba(232, 69, 69, 0.12),
+                0 0 0 1px rgba(232, 69, 69, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                0 0 40px rgba(232, 69, 69, 0.1);
+        }
+        
+        .theme-nav:hover::before {
+            opacity: 1;
+            animation: nav-glow-intense 2s ease-in-out infinite;
+        }
+        
+        @keyframes nav-glow-intense {
+            0%, 100% { 
+                opacity: 0.6;
+                transform: scale(1.01);
+            }
+            50% { 
+                opacity: 1;
+                transform: scale(1.03);
+            }
+        }
+        
+        /* Prevent layout shifts and ensure smooth nav appearance */
+        
+        /* Mobile Menu Styles */
+        #mobileMenu {
+            background: #eae0be;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            /* Add more styling as needed */
+        }
+        
+        #mobileMenu:not(.hidden) {
+            transform: translateX(0);
+        }
+        
+        #mobileMenu.hidden {
+            transform: translateX(100%);
+        }
+        
+
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(232, 69, 69, 0.3);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-in-left {
+            animation: slideInLeft 0.8s ease-out;
+        }
+        
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .slide-in-right {
+            animation: slideInRight 0.8s ease-out;
+        }
+        
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .scale-in {
+            animation: scaleIn 0.6s ease-out;
+        }
+        
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .bounce-in {
+            animation: bounceIn 1s ease-out;
+        }
+        
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.3); }
+            50% { opacity: 1; transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .pulse-glow {
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(232, 69, 69, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(232, 69, 69, 0.8); }
+        }
+        
+        .rotate-in {
+            animation: rotateIn 0.8s ease-out;
+        }
+        
+        @keyframes rotateIn {
+            from { opacity: 0; transform: rotate(-10deg) scale(0.8); }
+            to { opacity: 1; transform: rotate(0deg) scale(1); }
+        }
+        
+        .stagger-animation > * {
+            opacity: 0;
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        .stagger-animation > *:nth-child(1) { animation-delay: 0.1s; }
+        .stagger-animation > *:nth-child(2) { animation-delay: 0.2s; }
+        .stagger-animation > *:nth-child(3) { animation-delay: 0.3s; }
+        .stagger-animation > *:nth-child(4) { animation-delay: 0.4s; }
+        .stagger-animation > *:nth-child(5) { animation-delay: 0.5s; }
+        .stagger-animation > *:nth-child(6) { animation-delay: 0.6s; }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .text-gradient-animation {
+            background: #e84545;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+
+        
+        .shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .shimmer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.1);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .infinite-scroll {
+            animation: scroll 30s linear infinite;
+        }
+        
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        .infinite-scroll-reverse {
+            animation: scrollReverse 35s linear infinite;
+        }
+        
+        @keyframes scrollReverse {
+            0% { transform: translateX(-50%); }
+            100% { transform: translateX(0); }
+        }
+        
+        .partner-scroll-container {
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .partner-scroll-track {
+            display: flex;
+            width: fit-content;
+        }
+        
+        .partner-scroll-track:hover {
+            animation-play-state: paused;
+        }
+        
+        .gradient-bg {
+            background: var(--nav-bg);
+        }
+        
+        .btn-glow {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            background: rgba(232, 69, 69, 0.8);
+            border: 1px solid rgba(232, 69, 69, 0.3);
+            box-shadow: 0 4px 15px rgba(232, 69, 69, 0.2);
+        }
+        
+        .btn-glow:hover {
+            box-shadow: 0 0 25px rgba(232, 69, 69, 0.6);
+            transform: scale(1.05);
+            background: rgba(232, 69, 69, 0.9);
+            border-color: rgba(232, 69, 69, 0.5);
+        }
+        
+        .btn-glow::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.2);
+            transition: left 0.5s;
+            z-index: 1;
+        }
+        
+        .btn-glow:hover::before {
+            left: 100%;
+        }
+        
+        .btn-glow > * {
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Fix for buttons with solid background */
+        .btn-glow.bg-blue-600 {
+            background: rgba(232, 69, 69, 0.8) !important;
+        }
+        
+        .btn-glow.bg-blue-600:hover {
+            background: rgba(232, 69, 69, 0.9) !important;
+        }
+
+        /* Floating Contact Widgets Container */
+        .fixed-contact-widgets {
+            position: fixed;
+            left: 20px;
+            bottom: 20px;
+            z-index: 1000;
+            direction: ltr;
+            display: flex;
+            flex-direction: column;
+            /* gap: 15px; -- Replaced with margin for stability */
+        }
+
+        body[dir="rtl"] .fixed-contact-widgets {
+            left: auto;
+            right: 20px;
+        }
+
+        /* Individual Widget Styles */
+        .fixed-contact-widget {
+            direction: ltr;
+        }
+
+        /* Use margin instead of gap for stable hover animations */
+        .fixed-contact-widget + .fixed-contact-widget {
+            margin-top: 15px;
+        }
+
+        .contact-widget-link {
+            display: flex;
+            align-items: center;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px 0 0 50px;
+            padding: 15px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            width: 60px;
+            height: 60px;
+        }
+
+        body[dir="rtl"] .contact-widget-link {
+            border-radius: 0 50px 50px 0;
+        }
+
+        /* Phone Widget Specific Styles */
+        .phone-link {
+            background: #e84545;
+            box-shadow: 0 4px 20px rgba(232, 69, 69, 0.3);
+        }
+
+        /* Phone Widget Specific Styles */
+        .phone-link {
+            background: #e84545;
+            box-shadow: 0 4px 20px rgba(232, 69, 69, 0.3);
+        }
+
+        .phone-widget:hover .phone-link {
+            width: 200px;
+            box-shadow: 0 6px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        /* WhatsApp Circle Widget */
+        .whatsapp-circle {
+            width: 60px;
+            height: 60px;
+            background: #25d366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(37, 211, 102, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: pulse-ring-whatsapp 2s infinite;
+        }
+
+        .whatsapp-circle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 30px rgba(37, 211, 102, 0.4);
+        }
+
+        /* WhatsApp Chat Popup */
+        .whatsapp-chat-popup {
+            position: fixed;
+            bottom: 100px;
+            left: 20px;
+            width: 320px;
+            height: 480px;
+            background: #eae0be;
+            border-radius: 12px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.15);
+            z-index: 1001;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUpIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body[dir="rtl"] .whatsapp-chat-popup {
+            left: auto;
+            right: 20px;
+        }
+
+        .whatsapp-chat-popup.active {
+            display: flex;
+        }
+
+        @keyframes slideUpIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .whatsapp-chat-header {
+            background: #eae0be;
+            color: #333;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .whatsapp-header-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .whatsapp-avatar {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .whatsapp-header-text h4 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .whatsapp-header-text p {
+            margin: 0;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .whatsapp-close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .whatsapp-close-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .whatsapp-chat-body {
+            flex: 1;
+            padding: 20px;
+            background: #f5f5f5;
+            overflow-y: auto;
+        }
+
+        .whatsapp-welcome-message {
+            background: #eae0be;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            max-width: 80%;
+            animation: fadeInUp 0.5s ease 0.2s both;
+        }
+
+        .whatsapp-welcome-message p {
+            margin: 0;
+            color: #333;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .whatsapp-chat-input {
+            padding: 15px;
+            background: #eae0be;
+            border-top: 1px solid #e5e5e5;
+        }
+
+        .whatsapp-chat-input textarea {
+            width: 100%;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 14px;
+            resize: none;
+            outline: none;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .whatsapp-chat-input textarea:focus {
+            border-color: #25d366;
+        }
+
+        .whatsapp-input-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .whatsapp-char-count {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .whatsapp-send-btn {
+            background: #25d366;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .whatsapp-send-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+        }
+
+        .whatsapp-send-btn:active {
+            transform: translateY(0);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .contact-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            height: 30px;
+            font-size: 18px;
+        }
+
+        .phone-widget .contact-icon {
+            animation: pulse-ring-green 2s infinite;
+        }
+
+        .whatsapp-widget .contact-icon {
+            animation: pulse-ring-whatsapp 2s infinite;
+        }
+
+        .contact-text {
+            display: flex;
+            flex-direction: column;
+            margin-left: 12px;
+            opacity: 0;
+            transform: translateX(10px);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        body[dir="rtl"] .contact-text {
+            margin-left: 0;
+            margin-right: 12px;
+            transform: translateX(-10px);
+        }
+
+        .fixed-contact-widget:hover .contact-text {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        body[dir="rtl"] .fixed-contact-widget:hover .contact-text {
+            transform: translateX(0);
+        }
+
+        .contact-label {
+            font-size: 12px;
+            font-weight: 600;
+            opacity: 0.9;
+            margin-bottom: 2px;
+        }
+
+        .contact-number {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        /* Pulse Animations */
+        @keyframes pulse-ring-green {
+            0% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+
+        @keyframes pulse-ring-whatsapp {
+            0% {
+                box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(37, 211, 102, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
+            }
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .fixed-contact-widgets {
+                bottom: 80px;
+                top: auto;
+                transform: none;
+                flex-direction: row;
+                /* gap: 10px; -- Replaced with margin */
+                left: 10px;
+                right: auto;
+            }
+
+            /* Adjust margin for horizontal layout on mobile */
+            .fixed-contact-widget + .fixed-contact-widget {
+                margin-top: 0;
+                margin-left: 10px;
+            }
+
+            body[dir="rtl"] .fixed-contact-widgets {
+                left: auto;
+                right: 10px;
+            }
+
+            /* Adjust margin for RTL on mobile */
+            body[dir="rtl"] .fixed-contact-widget + .fixed-contact-widget {
+                margin-left: 0;
+                margin-right: 10px;
+            }
+
+            .fixed-contact-widget:hover .contact-widget-link {
+                width: 160px;
+            }
+
+            .contact-number {
+                font-size: 12px;
+            }
+
+            .contact-widget-link {
+                width: 50px;
+                height: 50px;
+                padding: 12px;
+            }
+
+            .contact-icon {
+                font-size: 16px;
+                min-width: 26px;
+                height: 26px;
+            }
+
+            .whatsapp-circle {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+
+            .whatsapp-chat-popup {
+                width: 280px;
+                height: 420px;
+                bottom: 70px;
+                left: 10px;
+            }
+
+            body[dir="rtl"] .whatsapp-chat-popup {
+                left: auto;
+                right: 10px;
+            }
+        }
+
+            .fixed-contact-widget {
+                margin-bottom: 0;
+                margin-right: 0;
+            }
+
+            .fixed-contact-widget:last-child {
+                margin-right: 0;
+            }
+
+            .fixed-contact-widget:hover .contact-widget-link {
+                width: 160px;
+            }
+
+            .contact-number {
+                font-size: 12px;
+            }
+
+            .contact-widget-link {
+                width: 50px;
+                height: 50px;
+                padding: 12px;
+            }
+
+            .contact-icon {
+                font-size: 16px;
+                min-width: 26px;
+                height: 26px;
+            }
+        
+
+            .phone-widget {
+                top: 0;
+                right: 0;
+            }
+
+            .whatsapp-widget {
+                top: 0;
+                right: 60px;
+            }
+
+            body[dir="rtl"] .phone-widget {
+                right: auto;
+                left: 0;
+            }
+
+            body[dir="rtl"] .whatsapp-widget {
+                right: auto;
+                left: 60px;
+            }
+
+            .fixed-contact-widget:hover .contact-widget-link {
+                width: 160px;
+            }
+
+            .contact-number {
+                font-size: 12px;
+            }
+
+            .contact-widget-link {
+                width: 50px;
+                height: 50px;
+                padding: 12px;
+            }
+
+            .contact-icon {
+                font-size: 16px;
+                min-width: 26px;
+                height: 26px;
+            }
+        
+
+        /* RTL adjustments for mobile */
+        @media (max-width: 768px) {
+            body[dir="rtl"] .fixed-contact-widgets {
+                bottom: 80px;
+                top: auto;
+                transform: none;
+                left: auto;
+                right: 10px;
+            }
+        }
+
+        /* Glowing Course Cards Design */
+        @import url('https://fonts.googleapis.com/css2?family=Mona+Sans:wght@300;400;500;600;700;800&display=swap');
+
+
+
+        @property --rotation {
+            syntax: '<angle>';
+            initial-value: 0deg;
+            inherits: false;
+        }
+
+        /* Glowing Card Base Styles */
+        .glowing-course-card {
+            font-family: 'Mona Sans', sans-serif;
+            background: #ffffff;
+            border-radius: 1rem;
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 3/4;
+            min-height: 320px;
+            transform-style: preserve-3d;
+            transition: all 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+
+        }
+
+        /* Animated Gradient Background */
+        .glowing-course-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(232, 69, 69, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(234, 224, 190, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(232, 69, 69, 0.05) 0%, transparent 50%),
+                #ffffff;
+            mix-blend-mode: normal;
+            animation: gradientMove 6s ease-in-out infinite;
+            z-index: 1;
+        }
+
+
+
+        /* Card Content Container */
+        .glowing-card-content {
+            position: relative;
+            z-index: 10;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 1.25rem;
+            color: #333;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(232, 69, 69, 0.2);
+            border-radius: 1rem;
+        }
+
+        /* White Shadow Pulse Effect */
+        .glowing-course-card .white-shadow {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: whiteShadowPulse 3s ease-in-out infinite;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* Hover Effects */
+        .glowing-course-card:hover {
+            transform: translateY(-8px) scale(1.02);
+        }
+
+
+
+        /* Course Title Styling */
+        .glowing-card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            background: linear-gradient(135deg, #e84545 0%, #333 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: none;
+            line-height: 1.3;
+        }
+
+        /* Secondary Text Elements */
+        .glowing-card-subtitle {
+            font-size: 0.8rem;
+            color: rgba(51, 51, 51, 0.7);
+            margin-bottom: 0.75rem;
+            font-weight: 400;
+            line-height: 1.4;
+        }
+
+        /* Difficulty Badge */
+        .glowing-difficulty-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            background: linear-gradient(135deg, #e84545 0%, #eae0be 100%);
+            border-radius: 1rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            box-shadow: 0 2px 8px rgba(232, 69, 69, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .glowing-difficulty-badge:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Progress Indicator */
+        .glowing-progress {
+            height: 4px;
+            background: rgba(232, 69, 69, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+            position: relative;
+        }
+
+        .glowing-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #e84545 0%, #eae0be 100%);
+            border-radius: 3px;
+            animation: progressGlow 2s ease-in-out infinite;
+            transition: width 0.55s ease;
+        }
+
+        /* Action Button */
+        .glowing-action-btn {
+            margin-top: auto;
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, #e84545 0%, #eae0be 100%);
+            border: none;
+            border-radius: 0.5rem;
+            color: white;
+            font-weight: 600;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glowing-action-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .glowing-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .glowing-action-btn:hover::before {
+            opacity: 1;
+        }
+
+        /* Animations */
+
+
+        @keyframes gradientMove {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(-10px, -10px) scale(1.1); }
+            50% { transform: translate(10px, -10px) scale(0.9); }
+            75% { transform: translate(-10px, 10px) scale(1.05); }
+        }
+
+
+
+        @keyframes whiteShadowPulse {
+            0%, 100% { opacity: 0.1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(1.1); }
+        }
+
+        @keyframes progressGlow {
+            0%, 100% { box-shadow: 0 0 10px rgba(232, 69, 69, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(232, 69, 69, 0.8); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .glowing-course-card {
+                aspect-ratio: 3/4;
+                min-height: 280px;
+            }
+            
+            .glowing-card-content {
+                padding: 1rem;
+            }
+            
+            .glowing-card-title {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .glowing-course-card {
+                aspect-ratio: 3/4;
+                min-height: 260px;
+            }
+            
+            .glowing-card-content {
+                padding: 0.875rem;
+            }
+            
+            .glowing-card-title {
+                font-size: 0.95rem;
+            }
+        }
+
+        /* Interactive Rating Stars */
+        .interactive-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.125rem;
+        }
+
+        .interactive-rating .star {
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            transform-origin: center;
+        }
+
+        .interactive-rating .star:hover {
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.6));
+        }
+
+        .interactive-rating .star.filled {
+            color: #fbbf24;
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+        }
+
+        .interactive-rating .star.hover {
+            color: #fcd34d;
+            transform: scale(1.1);
+        }
+
+        .interactive-rating .star.empty {
+            color: #d1d5db;
+        }
+
+        /* Rating feedback animation */
+        .rating-feedback {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #10b981;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 50;
+            white-space: nowrap;
+        }
+
+        .rating-feedback.show {
+            opacity: 1;
+            top: -35px;
+        }
+
+        .rating-feedback::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 4px solid transparent;
+            border-top-color: #10b981;
+        }
+
+        /* Pulse animation for successful rating */
+        @keyframes ratingPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        .interactive-rating .star.pulse {
+            animation: ratingPulse 0.4s ease;
+        }
+
+        /* Feature Detection Fallbacks */
+        @supports not (aspect-ratio: 1.5/1) {
+            .glowing-course-card {
+                height: 400px;
+            }
+        }
+
+        @supports not (mix-blend-mode: darken) {
+            .glowing-course-card::before {
+                opacity: 0.7;
+            }
+        }
+
+        @supports not (backdrop-filter: blur(10px)) {
+            .glowing-card-content {
+                background: rgba(0, 0, 0, 0.8);
+            }
+        }
+
+        /* Footer Styles */
+        footer {
+            background-color: #eae0be;
+            color: #333;
+            padding: 3rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .footer-column h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1.2rem;
+            position: relative;
+            display: inline-block;
+            color: #e84545;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: #e84545;
+            transition: width 0.4s ease;
+        }
+
+        .footer-column:hover h3::after {
+            width: 100%;
+        }
+
+        .footer-column p, .footer-column a {
+            color: #333;
+            text-decoration: none;
+            transition: color 0.3s ease, transform 0.3s ease;
+            display: block;
+            margin: 0.5rem 0;
+            font-size: 1rem;
+        }
+
+        .footer-column a:hover {
+            color: #e84545;
+            transform: translateX(5px);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e84545;
+            color: white;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .social-links a:hover {
+            background: #333;
+            color: #eae0be;
+            transform: translateY(-3px) scale(1.1);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Animated Background Elements */
+        .footer-bg-element {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(232, 69, 69, 0.1);
+            z-index: 1;
+        }
+
+        .element-1 {
+            width: 150px;
+            height: 150px;
+            top: -50px;
+            left: -50px;
+            animation: float 8s infinite ease-in-out;
+        }
+
+        .element-2 {
+            width: 100px;
+            height: 100px;
+            bottom: -30px;
+            right: 10%;
+            animation: float 10s infinite ease-in-out reverse;
+        }
+
+        .element-3 {
+            width: 80px;
+            height: 80px;
+            top: 40%;
+            right: -40px;
+            animation: float 7s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(10px, 15px) rotate(5deg);
+            }
+            50% {
+                transform: translate(-10px, 10px) rotate(-5deg);
+            }
+            75% {
+                transform: translate(5px, -10px) rotate(3deg);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .social-links {
+                justify-content: center;
+            }
+
+            .footer-column a {
+                display: inline-block;
+            }
+        }
+
+        /* Filter Sidebar Styles */
+        .sidebar {
+            background: linear-gradient(135deg, #eae0be 0%, #f5f0e6 100%);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(232, 69, 69, 0.15);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .sidebar:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(232, 69, 69, 0.25);
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e84545;
+        }
+
+        .sidebar-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #e84545;
+            letter-spacing: -0.5px;
+        }
+
+        .clear-btn {
+            background: transparent;
+            border: none;
+            color: #e84545;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            border-radius: 8px;
+        }
+
+        .clear-btn:hover {
+            background: rgba(232, 69, 69, 0.1);
+        }
+
+        .filter-group {
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .filter-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            cursor: pointer;
+            padding: 8px 0;
+            transition: color 0.3s;
+        }
+
+        .filter-title:hover {
+            color: #e84545;
+        }
+
+        .filter-title i {
+            transition: transform 0.3s ease;
+            color: #e84545;
+        }
+
+        .filter-content {
+            max-height: 0;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .filter-group.active .filter-content {
+            max-height: 500px;
+            opacity: 1;
+        }
+
+        .filter-group.active .filter-title i {
+            transform: rotate(180deg);
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-radius: 8px;
+        }
+
+        .checkbox-item:hover {
+            background: rgba(232, 69, 69, 0.05);
+            padding-left: 8px;
+        }
+
+        .checkbox-item input {
+            display: none;
+        }
+
+        .checkbox-custom {
+            width: 22px;
+            height: 22px;
+            border: 2px solid #e84545;
+            border-radius: 6px;
+            margin-right: 12px;
+            position: relative;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-item input:checked + .checkbox-custom {
+            background: #e84545;
+            border-color: #e84545;
+        }
+
+        .checkbox-custom::after {
+            content: '';
+            position: absolute;
+            display: none;
+            left: 6px;
+            top: 2px;
+            width: 6px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .checkbox-item input:checked + .checkbox-custom::after {
+            display: block;
+        }
+
+        .checkbox-label {
+            font-size: 15px;
+            color: #444;
+            flex-grow: 1;
+        }
+
+        .count {
+            background: #e84545;
+            color: white;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: 10px;
+        }
+
+        /* Range Slider */
+        .range-container {
+            padding: 15px 0;
+        }
+
+        .range-values {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .range-slider {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            background: #d9d0c0;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #e84545;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            transition: all 0.2s ease;
+        }
+
+        .range-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #d43a3a;
+        }
+
+        /* Apply Button */
+        .apply-btn {
+            width: 100%;
+            padding: 14px;
+            background: #e84545;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(232, 69, 69, 0.3);
+        }
+
+        .apply-btn:hover {
+            background: #d43a3a;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(232, 69, 69, 0.4);
+        }
+
+        /* Navigation Link Animations */
+        .nav-link {
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            padding-bottom: 4px;
+        }
+        
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #e84545, #ff6b6b, #e84545);
+            background-size: 200% 100%;
+            transform: translateX(-50%);
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 2px;
+            box-shadow: 0 0 10px rgba(232, 69, 69, 0.3);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ff6b6b, #e84545, #ff6b6b);
+            background-size: 200% 100%;
+            transform: translateX(-50%);
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.1s;
+            border-radius: 2px;
+            opacity: 0.7;
+        }
+        
+        .nav-link:hover::before {
+            width: 90%;
+            animation: nav-gradient-shift 2s ease-in-out infinite;
+        }
+        
+        .nav-link:hover::after {
+            width: 70%;
+            animation: nav-gradient-shift-reverse 2.5s ease-in-out infinite;
+        }
+        
+        .nav-link:hover {
+            color: #e84545;
+            transform: translateY(-2px);
+            text-shadow: none;
+        }
+        
+        .nav-link.active {
+            color: #e84545;
+        }
+        
+        .nav-link.active::before {
+            width: 90%;
+            background: linear-gradient(90deg, #e84545, #ff6b6b, #e84545);
+            background-size: 200% 100%;
+            animation: nav-gradient-shift 2s ease-in-out infinite, nav-pulse 2s ease-in-out infinite;
+        }
+        
+        .nav-link.active::after {
+            width: 70%;
+            background: linear-gradient(90deg, #ff6b6b, #e84545, #ff6b6b);
+            background-size: 200% 100%;
+            animation: nav-gradient-shift-reverse 2.5s ease-in-out infinite, nav-pulse-soft 2.5s ease-in-out infinite;
+        }
+        
+        @keyframes nav-gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        @keyframes nav-gradient-shift-reverse {
+            0%, 100% { background-position: 100% 50%; }
+            50% { background-position: 0% 50%; }
+        }
+        
+        @keyframes nav-pulse {
+            0%, 100% { 
+                box-shadow: 0 0 5px rgba(232, 69, 69, 0.5);
+            }
+            50% { 
+                box-shadow: 0 0 15px rgba(232, 69, 69, 0.8);
+            }
+        }
+        
+        @keyframes nav-pulse-soft {
+            0%, 100% { 
+                opacity: 0.7;
+                transform: scale(1);
+            }
+            50% { 
+                opacity: 1;
+                transform: scale(1.05);
+            }
+        }
+        
+        /* Mobile Navigation Animations */
+        .mobile-nav-link {
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+        
+        .mobile-nav-link::before {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #e84545, #ff6b6b);
+            transform: translateX(-50%);
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 2px;
+        }
+        
+        .mobile-nav-link:hover::before {
+            width: 100%;
+            transform: translateX(0);
+        }
+        
+        .mobile-nav-link:hover {
+            color: #e84545;
+            transform: translateX(4px);
+            background: rgba(232, 69, 69, 0.05);
+            border-radius: 8px;
+            padding-left: 16px;
+        }
+
+        /* Responsive Sidebar */
+        @media (max-width: 1024px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+            }
+        }
+
+        /* ✅ RTL Adjustments */
+        body[dir="rtl"] .navbar {
+            flex-direction: row;
+            direction: rtl;
+            justify-content: flex-start;
+            gap: 25px;
+        }
+
+        /* Fix spacing between logo and menu */
+        body[dir="rtl"] .navbar-logo {
+            margin: 0 !important;
+        }
+
+        body[dir="rtl"] .navbar-menu {
+            margin: 0;
+            gap: 25px;
+        }
+
+        body[dir="rtl"] .navbar-actions {
+            margin-left: 0;
+            margin-right: 0;
+        }
+
+        /* Responsive (full width with rounded corners on smaller screens) */
+        @media (max-width: 768px) {
+            .navbar {
+                left: 10px;
+                right: 10px;
+                transform: none;
+                padding: 10px 15px;
+                gap: 10px;
+                height: 60px;
+                width: calc(100% - 20px);
+                border-radius: 25px;
+                top: 5px;
+            }
+        }
+
+        /* ✅ Full Width RTL Navbar with rounded corners */
+        body[dir="rtl"] .navbar {
+            justify-content: space-between;
+            gap: 20px; /* control space between logo/menu/actions */
+            width: calc(100% - 40px);
+            margin: 0; /* remove auto margin for full width */
+            padding: 15px 35px;
+            border-radius: 50px;
+            left: 20px;
+            right: 20px;
+            top: 10px;
+        }
+
+        body[dir="rtl"] .navbar-logo {
+            margin: 0 !important;
+            padding: 0;
+            order: 1;
+        }
+
+        body[dir="rtl"] .navbar-menu {
+            margin: 0;
+            gap: 20px;
+            order: 2;
+        }
+
+        body[dir="rtl"] .navbar-actions {
+            margin: 0;
+            gap: 10px;
+            order: 3;
+        }
+
+        /* Ensure children don't stretch */
+        body[dir="rtl"] .navbar > * {
+            flex-shrink: 0;
+        }
+
+        /* ✅ Full Width LTR Navbar with rounded corners */
+        body[dir="ltr"] .navbar {
+            justify-content: space-between;
+            gap: 20px;
+            width: calc(100% - 40px);
+            margin: 0;
+            padding: 15px 35px;
+            border-radius: 50px;
+            left: 20px;
+            right: 20px;
+            top: 10px;
+        }
+
+        body[dir="ltr"] .navbar-logo {
+            margin: 0 !important;
+            padding: 0;
+            order: 1;
+        }
+
+        body[dir="ltr"] .navbar-menu {
+            margin: 0;
+            gap: 20px;
+            order: 2;
+        }
+
+        body[dir="ltr"] .navbar-actions {
+            margin: 0;
+            gap: 10px;
+            order: 3;
+        }
+
+        /* Prevent any internal element from shifting it */
+        .navbar-logo,
+        .navbar-menu,
+        .navbar-actions {
+            margin: 0 !important;
+            padding: 0 !important;
+            flex-shrink: 0;
+        }
+
+        /* Fix the logo alignment specifically */
+        .navbar-logo img {
+            display: block;
+            margin: 0 !important;
+        }
+        /* ✅ FULL WIDTH NAVBAR with rounded corners (works for LTR + RTL) */
+        .navbar {
+          position: fixed;
+          top: 10px; /* Add some space from top */
+          left: 20px;
+          right: 20px;
+          transform: none; /* remove translate */
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          background: #eae0be;
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+          z-index: 1000;
+          padding: 15px 35px; /* Increased padding for fuller appearance */
+          border-radius: 50px; /* Add rounded corners */
+          border: 1px solid rgba(232, 69, 69, 0.1); /* Add subtle border */
+          width: calc(100% - 40px); /* Full width with space for rounded corners */
+        }
+
+        /* RTL override: keep full width with rounded corners */
+        body[dir="rtl"] .navbar {
+          top: 10px;
+          left: 20px;
+          right: 20px;
+          transform: none;
+          direction: rtl;
+          width: calc(100% - 40px);
+          border-radius: 50px;
+        }
+
+        /* LTR override: keep full width with rounded corners */
+        body[dir="ltr"] .navbar {
+          direction: ltr;
+          justify-content: space-between;
+          top: 10px;
+          left: 20px;
+          right: 20px;
+          width: calc(100% - 40px);
+          border-radius: 50px;
+        }
+        
+        body[dir="ltr"] .navbar-logo {
+            order: 1;
+            margin-left: 0;
+            margin-right: 0;
+        }
+        
+        body[dir="ltr"] .navbar-menu {
+            order: 2;
+            direction: ltr;
+            flex-direction: row;
+            margin-left: 0;
+            margin-right: 0;
+        }
+        
+        body[dir="ltr"] .navbar-actions {
+            order: 3;
+            direction: ltr;
+            margin-left: 0;
+            margin-right: 0;
+        }
+
+        /* ✅ Correct RTL menu order (الرئيسية right after logo) */
+        body[dir="rtl"] .navbar-menu {
+          flex-direction: row !important; /* not reversed */
+          direction: rtl;                 /* keep Arabic text direction */
+          justify-content: flex-start;
+          gap: 25px;
+        }
+
+        /* Adjust navbar logo positioning */
+        .navbar-logo {
+          order: 1;
+        }
+
+        /* Adjust navbar menu positioning */
+        .navbar-menu {
+          order: 2;
+        }
+
+        /* Adjust navbar actions positioning */
+        .navbar-actions {
+          order: 3;
+        }
+
+        /* Remove unwanted white padding/background on the homepage hero */
+        body.home main {
+            padding: 0;
+            margin: 0;
+            background: transparent;
+        }
+
+    </style>
+</head>
+<body class="min-h-screen {% block body_class %}{% endblock %}" dir="{{ 'rtl' if (language or 'en') == 'ar' else 'ltr' }}">
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="fixed inset-0 theme-bg-primary z-[60] flex items-center justify-center" style="transition: opacity 0.5s ease;">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-red-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+
+        </div>
+    </div>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <!-- Logo -->
+        <a href="{{ url_for('main.home') }}" class="navbar-logo">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="Talent Scope" style="height: 50px; width: auto;">
+        </a>
+
+        <!-- Desktop Menu -->
+        <ul class="navbar-menu">
+            <li><a href="{{ url_for('main.home') }}" data-translate="home">Home</a></li>
+            <li><a href="{{ url_for('courses.courses_list') }}" data-translate="courses">Courses</a></li>
+            <li class="navbar-dropdown">
+                <span class="dropdown-toggle" data-translate="knowledge_hub">
+                    Knowledge Hub
+                    <i class="fas fa-chevron-down chevron"></i>
+                </span>
+                <div class="dropdown-content">
+                    <a href="{{ url_for('main.articles') }}" data-translate="articles"><i class="fas fa-newspaper"></i> <span data-translate="articles">Articles</span></a>
+                    <a href="{{ url_for('main.insights') }}" data-translate="insights"><i class="fas fa-lightbulb"></i> <span data-translate="insights">Insights</span></a>
+                    <a href="{{ url_for('main.reports') }}" data-translate="reports"><i class="fas fa-chart-bar"></i> <span data-translate="reports">Reports</span></a>
+                </div>
+            </li>
+            <li><a href="{{ url_for('main.about') }}" data-translate="about">About</a></li>
+            <li><a href="{{ url_for('main.contact') }}" data-translate="contact">Contact</a></li>
+        </ul>
+
+        <!-- Right Side Actions -->
+        <div class="navbar-actions">
+            <!-- Language Switcher -->
+            <div class="language-switcher">
+                <button class="lang-btn">
+                    <i class="fas fa-globe"></i>
+                    <span>{{ (language or 'en').upper() }}</span>
+                </button>
+                <div class="lang-dropdown">
+                    <a href="{{ url_for('main.set_language', lang='en') }}" onclick="changeLanguage('en'); return false;">🇺🇸 EN</a>
+                    <a href="{{ url_for('main.set_language', lang='ar') }}" onclick="changeLanguage('ar'); return false;">🇸🇦 AR</a>
+                </div>
+            </div>
+
+            <!-- Auth Buttons (Desktop) -->
+            <div class="auth-buttons">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('main.profile') }}" class="btn-login" data-translate="profile">
+                        <i class="fas fa-user"></i> Profile
+                    </a>
+                    <a href="{{ url_for('main.logout') }}" class="btn-signup" data-translate="logout">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('main.login') }}" class="btn-login" data-translate="login">Login</a>
+                {% endif %}
+            </div>
+
+            <!-- Hamburger Menu -->
+            <button class="hamburger" onclick="toggleMobileMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <div class="mobile-menu-content">
+            <a href="{{ url_for('main.home') }}" data-translate="home">Home</a>
+            <a href="{{ url_for('courses.courses_list') }}" data-translate="courses">Courses</a>
+
+            <!-- Mobile Dropdown -->
+            <div class="mobile-dropdown">
+                <div class="mobile-dropdown-title" onclick="toggleMobileDropdown(this)" data-translate="knowledge_hub">
+                    Knowledge Hub
+                    <i class="fas fa-chevron-down chevron"></i>
+                </div>
+                <div class="mobile-dropdown-content">
+                    <a href="{{ url_for('main.articles') }}" data-translate="articles"><i class="fas fa-newspaper"></i> <span data-translate="articles">Articles</span></a>
+                    <a href="{{ url_for('main.insights') }}" data-translate="insights"><i class="fas fa-lightbulb"></i> <span data-translate="insights">Insights</span></a>
+                    <a href="{{ url_for('main.reports') }}" data-translate="reports"><i class="fas fa-chart-bar"></i> <span data-translate="reports">Reports</span></a>
+                </div>
+            </div>
+
+            <a href="{{ url_for('main.about') }}" data-translate="about">About</a>
+            <a href="{{ url_for('main.contact') }}" data-translate="contact">Contact</a>
+
+            <!-- Mobile Auth -->
+            <div class="mobile-auth">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('main.profile') }}" class="btn-login" data-translate="profile">
+                        <i class="fas fa-user"></i> Profile
+                    </a>
+                    <a href="{{ url_for('main.logout') }}" class="btn-signup" data-translate="logout">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('main.login') }}" class="btn-login" data-translate="login">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Main content -->
+    <main class="pt-8" style="background-color: #ffffff;">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <!-- Animated background elements -->
+        <div class="footer-bg-element element-1"></div>
+        <div class="footer-bg-element element-2"></div>
+        <div class="footer-bg-element element-3"></div>
+
+        <div class="footer-content">
+            <div class="footer-column">
+                <h3 data-translate="footer_about_us">About Us</h3>
+                <p data-translate="footer_about_desc">We create stunning digital experiences with modern design and cutting-edge technology.</p>
+            </div>
+
+            <div class="footer-column">
+                <h3 data-translate="footer_quick_links">Quick Links</h3>
+                <a href="{{ url_for('main.home') }}" data-translate="home">Home</a>
+                <a href="{{ url_for('courses.courses_list') }}" data-translate="courses">Courses</a>
+                <a href="{{ url_for('main.faq') }}" data-translate="faq">FAQ</a>
+                <a href="{{ url_for('main.contact') }}" data-translate="contact">Contact</a>
+            </div>
+
+            <div class="footer-column">
+                <h3 data-translate="footer_contact_info">Contact Info</h3>
+                <p><span data-translate="footer_email_label">Email</span>: hello@example.com</p>
+                <p><span data-translate="footer_phone_label">Phone</span>: +1 (555) 123-4567</p>
+                <div class="social-links">
+                    <a href="#" aria-label="Facebook">f</a>
+                    <a href="#" aria-label="Twitter">t</a>
+                    <a href="#" aria-label="LinkedIn">in</a>
+                    <a href="#" aria-label="Instagram">ig</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="copyright">
+            &copy; 2023 <span data-translate="footer_company_name">Talent Scope</span>. <span data-translate="footer_copyright">All rights reserved.</span>
+        </div>
+    </footer>
+
+    <!-- Floating Contact Widgets -->
+    <div class="fixed-contact-widgets">
+
+        
+        <!-- WhatsApp Widget -->
+        <div class="fixed-contact-widget whatsapp-widget">
+            <div class="whatsapp-circle" onclick="toggleWhatsAppChat()">
+                <i class="fab fa-whatsapp"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- WhatsApp Chat Popup -->
+    <div id="whatsappChatPopup" class="whatsapp-chat-popup">
+        <div class="whatsapp-chat-header">
+            <div class="whatsapp-header-info">
+                <div class="whatsapp-avatar">
+                    <i class="fab fa-whatsapp"></i>
+                </div>
+                <div class="whatsapp-header-text">
+                    <h4 data-translate="whatsapp_support">Talent Scope Support</h4>
+                    <p data-translate="whatsapp_replies">Typically replies instantly</p>
+                </div>
+            </div>
+            <button class="whatsapp-close-btn" onclick="toggleWhatsAppChat()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="whatsapp-chat-body">
+            <div class="whatsapp-welcome-message">
+                <p data-translate="whatsapp_welcome">👋 Hi there! How can we help you today?</p>
+            </div>
+        </div>
+        <div class="whatsapp-chat-input">
+            <textarea 
+                id="whatsappMessage" 
+                data-translate-placeholder="whatsapp_placeholder"
+                placeholder="Type your message here..."
+                rows="3"
+                maxlength="1000"
+                oninput="updateCharCount()"
+            ></textarea>
+            <div class="whatsapp-input-actions">
+                <span class="whatsapp-char-count">
+                    <span id="charCount">0</span>/1000
+                </span>
+                <button class="whatsapp-send-btn" onclick="sendToWhatsApp()">
+                    <i class="fab fa-whatsapp"></i>
+                    <span data-translate="whatsapp_send">Send</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+<script>
+        // Mobile menu functions
+        function toggleMobileMenu() {
+            const hamburger = document.querySelector('.hamburger');
+            const mobileMenu = document.getElementById('mobileMenu');
+
+            hamburger.classList.toggle('active');
+            mobileMenu.classList.toggle('active');
+            document.body.classList.toggle('menu-open');
+        }
+
+        function toggleMobileDropdown(element) {
+            const title = element;
+            const content = title.nextElementSibling;
+
+            title.classList.toggle('active');
+            content.classList.toggle('active');
+        }
+
+        function changeLanguage(lang) {
+            // Set language in localStorage
+            localStorage.setItem('selectedLanguage', lang);
+            
+            // Update HTML lang attribute and dir
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            
+            // Update language button text
+            const langBtn = document.querySelector('.lang-btn span');
+            if (langBtn) {
+                langBtn.textContent = lang.toUpperCase();
+            }
+            
+            // Translate all elements with data-translate attribute
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (translations[lang] && translations[lang][key]) {
+                    if (element.tagName === 'INPUT' && element.type === 'text') {
+                        element.placeholder = translations[lang][key];
+                    } else {
+                        element.textContent = translations[lang][key];
+                    }
+                }
+            });
+            
+            // No longer reload the page - language change is now handled client-side
+        }
+        
+        // Using existing translations object from the main script
+        
+        // Language initialization handled by existing script
+
+        // Close mobile menu when clicking on a link
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.mobile-menu a').forEach(link => {
+                link.addEventListener('click', () => {
+                    const hamburger = document.querySelector('.hamburger');
+                    const mobileMenu = document.getElementById('mobileMenu');
+                    if (hamburger) hamburger.classList.remove('active');
+                    if (mobileMenu) mobileMenu.classList.remove('active');
+                    document.body.classList.remove('menu-open');
+                });
+            });
+        });
+        
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+        
+        // Enhanced scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    // Add animation classes based on element type
+                    if (entry.target.classList.contains('card-hover')) {
+                        entry.target.classList.add('fade-in');
+                    } else if (entry.target.classList.contains('scale-in')) {
+                        entry.target.style.animation = 'scaleIn 0.6s ease-out forwards';
+                    } else if (entry.target.classList.contains('slide-in-left')) {
+                        entry.target.style.animation = 'slideInLeft 0.8s ease-out forwards';
+                    } else if (entry.target.classList.contains('slide-in-right')) {
+                        entry.target.style.animation = 'slideInRight 0.8s ease-out forwards';
+                    } else if (entry.target.classList.contains('rotate-in')) {
+                        entry.target.style.animation = 'rotateIn 0.8s ease-out forwards';
+                    } else {
+                        entry.target.classList.add('fade-in');
+                    }
+                }
+            });
+        }, observerOptions);
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            // Hide loading screen
+            setTimeout(() => {
+                const loadingScreen = document.getElementById('loadingScreen');
+                if (loadingScreen) {
+                    loadingScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                    }, 100);
+                }
+            }, 100);
+            
+            // Observe all animatable elements
+            const animatableElements = document.querySelectorAll(
+                '.card-hover, .scale-in, .slide-in-left, .slide-in-right, .rotate-in, .stagger-animation > *'
+            );
+            
+            animatableElements.forEach(el => {
+                observer.observe(el);
+            });
+            
+            // Add hover effects to interactive elements
+            document.querySelectorAll('button, a, .card-hover').forEach(el => {
+                el.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.05)';
+                    this.style.transition = 'transform 0.3s ease';
+                });
+                
+                el.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+            
+            // Animate navigation on load
+            const nav = document.querySelector('.navbar');
+            if (nav) {
+                nav.style.animation = 'slideInDown 0.8s ease-out forwards';
+            }
+        });
+        
+        // Add slideInDown animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInDown {
+                from { opacity: 0; transform: translateY(-30px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Language Switcher Function (now handles client-side changes without refresh)
+        function changeLanguageServer(lang) {
+            changeLanguage(lang);
+        }
+        
+        // Translation System
+        const translations = {
+            en: {
+                site_name: 'Talent Scope',
+                site_name_ar: 'نطاق الموهبة',
+                loading: 'Loading Talent Scope...',
+                footerDesc: 'Level Up Your Skills with Talent Scope and expert instruction.',
+                home: 'Home',
+                courses: 'Courses',
+                allCourses: 'All Courses',
+                webDevelopment: 'Web Development',
+                python: 'Python',
+                aiMl: 'AI & Machine Learning',
+                mobileDevelopment: 'Mobile Development',
+                about: 'About',
+                faq: 'FAQ',
+                contact: 'Contact',
+                contactSupport: 'Contact Support',
+                knowledge_hub: 'Knowledge Hub',
+                articles: 'Articles',
+                insights: 'Insights',
+                webinars: 'Webinars',
+                reports: 'Reports',
+                webinars_title: 'Expert-Led Webinars',
+                webinars_subtitle: 'Join our free, expert-led sessions to gain insights into certification topics, career paths, and practical strategies. Connect with professionals and boost your employability through interactive learning.',
+                filter_category: 'Category',
+                filter_level: 'Level',
+                filter_status: 'Status',
+                apply_filters: 'Apply Filters',
+                loading_webinars: 'Loading webinars...',
+                no_webinars: 'No webinars found',
+                no_webinars_desc: 'Check back later for upcoming sessions.',
+                register: 'Register',
+                join_now: 'Join Now',
+                details: 'Details',
+                participants: 'Participants',
+                instructor: 'Instructor',
+                duration: 'Duration',
+                category: 'Category',
+                level: 'Level',
+                status: 'Status',
+                upcoming: 'Upcoming',
+                live: 'Live Now',
+                completed: 'Completed',
+                cancelled: 'Cancelled',
+                beginner: 'Beginner',
+                intermediate: 'Intermediate',
+                advanced: 'Advanced',
+                login: 'Login',
+                logout: 'Logout',
+                profile: 'Profile',
+                get_started: 'Get Started',
+                getStarted: 'Get Started',
+                masterCoding: 'Level Up Your Skills with',
+                realProjects: 'Talent Scope',
+                learnModern: 'Gain real-world expertise in web, AI, and app development through guided, hands-on learning experiences.',
+                exploreCourses: 'Explore Courses',
+                whyChoose: 'Transform Your Career with E-Learning',
+                learnSkills: 'Experience the future of online education with flexible, interactive learning',
+                transform_career: 'Transform Your Career with E-Learning',
+                elearning_experience: 'Experience the future of online education with flexible, interactive learning',
+                handsOnProjects: 'Learn Anytime, Anywhere',
+                handsOnDesc: 'Access courses on your schedule with our flexible online learning platform.',
+                learn_anytime: 'Learn Anytime, Anywhere',
+                learn_anytime_desc: 'Access courses on your schedule with our flexible online learning platform.',
+                expertInstructors: 'Interactive Learning',
+                expertDesc: 'Engage with video lessons, quizzes, and hands-on exercises for deeper understanding.',
+                interactive_learning: 'Interactive Learning',
+                interactive_learning_desc: 'Engage with video lessons, quizzes, and hands-on exercises for deeper understanding.',
+                certifiedLearning: 'Track Your Progress',
+                certifiedDesc: 'Monitor your learning journey with detailed progress tracking and achievements.',
+                track_progress: 'Track Your Progress',
+                track_progress_desc: 'Monitor your learning journey with detailed progress tracking and achievements.',
+                continue_learning: 'Continue Learning',
+                login_to_enroll: 'Login to Enroll',
+                welcome_back: 'Welcome Back',
+                signin_subtitle: 'Sign in to your account to continue learning',
+                email_address: 'Email Address',
+                password: 'Password',
+                remember_me: 'Remember me',
+                forgot_password: 'Forgot password?',
+                sign_in: 'Sign In',
+                no_account: "Don't have an account?",
+                sign_up: 'Sign Up',
+                or_continue_with: 'Or continue with',
+                join_talent_scope: 'Join Talent Scope',
+                start_journey: 'Start your learning journey today',
+                first_name: 'First Name',
+                last_name: 'Last Name',
+                username: 'Username',
+                confirm_password: 'Confirm Password',
+                password_strength: 'Password strength',
+                agree_terms: 'I agree to the',
+                terms_of_service: 'Terms of Service',
+                privacy_policy: 'Privacy Policy',
+                and: 'and',
+                create_account: 'Create Account',
+                already_have_account: 'Already have an account?',
+                very_weak: 'Very Weak',
+                weak: 'Weak',
+                fair: 'Fair',
+                good: 'Good',
+                strong: 'Strong',
+                very_strong: 'Very Strong',
+                edit_profile: 'Edit Profile',
+                change_password: 'Change Password',
+                enrolled_courses: 'Enrolled Courses',
+                learning_hours: 'Learning Hours',
+                completed: 'Completed',
+                total_spent: 'Total Spent',
+                my_courses: 'My Courses',
+                bio: 'Bio',
+                save_changes: 'Save Changes',
+                cancel: 'Cancel',
+                current_password: 'Current Password',
+                new_password: 'New Password',
+                confirm_new_password: 'Confirm New Password',
+                popularCourses: 'Popular Courses',
+                startJourney: 'Start your learning journey with our most sought-after courses',
+                viewAllCourses: 'View All Courses',
+                viewDetails: 'View Details',
+                noCourses: 'No featured courses available yet.',
+                meetPartners: 'Meet Our Partners',
+                partnersDesc: 'We collaborate with industry leaders to bring you the best learning experience',
+                premiumPartners: 'Premium Partners',
+                technologyPartners: 'Technology Partners',
+                educationPartners: 'Education Partners',
+                partnerWithUs: 'Partner With Us',
+                partnerDesc: 'Join our network of industry leaders and help shape the future of coding education. We offer flexible partnership programs tailored to your organization\'s needs.',
+                becomePartner: 'Become a Partner',
+                learnMore: 'Learn More',
+                quickLinks: 'Quick Links',
+                stayUpdated: 'Stay Updated',
+                subscribeDesc: 'Subscribe to our newsletter for the latest courses.',
+                yourEmail: 'Your email',
+                allRightsReserved: 'All rights reserved.',
+                chooseCourses: 'Choose from our comprehensive selection of coding courses',
+                course_detail: 'Course Detail',
+                buy_now: 'Buy Now',
+                enroll_now: 'Enroll Now',
+                course_price: 'Course Price',
+                what_youll_learn: 'What You\'ll Learn',
+                course_features: 'Course Features',
+                module: 'Module',
+                introduction: 'Introduction',
+                core_concepts: 'Core Concepts',
+                advanced_topics: 'Advanced Topics',
+                complete_purchase: 'Complete Your Purchase',
+                course_summary: 'Course Summary',
+                payment_information: 'Payment Information',
+                email_address: 'Email Address',
+                card_number: 'Card Number',
+                expiry_date: 'Expiry Date',
+                cvv: 'CVV',
+                cardholder_name: 'Cardholder Name',
+                billing_address: 'Billing Address',
+                home: 'Home',
+                courses_nav: 'Courses',
+                reviews: 'reviews',
+                students: 'students',
+                self_paced: 'Self-paced',
+                all_levels: 'All Levels',
+                certificate: 'Certificate',
+                lifetime_access: 'Lifetime Access',
+                video_lessons: 'video lessons',
+                downloadable_resources: 'downloadable resources',
+                practice_exercises: 'practice exercises',
+                real_projects: 'Talent Scope',
+                mobile_access: 'Mobile access',
+                certificate_of_completion: 'Certificate of completion',
+                day_money_back_guarantee: '30-Day Money Back Guarantee',
+                whats_included: 'What\'s Included',
+                lifetime_access_content: 'Lifetime access to course content',
+                platform_fee: 'Platform Fee',
+                tax: 'Tax',
+                total: 'Total',
+                your_payment_secure: 'Your payment information is secure and encrypted',
+                complete_purchase_amount: 'Complete Purchase',
+                trusted_by_students: 'Trusted by over 50,000 students worldwide',
+                payment_successful: 'Payment Successful!',
+                thank_you_purchasing: 'Thank you for purchasing {{course}}. You now have lifetime access to the course.',
+                go_to_course: 'Go to Course',
+                processing: 'Processing...',
+                street_address: 'Street Address',
+                city: 'City',
+                zip_code: 'ZIP Code',
+                hours: 'hours',
+                beginner: 'Beginner',
+                intermediate: 'Intermediate',
+                advanced: 'Advanced',
+                 your_email: 'your@email.com',
+                 card_placeholder: '1234 5678 9012 3456',
+                 expiry_placeholder: 'MM/YY',
+                 cvv_placeholder: '123',
+                 name_placeholder: 'John Doe',
+                 member_since: 'Member since',
+                 share_profile: 'Share Profile',
+                 percent_this_month: '12% this month',
+                 hours_this_week: '8h this week',
+                 certificates: 'certificates',
+                 great_investment: 'Great investment!',
+                 continue_learning_journey: 'Continue your learning journey',
+                 active: 'Active',
+                 progress: 'Progress',
+                 updated_today: 'Updated today',
+                 continue_course: 'Continue',
+                 completed_course: 'Completed',
+                 no_courses_enrolled: 'You haven\'t enrolled in any courses yet',
+                 browse_courses: 'Browse Courses',
+                 recent_activity: 'Recent Activity',
+                 view_all_activity: 'View All Activity',
+                 achievements: 'Achievements',
+                 first_course: 'First Course',
+                 day_streak: '7-Day Streak',
+                 quick_learner: 'Quick Learner',
+                 next_achievement: 'Next Achievement',
+                 complete_more_courses: 'Complete 2 more courses',
+                 learning_streak: 'Learning Streak',
+                 days: '7 Days',
+                 keep_going_fire: 'Keep it going! You\'re on fire!',
+                 week_days: 'Mon Tue Wed Thu Fri Sat Sun',
+                 // Hero section specific translations
+                 hero_badge: 'Transform Your Learning Experience',
+                 hero_title: 'Master New Skills With Interactive Learning',
+                 hero_subtitle: 'Join thousands of students learning with our cutting-edge platform featuring AI-powered courses, interactive exercises, and personalized learning paths.',
+                 active_students: 'Active Students',
+                 expert_instructors: 'Expert Instructors',
+                 course_completion: 'Course Completion',
+                 start_learning_free: 'Start Learning Free',
+                 book_a_demo: 'Book a Demo',
+                 use_arrow_keys: 'Use arrow keys or hover arrows to navigate',
+                 // Hero slider translations
+                 hero_slide1_title: 'Learn from Anywhere in the Kingdom',
+                 hero_slide1_subtitle: 'Saudi educational platform that gives you the knowledge you need to build your future',
+                 hero_slide1_cta: 'Start Your Learning Journey',
+                 hero_slide2_title: 'Accredited Courses from Saudi Authorities',
+                 hero_slide2_subtitle: 'Accredited certificates that help you develop your professional and educational path',
+                 hero_slide2_cta: 'Browse Courses',
+                 hero_slide3_title: 'Expert Saudi Teachers',
+                 hero_slide3_subtitle: 'Learn from the best teachers and experts in various fields',
+                 hero_slide3_cta: 'Meet Teachers',
+                 browse_platform: 'Browse Platform',
+                  // Footer translations
+                  footer_about_us: 'About Us',
+                  footer_about_desc: 'We create stunning digital experiences with modern design and cutting-edge technology.',
+                  footer_quick_links: 'Quick Links',
+                  footer_contact_info: 'Contact Info',
+                  footer_email_label: 'Email',
+                  footer_phone_label: 'Phone',
+                  footer_copyright: 'All rights reserved.',
+                  footer_company_name: 'Talent Scope',
+                  // Contact widget translations
+                  call_us: 'Call Us',
+                  whatsapp_support: 'Talent Scope Support',
+                  whatsapp_replies: 'Typically replies instantly',
+                   whatsapp_welcome: 'Hi there! How can we help you today?',
+                   whatsapp_placeholder: 'Type your message here...',
+                   whatsapp_send: 'Send',
+                   // Filter sidebar translations
+                   filters: 'Filters',
+                   clear_all: 'Clear All',
+                   categories: 'Categories',
+                   all_courses: 'All Courses',
+                   price_range: 'Price Range',
+                   rating: 'Rating',
+                   rating_4_5_up: '4.5 & Up',
+                   rating_4_0_up: '4.0 & Up',
+                   rating_3_5_up: '3.5 & Up',
+                   level: 'Level',
+                   apply_filters: 'Apply Filters',
+                   applied: 'Applied!',
+                   no_courses_found: 'No courses found',
+                   try_adjusting_filters: 'Try adjusting your filters',
+                   rating_needs_improvement: 'Needs improvement',
+                   rating_fair: 'Fair',
+                   rating_good: 'Good',
+                   rating_very_good: 'Very Good',
+rating_excellent: 'Excellent!',
+error_saving_rating: 'Error saving rating',
+// Search translations
+search_placeholder: 'Search for courses...',
+// FAQ translations
+faq_title: 'Frequently Asked Questions',
+faq_subtitle: 'Everything you need to know about our e-learning platform',
+faq_q1: 'What is Talent Scope?',
+faq_a1: 'Talent Scope is an innovative e-learning platform designed to help learners of all levels acquire new skills and knowledge through interactive courses, expert-led tutorials, and personalized learning paths.',
+faq_q2: 'How do I enroll in a course?',
+faq_a2_part1: 'Enrolling is simple! Just browse our course catalog, select the course that interests you, and click the',
+faq_a2_enroll: 'Enroll Now',
+faq_a2_part2: 'button. You\'ll need to create an account if you haven\'t already.',
+faq_q3: 'Are there any free courses available?',
+faq_a3_part1: 'Yes! We offer a selection of free courses to help you get started. Look for the',
+faq_a3_free: 'Free',
+faq_a3_part2: 'tag when browsing our course catalog. Premium courses provide additional features like certificates and instructor support.',
+faq_q4: 'Can I access courses on mobile devices?',
+faq_a4: 'Absolutely! Talent Scope is fully responsive and works seamlessly on smartphones and tablets. We also have dedicated iOS and Android apps for the best mobile learning experience.',
+faq_q5: 'Do I receive a certificate after completing a course?',
+faq_a5: 'Yes, upon successful completion of any premium course, you\'ll receive a verifiable digital certificate that you can share on LinkedIn or add to your resume. Free courses include a completion badge.',
+faq_q6: 'What if I need help during my course?',
+faq_a6: 'We\'ve got you covered! All premium courses include access to instructor Q&A, discussion forums, and our 24/7 student support team. You can also connect with fellow learners in our community spaces.',
+faq_still_questions: 'Still have questions?',
+faq_support_here: 'Our support team is here to help you',
+// Course Detail Page translations
+talent_scope_instructor: 'Talent Scope Instructor',
+reviews_count: '4.8 (2347 reviews)',
+students_count: '15,420 students',
+duration: 'Duration',
+total_content: 'Total Content',
+watch_preview: 'Watch Preview',
+available_cities: 'Available Cities',
+course_schedule: 'Course Schedule',
+upcoming_sessions: 'Upcoming Sessions',
+schedule_info_soon: 'Schedule information will be available soon.',
+overview: 'Overview',
+what_youll_learn_tab: 'What You\'ll Learn',
+curriculum: 'Curriculum',
+instructor: 'Instructor',
+reviews: 'Reviews',
+course_description: 'Course Description',
+category: 'Category',
+level: 'Level',
+certificate: 'Certificate',
+status: 'Status',
+available: 'Available',
+published: 'Published',
+requirements: 'Requirements',
+what_you_get: 'What You Get',
+lifetime_access: 'Lifetime access',
+certificate_of_completion: 'Certificate of completion',
+downloadable_resources: 'Downloadable resources',
+support_from_instructors: 'Support from instructors',
+basic_knowledge: 'Basic knowledge',
+computer_with_internet: 'Computer with internet',
+motivation_to_learn: 'Motivation to learn',
+code_editor_recommended: 'Code editor recommended',
+by_end_of_course: 'By the end of this course, you\'ll have mastered the following key skills and concepts.',
+core_concepts: 'Core Concepts',
+project_building: 'Project Building',
+performance: 'Performance',
+testing: 'Testing',
+integration: 'Integration',
+core_concepts_desc: 'Master fundamental concepts and advanced patterns for managing complex logic.',
+project_building_desc: 'Build real-world projects and applications using modern development practices.',
+performance_desc: 'Learn optimization techniques and best practices for building fast applications.',
+testing_desc: 'Write comprehensive tests and ensure code quality with modern testing tools.',
+integration_desc: 'Build robust solutions with proper error handling and data management.',
+course_curriculum: 'Course Curriculum',
+curriculum_development: 'The course curriculum is being developed. Check back soon for detailed chapters and lessons.',
+getting_started: 'Getting Started',
+core_skills: 'Core Skills',
+course_introduction: 'Course Introduction',
+setting_up_environment: 'Setting Up Your Environment',
+basic_concepts_overview: 'Basic Concepts Overview',
+your_first_project: 'Your First Project',
+deep_dive_fundamentals: 'Deep Dive into Fundamentals',
+practical_applications: 'Practical Applications',
+common_patterns: 'Common Patterns',
+best_practices: 'Best Practices',
+troubleshooting: 'Troubleshooting',
+building_portfolio: 'Building Your Portfolio',
+course_instructor_title: 'Course Instructor',
+expert_instructor_desc: 'Expert Instructor with years of industry experience',
+professional_instructor: 'Professional Instructor',
+instructor_students_count: '15,000+ Students',
+instructor_rating: '4.8 Rating',
+instructor_info_soon: 'Instructor information will be available soon.',
+write_review: 'Write a Review',
+rating_label: 'Rating',
+your_review: 'Your Review',
+share_experience: 'Share your experience with this course...',
+review_arabic_label: 'المراجعة بالعربية (اختياري)',
+share_experience_arabic: 'شارك تجربتك مع هذه الدورة باللغة العربية...',
+submit_review: 'Submit Review',
+already_reviewed: 'You\'ve already reviewed this course',
+edit_review_below: 'Thank you for your feedback! You can edit your review below.',
+sign_in_to_review: 'Sign in to write a review',
+need_to_enroll: 'You need to be enrolled in this course to write a review.',
+sign_in: 'Sign In',
+no_reviews_yet: 'No reviews yet',
+be_first_review: 'Be the first to review this course!',
+helpful: 'Helpful',
+edit: 'Edit',
+full: 'Full',
+register: 'Register',
+online: 'Online',
+participants: 'participants',
+chapter: 'Chapter',
+lessons: 'lessons',
+no_lessons_yet: 'No lessons added yet',
+self_paced: 'Self-paced',
+all_levels: 'All Levels',
+// Article-specific translations
+articles_title: 'Expert Insights & Articles',
+articles_subtitle: 'Discover practical advice, best practices, and in-depth explanations on career growth, certifications, and organizational strategies inspired by real learner questions.',
+no_articles: 'No articles found',
+no_articles_desc: 'Check back later for new content.',
+tags: 'Tags',
+share_article: 'Share this article',
+related_articles: 'Related Articles',
+back_to_articles: 'Back to Articles',
+author: 'Author',
+// Insight-specific translations
+no_insights: 'No insights found',
+no_insights_desc: 'Check back later for new insights and guides.'
+},
+            ar: {
+                site_name: 'نطاق الموهبة',
+                site_name_ar: 'نطاق الموهبة',
+                loading: 'جاري تحميل Talent Scope...',
+                footerDesc: 'أتقن البرمجة مع المشاريع الحقيقية والتعليمات الخبراء.',
+                home: 'الرئيسية',
+                courses: 'الدورات',
+                allCourses: 'جميع الدورات',
+                webDevelopment: 'تطوير الويب',
+                python: 'بايثون',
+                aiMl: 'الذكاء الاصطناعي وتعلم الآلة',
+                mobileDevelopment: 'تطوير الجوال',
+                about: 'من نحن',
+                faq: 'الأسئلة الشائعة',
+                contact: 'اتصل بنا',
+                contactSupport: 'دعم العملاء',
+                knowledge_hub: 'مركز المعرفة',
+                articles: 'المقالات',
+                insights: 'رؤى',
+                webinars: 'الندوات عبر الويب',
+                reports: 'تقارير',
+                webinars_title: 'الندوات الخبراء',
+                webinars_subtitle: 'انضم إلى جلساتنا المجانية التي يقودها الخبراء لاكتساب رؤى حول مواضيع الشهادات والمسارات المهنية والاستراتيجيات العملية. تواصل مع المحترفين واعزز قابليتك للتوظيف من خلال التعلم التفاعلي.',
+                filter_category: 'الفئة',
+                filter_level: 'المستوى',
+                filter_status: 'الحالة',
+                apply_filters: 'تطبيق الفلاتر',
+                loading_webinars: 'جاري تحميل الندوات...',
+                no_webinars: 'لم يتم العثور على ندوات',
+                no_webinars_desc: 'تحقق لاحقًا للحصول على الجلسات القادمة.',
+                register: 'سجل',
+                join_now: 'انضم الآن',
+                details: 'التفاصيل',
+                participants: 'المشاركون',
+                instructor: 'المدرب',
+                duration: 'المدة',
+                category: 'الفئة',
+                level: 'المستوى',
+                status: 'الحالة',
+                upcoming: 'قادم',
+                live: 'مباشر الآن',
+                completed: 'مكتمل',
+                cancelled: 'ملغي',
+                beginner: 'مبتدئ',
+                intermediate: 'متوسط',
+                advanced: 'متقدم',
+                login: 'تسجيل الدخول',
+                logout: 'تسجيل الخروج',
+                profile: 'الملف الشخصي',
+                get_started: 'ابدأ الآن',
+                getStarted: 'ابدأ الآن',
+                masterCoding: 'أتقن البرمجة مع',
+                realProjects: 'مشاريع حقيقية',
+                learnModern: 'تعلم تطوير الويب الحديث والذكاء الاصطناعي وتطبيقات الجوال من أفضل المدربين.',
+                exploreCourses: 'استكشف الدورات',
+                whyChoose: 'لماذا تختار Vibe Coding؟',
+                learnSkills: 'تعلم المهارات المهمة في مشهد التكنولوجيا اليوم',
+                transform_career: 'طور مسيرتك المهنية مع التعلم الإلكتروني',
+                elearning_experience: 'استمتع بمستقبل التعليم عبر الإنترنت مع مرونة وتفاعل',
+                handsOnProjects: 'مشاريع عملية',
+                handsOnDesc: 'ابني تطبيقات حقيقية تعرض مهاراتك لأصحاب العمل.',
+                learn_anytime: 'تعلم في أي وقت، في أي مكان',
+                learn_anytime_desc: 'واصل إلى الدورات حسب جدولك مع منصة التعلم الإلكتروني المرنة الخاصة بنا.',
+                expertInstructors: 'مدربون خبراء',
+                expertDesc: 'تعلم من المحترفين في الصناعة ذوي الخبرة سنوات.',
+                interactive_learning: 'تعلم تفاعلي',
+                interactive_learning_desc: 'تفاعل مع دروس الفيديو والاختبارات والتمارين العملية لفهم أعمق.',
+                certifiedLearning: 'تعليم معتمد',
+                certifiedDesc: 'احصل على شهادات تتحقق من مهاراتك ومعرفتك الجديدة.',
+                track_progress: 'تتبع تقدمك',
+                track_progress_desc: 'راقب رحلة التعلم الخاصة بك مع تتبع التقدم المفصل والإنجازات.',
+                continue_learning: 'متابعة التعلم',
+                login_to_enroll: 'سجل الدخول للتسجيل',
+                welcome_back: 'مرحباً بعودتك',
+                signin_subtitle: 'سجل الدخول إلى حسابك لمتابعة التعلم',
+                email_address: 'البريد الإلكتروني',
+                password: 'كلمة المرور',
+                remember_me: 'تذكرني',
+                forgot_password: 'نسيت كلمة المرور؟',
+                sign_in: 'تسجيل الدخول',
+                no_account: 'ليس لديك حساب؟',
+                sign_up: 'إنشاء حساب',
+                or_continue_with: 'أو تابع مع',
+                join_talent_scope: 'انضم إلى Talent Scope',
+                start_journey: 'ابدأ رحلة التعلم اليوم',
+                first_name: 'الاسم الأول',
+                last_name: 'الاسم الأخير',
+                username: 'اسم المستخدم',
+                confirm_password: 'تأكيد كلمة المرور',
+                password_strength: 'قوة كلمة المرور',
+                agree_terms: 'أوافق على',
+                terms_of_service: 'شروط الخدمة',
+                privacy_policy: 'سياسة الخصوصية',
+                and: 'و',
+                create_account: 'إنشاء حساب',
+                already_have_account: 'لديك حساب بالفعل؟',
+                very_weak: 'ضعيفة جداً',
+                weak: 'ضعيفة',
+                fair: 'متوسطة',
+                good: 'جيدة',
+                strong: 'قوية',
+                very_strong: 'قوية جداً',
+                edit_profile: 'تعديل الملف الشخصي',
+                change_password: 'تغيير كلمة المرور',
+                enrolled_courses: 'الدورات المسجل فيها',
+                learning_hours: 'ساعات التعلم',
+                completed: 'مكتمل',
+                total_spent: 'إجمالي الإنفاق',
+                my_courses: 'دوراتي',
+                bio: 'السيرة الذاتية',
+                save_changes: 'حفظ التغييرات',
+                cancel: 'إلغاء',
+                current_password: 'كلمة المرور الحالية',
+                new_password: 'كلمة المرور الجديدة',
+                confirm_new_password: 'تأكيد كلمة المرور الجديدة',
+                popularCourses: 'الدورات الشائعة',
+                startJourney: 'ابدأ رحلة التعلم مع دوراتنا الأكثر طلبًا',
+                viewAllCourses: 'عرض جميع الدورات',
+                viewDetails: 'عرض التفاصيل',
+                noCourses: 'لا توجد دورات مميزة متاحة بعد.',
+                meetPartners: 'التقاء بشركائنا',
+                partnersDesc: 'نتعاون مع قادة الصناعة لنقدم لك أفضل تجربة تعليمية',
+                premiumPartners: 'الشركاء المميزون',
+                technologyPartners: 'شركاء التكنولوجيا',
+                educationPartners: 'شركاء التعليم',
+                partnerWithUs: 'شارك معنا',
+                partnerDesc: 'انضم إلى شبكتنا من قادة الصناعة وساعد في تشكيل مستقبل تعليم البرمجة. نقدم برامج شراكة مرنة مصممة خصيصًا لتناسب احتياجات مؤسستك.',
+                becomePartner: 'كن شريكًا',
+                learnMore: 'اعرف المزيد',
+                quickLinks: 'روابط سريعة',
+                stayUpdated: 'ابق على اطلاع',
+                subscribeDesc: 'اشترك في نشرتنا الإخبارية لأحدث الدورات.',
+                yourEmail: 'بريدك الإلكتروني',
+                allRightsReserved: 'جميع الحقوق محفوظة.',
+                chooseCourses: 'اختر من مجموعتنا الشاملة من دورات البرمجة',
+                course_detail: 'تفاصيل الدورة',
+                buy_now: 'اشتر الآن',
+                enroll_now: 'سجل الآن',
+                course_price: 'سعر الدورة',
+                what_youll_learn: 'ما ستتعلمه',
+                course_features: 'مميزات الدورة',
+                module: 'الوحدة',
+                introduction: 'مقدمة',
+                core_concepts: 'المفاهيم الأساسية',
+                advanced_topics: 'المواضيع المتقدمة',
+                complete_purchase: 'أكمل عملية الشراء',
+                course_summary: 'ملخص الدورة',
+                payment_information: 'معلومات الدفع',
+                email_address: 'البريد الإلكتروني',
+                card_number: 'رقم البطاقة',
+                expiry_date: 'تاريخ الانتهاء',
+                cvv: 'CVV',
+                cardholder_name: 'اسم حامل البطاقة',
+                billing_address: 'عنوان الفوترة',
+                home_nav: 'الرئيسية',
+                courses_nav: 'الدورات',
+                reviews: 'مراجعات',
+                students: 'طلاب',
+                self_paced: 'الوتيرة الذاتية',
+                all_levels: 'جميع المستويات',
+                certificate: 'شهادة',
+                lifetime_access: 'وصول مدى الحياة',
+                video_lessons: 'دروس فيديو',
+                downloadable_resources: 'موارد قابلة للتنزيل',
+                practice_exercises: 'تمارين عملية',
+                real_projects: 'مشاريع حقيقية',
+                mobile_access: 'الوصول عبر الجوال',
+                certificate_of_completion: 'شهادة إتمام',
+                day_money_back_guarantee: 'ضمان استرداد المال لمدة 30 يوم',
+                whats_included: 'ما المشمول',
+                lifetime_access_content: 'وصول مدى الحياة لمحتوى الدورة',
+                platform_fee: 'رسوم المنصة',
+                tax: 'الضريبة',
+                total: 'المجموع',
+                your_payment_secure: 'معلومات الدفع الخاصة بك آمنة ومشفرة',
+                complete_purchase_amount: 'أكمل عملية الشراء',
+                trusted_by_students: 'موثوق من قبل أكثر من 50,000 طالب حول العالم',
+                payment_successful: 'تم الدفع بنجاح!',
+                thank_you_purchasing: 'شكراً لشرائك {{course}}. لديك الآن وصول مدى الحياة للدورة.',
+                go_to_course: 'اذهب إلى الدورة',
+                processing: 'جاري المعالجة...',
+                street_address: 'عنوان الشارع',
+                city: 'المدينة',
+                zip_code: 'الرمز البريدي',
+                hours: 'ساعات',
+                beginner: 'مبتدئ',
+                intermediate: 'متوسط',
+                advanced: 'متقدم',
+                 your_email: 'بريدك@الإلكتروني.com',
+                 card_placeholder: '1234 5678 9012 3456',
+                 expiry_placeholder: 'ش/س',
+                 cvv_placeholder: '123',
+                 name_placeholder: 'محمد أحمد',
+                 member_since: 'عضو منذ',
+                 share_profile: 'مشاركة الملف الشخصي',
+                 percent_this_month: '12% هذا الشهر',
+                 hours_this_week: '8h هذا الأسبوع',
+                 certificates: 'شهادات',
+                 great_investment: 'استثمار رائع!',
+                 continue_learning_journey: 'واصل رحلة التعلم',
+                 active: 'نشط',
+                 progress: 'التقدم',
+                 updated_today: 'محدث اليوم',
+                 continue_course: 'متابعة',
+                 completed_course: 'مكتمل',
+                 no_courses_enrolled: 'لم تسجل في أي دورات بعد',
+                 browse_courses: 'تصفح الدورات',
+                 recent_activity: 'النشاط الأخير',
+                 view_all_activity: 'عرض كل النشاط',
+                 achievements: 'الإنجازات',
+                 first_course: 'الدورة الأولى',
+                 day_streak: 'سلسلة 7 أيام',
+                 quick_learner: 'متعلم سريع',
+                 next_achievement: 'الإنجاز التالي',
+                 complete_more_courses: 'أكمل دورتين إضافيتين',
+                 learning_streak: 'سلسلة التعلم',
+                 days: '7 أيام',
+                  keep_going_fire: 'واصل! أنت في أفضل حالاتك!',
+                  week_days: 'إثنين ثلاثاء أربعاء خميس جمعة سبت أحد',
+                  // Hero section specific translations
+                  hero_badge: 'حول تجربة التعلم الخاصة بك',
+                  hero_title: 'أتقن مهارات جديدة مع التعلم التفاعلي',
+                  hero_subtitle: 'انضم إلى آلاف الطلاب الذين يتعلمون مع منصتنا المتطورة التي تتميز بالدورات المدعومة بالذكاء الاصطناعي والتمارين التفاعلية ومسارات التعلم المخصصة.',
+                  active_students: 'الطلاب النشطون',
+                  expert_instructors: 'المدربون الخبراء',
+                  course_completion: 'إكمال الدورة',
+                  start_learning_free: 'ابدأ التعلم مجاناً',
+                  book_a_demo: 'احجز عرضاً توضيحياً',
+                  use_arrow_keys: 'استخدم مفاتيح الأسهم أو أسهم التمرير للتنقل',
+                  // Hero slider translations
+                  hero_slide1_title: 'تعلم من أي مكان في المملكة',
+                  hero_slide1_subtitle: 'منصة تعليمية سعودية تمنحك المعرفة التي تحتاجها لبناء مستقبلك',
+                  hero_slide1_cta: 'ابدأ رحلة التعلم',
+                  hero_slide2_title: 'دورات معتمدة من الجهات السعودية',
+                  hero_slide2_subtitle: 'شهادات معتمدة تساعدك على تطوير مسيرتك المهنية والتعليمية',
+                  hero_slide2_cta: 'تصفح الدورات',
+                  hero_slide3_title: 'معلمون سعوديون خبراء',
+                  hero_slide3_subtitle: 'تعلم من أفضل المعلمين والخبراء في مختلف المجالات',
+                  hero_slide3_cta: 'التقاء بالمعلمين',
+                  browse_platform: 'تصفح المنصة',
+                  // Footer translations
+                  footer_about_us: 'من نحن',
+                  footer_about_desc: 'نحن نصنع تجارب رقمية مذهلة بالتصميم الحديث والتكنولوجيا المتطورة.',
+                  footer_quick_links: 'روابط سريعة',
+                  footer_contact_info: 'معلومات الاتصال',
+                  footer_email_label: 'البريد الإلكتروني',
+                  footer_phone_label: 'الهاتف',
+                  footer_copyright: 'جميع الحقوق محفوظة.',
+                  footer_company_name: 'نطاق الموهبة',
+                  // Contact widget translations
+                  call_us: 'اتصل بنا',
+                  whatsapp_support: 'دعم نطاق الموهبة',
+                  whatsapp_replies: 'يرد عادةً فوراً',
+                   whatsapp_welcome: '👋 مرحباً! كيف يمكننا مساعدتك اليوم؟',
+                   whatsapp_placeholder: 'اكتب رسالتك هنا...',
+                   whatsapp_send: 'إرسال',
+                   // Filter sidebar translations
+                   filters: 'المرشحات',
+                   clear_all: 'مسح الكل',
+                   categories: 'الفئات',
+                   all_courses: 'جميع الدورات',
+                   web_development: 'تطوير الويب',
+                   python: 'بايثون',
+                   ai_ml: 'الذكاء الاصطناعي وتعلم الآلة',
+                   mobile_development: 'تطوير الجوال',
+                   price_range: 'نطاق السعر',
+                   rating: 'التقييم',
+                   rating_4_5_up: '4.5 فأعلى',
+                   rating_4_0_up: '4.0 فأعلى',
+                   rating_3_5_up: '3.5 فأعلى',
+                   level: 'المستوى',
+                   beginner: 'مبتدئ',
+                   intermediate: 'متوسط',
+                   advanced: 'متقدم',
+                   apply_filters: 'تطبيق المرشحات',
+                   applied: 'تم التطبيق!',
+                   no_courses_found: 'لم يتم العثور على دورات',
+                   try_adjusting_filters: 'حاول تعديل المرشحات',
+                   rating_needs_improvement: 'يحتاج تحسيناً',
+                   rating_fair: 'مقبول',
+                   rating_good: 'جيد',
+                   rating_very_good: 'جيد جداً',
+                   rating_excellent: 'ممتاز!',
+                   error_saving_rating: 'خطأ في حفظ التقييم',
+                   // Search translations
+                   search_placeholder: 'ابحث عن الدورات...',
+                   // FAQ translations
+                   faq_title: 'الأسئلة الشائعة',
+                   faq_subtitle: 'كل ما تحتاج لمعرفته حول منصة التعلم الإلكتروني الخاصة بنا',
+                   faq_q1: 'ما هو نطاق الموهبة؟',
+                   faq_a1: 'نطاق الموهبة هو منصة تعليمية إلكترونية مبتكرة مصممة لمساعدة المتعلمين من جميع المستويات على اكتساب مهارات ومعرفة جديدة من خلال الدورات التفاعلية والدروس التي يقودها الخبراء ومسارات التعلم المخصصة.',
+                   faq_q2: 'كيف أسجل في دورة؟',
+                   faq_a2_part1: 'التسجيل بسيط! فقط استعرض كتالوج الدورات الخاصة بنا، واختر الدورة التي تهمك، وانقر على زر',
+                   faq_a2_enroll: 'سجل الآن',
+                   faq_a2_part2: 'ستحتاج إلى إنشاء حساب إذا لم يكن لديك بالفعل.',
+                   faq_q3: 'هل هناك دورات مجانية متاحة؟',
+                   faq_a3_part1: 'نعم! نقدم مجموعة مختارة من الدورات المجانية لمساعدتك على البدء. ابحث عن علامة',
+                   faq_a3_free: 'مجاني',
+                   faq_a3_part2: 'عند استعراض كتالوج الدورات الخاصة بنا. الدورات المميزة توفر ميزات إضافية مثل الشهادات ودعم المدربين.',
+                   faq_q4: 'هل يمكنني الوصول إلى الدورات على الأجهزة المحمولة؟',
+                   faq_a4: 'بالتأكيد! نطاق الموهبة متجاوب بالكامل ويعمل بسلاسة على الهواتف الذكية والأجهزة اللوحية. لدينا أيضًا تطبيقات مخصصة لنظامي iOS و Android لأفضل تجربة تعلم عبر الجوال.',
+                   faq_q5: 'هل أحصل على شهادة بعد إكمال دورة؟',
+                   faq_a5: 'نعم، عند إكمال أي دورة مميزة بنجاح، ستحصل على شهادة رقمية قابلة للتحقق يمكنك مشاركتها على LinkedIn أو إضافتها إلى سيرتك الذاتية. الدورات المجانية تشمل شارة إكمال.',
+                   faq_q6: 'ماذا لو احتجت المساعدة خلال دورتي؟',
+                   faq_a6: 'لقد قمنا بتغطيتك! جميع الدورات المميزة تشمل الوصول إلى أسئلة المدربين وأطر النقاش وفريق دعم الطلاب المتاح على مدار الساعة طوال أيام الأسبوع. يمكنك أيضًا التواصل مع المتعلمين الآخرين في مساحات مجتمعنا.',
+                   faq_still_questions: 'لا تزال لديك أسئلة؟',
+                   faq_support_here: 'فريق الدعم الخاص بنا هنا لمساعدتك',
+                   // Course Detail Page translations
+                   talent_scope_instructor: 'مدرب نطاق الموهبة',
+                   reviews_count: '4.8 (2347 مراجعة)',
+                   students_count: '15,420 طالب',
+                   duration: 'المدة',
+                   total_content: 'المحتوى الإجمالي',
+                   watch_preview: 'شاهد المعاينة',
+                   available_cities: 'المدن المتاحة',
+                   course_schedule: 'جدول الدورة',
+                   upcoming_sessions: 'الجلسات القادمة',
+                   schedule_info_soon: 'سيكون معلومات الجدول متاحة قريبًا.',
+                   overview: 'نظرة عامة',
+                   what_youll_learn_tab: 'ما ستتعلمه',
+                   curriculum: 'المنهج الدراسي',
+                   instructor: 'المدرب',
+                   reviews: 'المراجعات',
+                   course_description: 'وصف الدورة',
+                   category: 'الفئة',
+                   level: 'المستوى',
+                   certificate: 'الشهادة',
+                   status: 'الحالة',
+                   available: 'متاح',
+                   published: 'منشور',
+                   requirements: 'المتطلبات',
+                   what_you_get: 'ما ستحصل عليه',
+                   lifetime_access: 'وصول مدى الحياة',
+                   certificate_of_completion: 'شهادة إتمام',
+                   downloadable_resources: 'موارد قابلة للتنزيل',
+                   support_from_instructors: 'دعم من المدربين',
+                   basic_knowledge: 'معرفة أساسية',
+                   computer_with_internet: 'كمبيوتر مع إنترنت',
+                   motivation_to_learn: 'الدافع للتعلم',
+                   code_editor_recommended: 'محرر أكواد موصى به',
+                   by_end_of_course: 'بحلول نهاية هذه الدورة، ستتقن المهارات والمفاهيم الرئيسية التالية.',
+                   core_concepts: 'المفاهيم الأساسية',
+                   project_building: 'بناء المشاريع',
+                   performance: 'الأداء',
+                   testing: 'الاختبار',
+                   integration: 'التكامل',
+                   core_concepts_desc: 'إتقان المفاهيم الأساسية والأنماط المتقدمة لإدارة المنطق المعقد.',
+                   project_building_desc: 'بناء مشاريع وتطبيقات واقعية باستخدام ممارسات التطوير الحديثة.',
+                   performance_desc: 'تعلم تقنيات التحسين وأفضل الممارسات لبناء تطبيقات سريعة.',
+                   testing_desc: 'كتابة اختبارات شاملة وضمان جودة الكود باستخدام أدوات الاختبار الحديثة.',
+                   integration_desc: 'بناء حلول قوية مع معالجة الأخطاء المناسبة وإدارة البيانات.',
+                   course_curriculum: 'منهج الدورة',
+                   curriculum_development: 'منهج الدورة قيد التطوير. تحقق مرة أخرى قريبًا للحصول على فصول ودروس مفصلة.',
+                   getting_started: 'البدء',
+                   core_skills: 'المهارات الأساسية',
+                   course_introduction: 'مقدمة الدورة',
+                   setting_up_environment: 'إعداد بيئتك',
+                   basic_concepts_overview: 'نظرة عامة على المفاهيم الأساسية',
+                   your_first_project: 'مشروعك الأول',
+                   deep_dive_fundamentals: 'غوص في الأساسيات',
+                   practical_applications: 'التطبيقات العملية',
+                   common_patterns: 'الأنماط الشائعة',
+                   best_practices: 'أفضل الممارسات',
+                   troubleshooting: 'استكشاف الأخطاء وإصلاحها',
+                   building_portfolio: 'بناء محفظتك',
+                   course_instructor_title: 'مدرب الدورة',
+                   expert_instructor_desc: 'مدرب خبير مع سنوات من الخبرة في الصناعة',
+                   professional_instructor: 'مدرب محترف',
+                   instructor_students_count: '15,000+ طالب',
+                   instructor_rating: 'تقييم 4.8',
+                   instructor_info_soon: 'ستكون معلومات المدرب متاحة قريبًا.',
+                   write_review: 'اكتب مراجعة',
+                   rating_label: 'التقييم',
+                   your_review: 'مراجعتك',
+                   share_experience: 'شارك تجربتك مع هذه الدورة...',
+                   review_arabic_label: 'English Review (Optional)',
+                   share_experience_arabic: 'Share your experience with this course in English...',
+                   submit_review: 'إرسال المراجعة',
+                   already_reviewed: 'لقد قمت بالفعل بمراجعة هذه الدورة',
+                   edit_review_below: 'شكرًا لملاحظاتك! يمكنك تحرير مراجعتك أدناه.',
+                   sign_in_to_review: 'سجل الدخول لكتابة مراجعة',
+                   need_to_enroll: 'تحتاج إلى التسجيل في هذه الدورة لكتابة مراجعة.',
+                   sign_in: 'سجل الدخول',
+                   no_reviews_yet: 'لا توجد مراجعات بعد',
+                   be_first_review: 'كن أول من يراجع هذه الدورة!',
+                   helpful: 'مفيد',
+                   edit: 'تحرير',
+                   full: 'كامل',
+                   register: 'سجل',
+                   online: 'عبر الإنترنت',
+                   participants: 'المشاركون',
+                   chapter: 'الفصل',
+                   lessons: 'الدروس',
+                   no_lessons_yet: 'لم تتم إضافة دروس بعد',
+                   self_paced: 'الوتيرة الذاتية',
+                   all_levels: 'جميع المستويات',
+                   // Article-specific translations
+                   articles_title: 'رؤى الخبراء والمقالات',
+                   articles_subtitle: 'اكتشف نصائح عملية وأفضل الممارسات والشروحات المتعمقة حول النمو المهني والشهادات والاستراتيجيات التنظيمية مستوحاة من أسئلة المتعلمين الحقيقية.',
+                   no_articles: 'لم يتم العثور على مقالات',
+                   no_articles_desc: 'تحقق لاحقًا للحصول على محتوى جديد.',
+                   tags: 'العلامات',
+                   share_article: 'شارك هذا المقال',
+                   related_articles: 'مقالات ذات صلة',
+                   back_to_articles: 'العودة إلى المقالات',
+                   author: 'المؤلف',
+                   // Insight-specific translations
+                   no_insights: 'لم يتم العثور على رؤى',
+                   no_insights_desc: 'تحقق لاحقًا للحصول على رؤى وأدلة جديدة.'
+            }
+        };
+        
+        let currentLanguage = localStorage.getItem('language') || 'en';
+        
+        function changeLanguage(lang, redirectToServer = false) {
+            // Prevent duplicate calls
+            if (window.isChangingLanguage) {
+                return;
+            }
+            window.isChangingLanguage = true;
+            
+            // Show loading indicator
+            showLoadingIndicator();
+            
+            // First update server-side language preference synchronously
+            updateServerLanguage(lang)
+                .then(response => {
+                    // Only after server update is complete, update client-side
+                    updateClientLanguage(lang);
+                    
+                    // Update dynamic content for all pages
+                    updateDynamicContent(lang);
+                    
+                    // Use server-provided translated content if available
+                    if (response.courses || response.article) {
+                        updateContentFromServer(response, lang);
+                    }
+                    
+                    // Hide loading indicator
+                    hideLoadingIndicator();
+                    window.isChangingLanguage = false;
+                    
+                    // Show success notification
+                    showSuccessNotification(response.message || `Language changed to ${lang.toUpperCase()}`);
+                    
+                    // Return the response for potential use
+                    return response;
+                })
+                .catch(error => {
+                    console.error('Error updating language:', error);
+                    // Still update client-side even if server update fails
+                    updateClientLanguage(lang);
+                    updateDynamicContent(lang);
+                    hideLoadingIndicator();
+                    window.isChangingLanguage = false;
+                    
+                    // Show error notification
+                    showErrorNotification('Language update failed, but interface was updated locally.');
+                });
+        }
+        
+        function updateContentFromServer(response, lang) {
+            // Update content with server-provided translations
+            if (response.courses && Array.isArray(response.courses)) {
+                response.courses.forEach(course => {
+                    // Update course cards with translated data
+                    const courseCard = document.querySelector(`[data-course-id="${course.id}"]`);
+                    if (courseCard) {
+                        const titleElement = courseCard.querySelector('.course-title');
+                        const descElement = courseCard.querySelector('.course-description');
+                        const categoryElement = courseCard.querySelector('.course-category');
+                        
+                        if (titleElement) titleElement.textContent = course.title;
+                        if (descElement) descElement.textContent = course.description;
+                        if (categoryElement) categoryElement.textContent = course.category;
+                    }
+                });
+            }
+            
+            if (response.article) {
+                // Update article content
+                const articleTitle = document.querySelector('.article-title');
+                const articleContent = document.querySelector('.article-content');
+                
+                if (articleTitle) articleTitle.textContent = response.article.title;
+                if (articleContent) articleContent.innerHTML = response.article.content;
+            }
+        }
+        
+        function showSuccessNotification(message) {
+            // Create and show a success notification
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-20 right-4 bg-green-500 text-white px-4 py-3 rounded shadow-lg z-50';
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 3000);
+        }
+        
+        function updateServerLanguage(lang) {
+            return new Promise((resolve, reject) => {
+                // Include content request to get translated data from server
+                fetch(`/set_language/${lang}?include_content=true`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`Server responded with ${response.status}: ${response.statusText}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        console.log('Language updated on server:', data.language);
+                        resolve(data);
+                    } else {
+                        reject(new Error(data.message || 'Server update failed'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error updating language on server:', error);
+                    reject(error);
+                });
+            });
+        }
+        
+        function updateClientLanguage(lang) {
+            // Update current language variable
+            currentLanguage = lang;
+            localStorage.setItem('language', lang);
+            
+            // Update HTML direction
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            
+            // Keep navbar LTR even in Arabic
+            const nav = document.querySelector('nav');
+            if (nav) {
+                nav.dir = 'ltr';
+            }
+            
+            // Update language display
+            const langBtn = document.querySelector('.lang-btn span');
+            if (langBtn) {
+                langBtn.textContent = lang.toUpperCase();
+            }
+            
+            // Update all translatable elements
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (translations[lang] && translations[lang][key]) {
+                    if (element.tagName === 'INPUT' && element.type === 'text') {
+                        element.placeholder = translations[lang][key];
+                    } else {
+                        element.textContent = translations[lang][key];
+                    }
+                }
+            });
+            
+            // Update placeholders
+            document.querySelectorAll('[data-translate-placeholder]').forEach(element => {
+                const key = element.getAttribute('data-translate-placeholder');
+                if (translations[lang] && translations[lang][key]) {
+                    element.placeholder = translations[lang][key];
+                }
+            });
+            
+            // Update dynamic content with attributes
+            document.querySelectorAll('[data-course]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                const course = element.getAttribute('data-course');
+                if (translations[lang] && translations[lang][key]) {
+                    element.textContent = translations[lang][key].replace('{{course}}', course);
+                }
+            });
+            
+            // Hide mobile language menu if it exists
+            const mobileLangMenu = document.getElementById('mobileLanguageOptions');
+            if (mobileLangMenu) {
+                mobileLangMenu.classList.add('hidden');
+            }
+            
+            // Update page-specific translations
+            updatePageTranslations(lang);
+        }
+        
+        function updateDynamicContent(lang) {
+            // Update content based on current page
+            const currentPath = window.location.pathname;
+            
+            // If we're on the courses page, update course content
+            if (currentPath.includes('/courses')) {
+                updateCourseContent(lang);
+            }
+            // If we're on a course detail page, update course details
+            else if (currentPath.includes('/course/')) {
+                updateCourseDetails(lang);
+            }
+            // For other pages, update any admin-created content
+            else {
+                updateAdminContent(lang);
+            }
+        }
+        
+        function showLoadingIndicator() {
+            // Create or show a loading indicator
+            let loader = document.getElementById('languageLoader');
+            if (!loader) {
+                loader = document.createElement('div');
+                loader.id = 'languageLoader';
+                loader.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(255, 255, 255, 0.8);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    z-index: 9999;
+                    flex-direction: column;
+                `;
+                loader.innerHTML = `
+                    <div class="w-12 h-12 border-4 border-red-600 border-t-transparent rounded-full animate-spin mb-4"></div>
+                    <p class="text-gray-700">Updating language...</p>
+                `;
+                document.body.appendChild(loader);
+            }
+            loader.style.display = 'flex';
+        }
+        
+        function hideLoadingIndicator() {
+            const loader = document.getElementById('languageLoader');
+            if (loader) {
+                loader.style.display = 'none';
+            }
+        }
+        
+        function updateCourseContent(lang) {
+            // Fetch updated course content in the selected language
+            const currentPath = window.location.pathname;
+            const searchParams = window.location.search;
+            
+            // Add language parameter to ensure we get the right content
+            const langParam = searchParams.includes('?') ? `&lang=${lang}` : `?lang=${lang}`;
+            const url = `${currentPath}${searchParams}${langParam}`;
+            
+            fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Server responded with ${response.status}`);
+                }
+                return response.text();
+            })
+            .then(html => {
+                // Create a temporary DOM element to parse the response
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = html;
+                
+                // Extract the courses grid from the response
+                const newCoursesGrid = tempDiv.querySelector('#coursesGrid');
+                const newCoursesTable = tempDiv.querySelector('#coursesTable');
+                
+                if (newCoursesGrid) {
+                    // Update the courses grid
+                    const currentCoursesGrid = document.querySelector('#coursesGrid');
+                    if (currentCoursesGrid) {
+                        currentCoursesGrid.innerHTML = newCoursesGrid.innerHTML;
+                    }
+                }
+                
+                if (newCoursesTable) {
+                    // Update the courses table
+                    const currentCoursesTable = document.querySelector('#coursesTable');
+                    if (currentCoursesTable) {
+                        currentCoursesTable.innerHTML = newCoursesTable.innerHTML;
+                    }
+                }
+                
+                // Reinitialize JavaScript functionality
+                if (typeof initializeSearch === 'function') initializeSearch();
+                if (typeof applyFilters === 'function') applyFilters();
+                if (typeof initializeViewToggle === 'function') initializeViewToggle();
+                if (typeof initializeRatings === 'function') initializeRatings();
+                if (typeof initializeTableRatings === 'function') initializeTableRatings();
+                if (typeof initializeClickableRows === 'function') initializeClickableRows();
+            })
+            .catch(error => {
+                console.error('Error updating course content:', error);
+                // Fallback: just translate existing content
+                translateExistingContent(lang);
+            });
+        }
+        
+        function updateCourseDetails(lang) {
+            // Similar to updateCourseContent but for course detail pages
+            const currentPath = window.location.pathname;
+            const langParam = `?lang=${lang}`;
+            
+            fetch(`${currentPath}${langParam}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Server responded with ${response.status}`);
+                }
+                return response.text();
+            })
+            .then(html => {
+                // Create a temporary DOM element to parse the response
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = html;
+                
+                // Update course detail sections
+                const sectionsToUpdate = [
+                    '.course-detail-header',
+                    '.course-description',
+                    '.course-curriculum',
+                    '.course-instructor',
+                    '.course-reviews'
+                ];
+                
+                sectionsToUpdate.forEach(selector => {
+                    const newSection = tempDiv.querySelector(selector);
+                    const currentSection = document.querySelector(selector);
+                    if (newSection && currentSection) {
+                        currentSection.innerHTML = newSection.innerHTML;
+                    }
+                });
+                
+                // Reinitialize any JavaScript functionality
+                if (typeof initializeRatings === 'function') initializeRatings();
+            })
+            .catch(error => {
+                console.error('Error updating course details:', error);
+                // Fallback: just translate existing content
+                translateExistingContent(lang);
+            });
+        }
+        
+        function updateAdminContent(lang) {
+            // Update admin-created content on all pages
+            const currentPath = window.location.pathname;
+            const langParam = `?lang=${lang}`;
+            
+            fetch(`${currentPath}${langParam}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Server responded with ${response.status}`);
+                }
+                return response.text();
+            })
+            .then(html => {
+                // Create a temporary DOM element to parse the response
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = html;
+                
+                // Update main content area
+                const newMainContent = tempDiv.querySelector('main');
+                const currentMainContent = document.querySelector('main');
+                if (newMainContent && currentMainContent) {
+                    currentMainContent.innerHTML = newMainContent.innerHTML;
+                }
+                
+                // Reinitialize any JavaScript functionality
+                if (typeof initializePageScripts === 'function') initializePageScripts();
+            })
+            .catch(error => {
+                console.error('Error updating admin content:', error);
+                // Fallback: just translate existing content
+                translateExistingContent(lang);
+            });
+        }
+        
+        function translateExistingContent(lang) {
+            // Fallback function to translate existing content without server refresh
+            // Find all elements with translation keys that might have been missed
+            const elementsToTranslate = document.querySelectorAll('[data-translate], [data-translate-placeholder]');
+            
+            elementsToTranslate.forEach(element => {
+                const key = element.getAttribute('data-translate') || element.getAttribute('data-translate-placeholder');
+                if (translations[lang] && translations[lang][key]) {
+                    if (element.tagName === 'INPUT' && element.type === 'text') {
+                        element.placeholder = translations[lang][key];
+                    } else if (element.hasAttribute('data-translate-placeholder')) {
+                        element.placeholder = translations[lang][key];
+                    } else {
+                        element.textContent = translations[lang][key];
+                    }
+                }
+            });
+            
+            // Update any elements with course-specific translations
+            document.querySelectorAll('[data-course]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                const course = element.getAttribute('data-course');
+                if (translations[lang] && translations[lang][key]) {
+                    element.textContent = translations[lang][key].replace('{{course}}', course);
+                }
+            });
+        }
+        
+        function showErrorNotification(message) {
+            // Create and show an error notification
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-20 right-4 bg-red-500 text-white px-4 py-3 rounded shadow-lg z-50';
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 3000);
+        }
+        
+        function updatePageTranslations(lang) {
+            // Update hero section - the data-translate attributes will handle most elements
+            // But we need to handle any special formatting if needed
+            
+            // Update features section
+            updateFeaturesSection(lang);
+            
+            // Update partners section
+            updatePartnersSection(lang);
+            
+            // Update footer
+            updateFooter(lang);
+        }
+        
+        function updateFeaturesSection(lang) {
+            const featuresTitle = document.querySelector('h2.text-4xl');
+            if (featuresTitle && featuresTitle.textContent.includes('Why Choose')) {
+                featuresTitle.textContent = translations[lang].whyChoose;
+            }
+            
+            const featuresDesc = document.querySelector('p.text-gray-400.text-lg');
+            if (featuresDesc) {
+                featuresDesc.textContent = translations[lang].learnSkills;
+            }
+            
+            // Update feature cards
+            const featureCards = document.querySelectorAll('.text-center.card-hover');
+            const featureData = [
+                { title: 'handsOnProjects', desc: 'handsOnDesc' },
+                { title: 'expertInstructors', desc: 'expertDesc' },
+                { title: 'certifiedLearning', desc: 'certifiedDesc' }
+            ];
+            
+            featureCards.forEach((card, index) => {
+                if (featureData[index]) {
+                    const titleEl = card.querySelector('h3');
+                    const descEl = card.querySelector('p');
+                    if (titleEl) titleEl.textContent = translations[lang][featureData[index].title];
+                    if (descEl) descEl.textContent = translations[lang][featureData[index].desc];
+                }
+            });
+        }
+        
+        function updatePartnersSection(lang) {
+            const partnersTitle = document.querySelector('h2.text-4xl.font-bold.mb-4.bounce-in');
+            if (partnersTitle && partnersTitle.textContent.includes('Meet Our')) {
+                partnersTitle.textContent = translations[lang].meetPartners;
+            }
+            
+            const partnersDesc = document.querySelector('p.text-gray-400.text-lg.slide-in-left');
+            if (partnersDesc) {
+                partnersDesc.textContent = translations[lang].partnersDesc;
+            }
+            
+            // Update partner category titles
+            const categoryTitles = document.querySelectorAll('h3.text-2xl.font-semibold.mb-8.text-center');
+            categoryTitles.forEach(title => {
+                if (title.textContent.includes('Premium')) {
+                    title.textContent = translations[lang].premiumPartners;
+                } else if (title.textContent.includes('Technology')) {
+                    title.textContent = translations[lang].technologyPartners;
+                } else if (title.textContent.includes('Education')) {
+                    title.textContent = translations[lang].educationPartners;
+                }
+            });
+        }
+        
+        function updateFooter(lang) {
+            // Update footer links
+            const quickLinksTitle = document.querySelector('h3.text-lg.font-semibold.mb-4');
+            if (quickLinksTitle && quickLinksTitle.textContent === 'Quick Links') {
+                quickLinksTitle.textContent = translations[lang].quickLinks;
+            }
+            
+            const stayUpdatedTitle = document.querySelectorAll('h3.text-lg.font-semibold.mb-4')[1];
+            if (stayUpdatedTitle && stayUpdatedTitle.textContent === 'Stay Updated') {
+                stayUpdatedTitle.textContent = translations[lang].stayUpdated;
+            }
+            
+            const subscribeDesc = document.querySelector('p.text-gray-400.mb-4');
+            if (subscribeDesc) {
+                subscribeDesc.textContent = translations[lang].subscribeDesc;
+            }
+            
+            const emailInput = document.querySelector('input[type="email"]');
+            if (emailInput) {
+                emailInput.placeholder = translations[lang].yourEmail;
+            }
+            
+            const copyright = document.querySelector('p.text-gray-400');
+            if (copyright && copyright.textContent.includes('All rights reserved')) {
+                copyright.textContent = `© 2024 Vibe Coding. ${translations[lang].allRightsReserved}`;
+            }
+        }
+        
+
+        
+        // Initialize language and theme on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Only apply client-side translations on page load
+            // Don't call changeLanguage to avoid any potential refresh loops
+            const lang = currentLanguage || 'en';
+            
+            // Update HTML direction
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            
+            // Keep navbar LTR even in Arabic
+            const nav = document.querySelector('nav');
+            if (nav) {
+                nav.dir = 'ltr';
+            }
+            
+            // Update language display
+            const langBtn = document.querySelector('.lang-btn span');
+            if (langBtn) {
+                langBtn.textContent = lang.toUpperCase();
+            }
+            
+            // Update all translatable elements
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (translations[lang] && translations[lang][key]) {
+                    if (element.tagName === 'INPUT' && element.type === 'text') {
+                        element.placeholder = translations[lang][key];
+                    } else {
+                        element.textContent = translations[lang][key];
+                    }
+                }
+            });
+            
+            // Update placeholders
+            document.querySelectorAll('[data-translate-placeholder]').forEach(element => {
+                const key = element.getAttribute('data-translate-placeholder');
+                if (translations[lang] && translations[lang][key]) {
+                    element.placeholder = translations[lang][key];
+                }
+            });
+            
+            // Update page-specific translations
+            updatePageTranslations(lang);
+        });
+        
+
+
+        // WhatsApp Chat Functions
+        function toggleWhatsAppChat() {
+            const popup = document.getElementById('whatsappChatPopup');
+            popup.classList.toggle('active');
+            
+            // Focus on textarea when opening
+            if (popup.classList.contains('active')) {
+                setTimeout(() => {
+                    document.getElementById('whatsappMessage').focus();
+                }, 300);
+            }
+        }
+
+        function toggleWhatsAppChat() {
+            const popup = document.getElementById('whatsappChatPopup');
+            popup.classList.toggle('active');
+        }
+
+        function updateCharCount() {
+            const message = document.getElementById('whatsappMessage');
+            const charCount = document.getElementById('charCount');
+            charCount.textContent = message.value.length;
+        }
+
+        function sendToWhatsApp() {
+            const message = document.getElementById('whatsappMessage').value.trim();
+            
+            if (message === '') {
+                alert('Please type a message before sending.');
+                return;
+            }
+            
+            const phoneNumber = '1234567890';
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+            
+            // Open WhatsApp in a new tab
+            window.open(whatsappUrl, '_blank');
+            
+            // Close the popup after sending
+            toggleWhatsAppChat();
+            
+            // Clear the message
+            document.getElementById('whatsappMessage').value = '';
+            updateCharCount();
+        }
+
+        // Close WhatsApp chat when clicking outside
+        document.addEventListener('click', function(event) {
+            const popup = document.getElementById('whatsappChatPopup');
+            const whatsappCircle = document.querySelector('.whatsapp-circle');
+            
+            if (popup.classList.contains('active') && 
+                !popup.contains(event.target) && 
+                !whatsappCircle.contains(event.target)) {
+                popup.classList.remove('active');
+            }
+        });
+
+        // Handle Enter key in WhatsApp textarea and initialize translations
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            const textarea = document.getElementById('whatsappMessage');
+            if (textarea) {
+                textarea.addEventListener('keydown', function(event) {
+                    if (event.key === 'Enter' && !event.shiftKey) {
+                        event.preventDefault();
+                        sendToWhatsApp();
+                    }
+                });
+            }
+        });
+        
+        // Navigation scroll effect
+        let lastScrollTop = 0;
+        const nav = document.querySelector('nav');
+
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+            if (scrollTop > 50) {
+                nav.classList.add('nav-scrolled');
+            } else {
+                nav.classList.remove('nav-scrolled');
+            }
+
+            lastScrollTop = scrollTop;
+        });
+
+        // Hamburger menu toggle function
+        function toggleMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const hamburger = document.querySelector('.hamburger');
+            
+            if (mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.remove('hidden');
+                hamburger.classList.add('active');
+                document.body.style.overflow = 'hidden'; // Prevent background scroll
+            } else {
+                mobileMenu.classList.add('hidden');
+                hamburger.classList.remove('active');
+                document.body.style.overflow = 'auto'; // Restore background scroll
+            }
+        }
+        
+        // Mobile Knowledge Hub toggle function
+        function toggleMobileKnowledgeHub() {
+            const mobileKnowledgeHub = document.getElementById('mobileKnowledgeHub');
+            mobileKnowledgeHub.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>

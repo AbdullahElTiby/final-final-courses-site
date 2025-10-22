@@ -1,0 +1,408 @@
+{% extends "layout.html" %}
+
+{% block title %}My Profile - Talent Scope{% endblock %}
+
+{% block content %}
+<!-- Enhanced Profile Header with Cover -->
+<section class="relative">
+    <!-- Cover Background -->
+    <div class="absolute inset-0 h-64 bg-red-600 opacity-90"></div>
+    <div class="absolute inset-0 h-64">
+        <div class="absolute inset-0 bg-gray-900 opacity-10"></div>
+        <div class="absolute inset-0" style="background-image: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23e84545" fill-opacity="0.05"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+    </div>
+    
+    <div class="relative container mx-auto px-4 pt-8 pb-16">
+        <div class="flex flex-col items-center">
+            <!-- Profile Picture with Enhanced Styling -->
+            <div class="relative mb-4">
+                <div class="w-32 h-32 rounded-full border-4 border-eae0be shadow-2xl overflow-hidden bg-eae0be">
+                    {% if user.profile_image %}
+                        <img src="{{ user.profile_image }}" alt="{{ user.username }}" class="w-full h-full object-cover">
+                    {% else %}
+                        <div class="w-full h-full bg-red-600 flex items-center justify-center">
+                            <i class="fas fa-user text-4xl text-white"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <!-- Online Status Indicator -->
+                <div class="absolute bottom-2 right-2 w-6 h-6 bg-green-500 border-3 border-eae0be rounded-full animate-pulse"></div>
+                <!-- Profile Picture Edit Badge -->
+                <div class="absolute top-0 right-0 bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center shadow-lg cursor-pointer hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-camera text-xs"></i>
+                </div>
+            </div>
+            
+            <!-- User Info -->
+            <div class="text-center mb-6">
+                <h1 class="text-3xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">{{ user.first_name }} {{ user.last_name }}</h1>
+                <p class="text-xl text-white/90 mb-1">@{{ user.username }}</p>
+                <p class="text-white/80 mb-3">{{ user.email }}</p>
+                
+                <!-- Bio Section -->
+                {% if user.bio %}
+                <div class="max-w-2xl mx-auto mb-4">
+                    <p class="text-white/85 italic">"{{ user.bio }}"</p>
+                </div>
+                {% endif %}
+                
+                <!-- Member Since -->
+                <div class="inline-flex items-center bg-eae0be/20 backdrop-blur-sm rounded-full px-4 py-2 text-white text-sm">
+                    <i class="fas fa-calendar-alt mr-2"></i>
+                    <span data-translate="member_since">Member since</span> {{ user.created_at.strftime('%B %Y') if user.created_at else 'Recently' }}
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap gap-3 justify-center">
+                <button onclick="editProfile()" class="bg-eae0be text-blue-600 hover:bg-blue-50 px-6 py-3 rounded-lg font-semibold transition-all duration-200 transform hover:scale-105 shadow-lg">
+                    <i class="fas fa-edit mr-2"></i><span data-translate="edit_profile">Edit Profile</span>
+                </button>
+                <button onclick="changePassword()" class="theme-bg-tertiary theme-text-primary hover:bg-opacity-80 px-6 py-3 rounded-lg font-semibold transition-all duration-200 transform hover:scale-105 border theme-border">
+                    <i class="fas fa-key mr-2"></i><span data-translate="change_password">Change Password</span>
+                </button>
+                <button class="theme-bg-tertiary theme-text-primary hover:bg-opacity-80 px-6 py-3 rounded-lg font-semibold transition-all duration-200 transform hover:scale-105 border theme-border">
+                    <i class="fas fa-share-alt mr-2"></i><span data-translate="share_profile">Share Profile</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Enhanced Stats Section -->
+<section class="py-12 -mt-8">
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Enrolled Courses Card -->
+            <div class="group relative overflow-hidden theme-card rounded-2xl border theme-border p-6 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
+                <div class="absolute top-0 right-0 w-20 h-20 bg-blue-600/10 rounded-full -mr-10 -mt-10 group-hover:scale-150 transition-transform duration-500"></div>
+                <div class="relative">
+                    <div class="w-14 h-14 bg-red-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                        <i class="fas fa-graduation-cap text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold theme-text-primary mb-1">{{ enrolled_courses|length }}</h3>
+                    <p class="theme-text-muted text-sm" data-translate="enrolled_courses">Enrolled Courses</p>
+                    <div class="mt-3 flex items-center text-blue-500 text-xs">
+                        <i class="fas fa-arrow-up mr-1"></i>
+                        <span data-translate="percent_this_month">12% this month</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Learning Hours Card -->
+            <div class="group relative overflow-hidden theme-card rounded-2xl border theme-border p-6 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
+                <div class="absolute top-0 right-0 w-20 h-20 bg-green-600/10 rounded-full -mr-10 -mt-10 group-hover:scale-150 transition-transform duration-500"></div>
+                <div class="relative">
+                    <div class="w-14 h-14 bg-green-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                        <i class="fas fa-clock text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold theme-text-primary mb-1">{{ total_hours }}h</h3>
+                    <p class="theme-text-muted text-sm" data-translate="learning_hours">Learning Hours</p>
+                    <div class="mt-3 flex items-center text-green-500 text-xs">
+                        <i class="fas fa-arrow-up mr-1"></i>
+                        <span data-translate="hours_this_week">8h this week</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Completed Courses Card -->
+            <div class="group relative overflow-hidden theme-card rounded-2xl border theme-border p-6 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
+                <div class="absolute top-0 right-0 w-20 h-20 bg-purple-600/10 rounded-full -mr-10 -mt-10 group-hover:scale-150 transition-transform duration-500"></div>
+                <div class="relative">
+                    <div class="w-14 h-14 bg-purple-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                        <i class="fas fa-certificate text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold theme-text-primary mb-1">{{ completed_courses|length }}</h3>
+                    <p class="theme-text-muted text-sm" data-translate="completed">Completed</p>
+                    <div class="mt-3 flex items-center text-purple-500 text-xs">
+                        <i class="fas fa-trophy mr-1"></i>
+                        <span data-translate="certificates">3 certificates</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Total Spent Card -->
+            <div class="group relative overflow-hidden theme-card rounded-2xl border theme-border p-6 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
+                <div class="absolute top-0 right-0 w-20 h-20 bg-yellow-600/10 rounded-full -mr-10 -mt-10 group-hover:scale-150 transition-transform duration-500"></div>
+                <div class="relative">
+                    <div class="w-14 h-14 bg-yellow-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                        <i class="fas fa-dollar-sign text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold theme-text-primary mb-1">${{ "%.2f"|format(total_spent) }}</h3>
+                    <p class="theme-text-muted text-sm" data-translate="total_spent">Total Spent</p>
+                    <div class="mt-3 flex items-center text-yellow-500 text-xs">
+                        <i class="fas fa-piggy-bank mr-1"></i>
+                        <span data-translate="great_investment">Great investment!</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Enhanced Learning Progress Section -->
+<section class="py-12">
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Enrolled Courses -->
+            <div class="lg:col-span-2">
+                <div class="theme-card rounded-2xl border theme-border overflow-hidden">
+                    <!-- Section Header -->
+                    <div class="bg-blue-600 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-2xl font-bold text-white" data-translate="my_courses">My Courses</h2>
+                                <p class="text-white/80 text-sm mt-1" data-translate="continue_learning_journey">Continue your learning journey</p>
+                            </div>
+                            <div class="bg-eae0be/20 backdrop-blur-sm rounded-full px-4 py-2">
+                                <span class="text-white font-semibold">{{ enrolled_courses|length }} Active</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        {% if enrolled_courses %}
+                            <div class="space-y-6">
+                                {% for course in enrolled_courses %}
+                                <div class="group relative overflow-hidden theme-card rounded-xl border theme-border p-5 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                                    <!-- Course Card Header -->
+                                    <div class="flex items-start space-x-4">
+                                        <!-- Course Image -->
+                                        <div class="relative flex-shrink-0">
+                                            {% if course.image_url %}
+                                                <img src="{{ course.image_url }}" alt="{{ course.title }}" class="w-20 h-20 rounded-xl object-cover group-hover:scale-105 transition-transform duration-300">
+                                            {% else %}
+                                                <div class="w-20 h-20 bg-blue-600 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+                                                    <i class="fas fa-code text-white text-xl"></i>
+                                                </div>
+                                            {% endif %}
+                                            <!-- Progress Badge -->
+                                            <div class="absolute -top-2 -right-2 bg-blue-600 text-white text-xs rounded-full w-8 h-8 flex items-center justify-center font-bold shadow-lg">
+                                                {{ course.progress }}%
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Course Info -->
+                                        <div class="flex-1 min-w-0">
+                                            <h3 class="text-lg font-bold theme-text-primary group-hover:text-blue-500 transition-colors truncate">{{ course.title }}</h3>
+                                            <p class="text-sm theme-text-muted mb-3">{{ course.category or 'Programming' }}</p>
+                                            
+                                            <!-- Enhanced Progress Bar -->
+                                            <div class="mb-3">
+                                                <div class="flex justify-between items-center mb-2">
+                                                    <span class="text-xs theme-text-muted font-medium">Progress</span>
+                                                    <span class="text-xs font-bold {% if course.progress >= 75 %}text-green-500{% elif course.progress >= 50 %}text-yellow-500{% else %}text-red-500{% endif %}">{{ course.progress }}%</span>
+                                                </div>
+                                                <div class="relative">
+                                                    <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                                                        <div class="h-3 rounded-full transition-all duration-500 ease-out relative {% if course.progress >= 75 %}bg-green-500{% elif course.progress >= 50 %}bg-yellow-500{% else %}bg-red-500{% endif %}" style="width: {{ course.progress }}%">
+                                                            <div class="absolute inset-0 bg-eae0be/20 animate-pulse"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Course Stats -->
+                                            <div class="flex items-center space-x-4 text-xs theme-text-muted">
+                                                <span class="flex items-center">
+                                                    <i class="fas fa-clock mr-1"></i>
+                                                    {{ course.hours_spent|round(1) }}h
+                                                </span>
+                                                <span class="flex items-center">
+                                                    <i class="fas fa-calendar mr-1"></i>
+                                                    Updated today
+                                                </span>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Action Button -->
+                                        <div class="flex flex-col space-y-2">
+                                            <button onclick="continueCourse({{ course.id }})" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 transform hover:scale-105 shadow-lg">
+                                                <i class="fas fa-play mr-2"></i>Continue
+                                            </button>
+                                            {% if course.progress >= 100 %}
+                                            <div class="text-center">
+                                                <span class="text-xs text-green-500 font-semibold">
+                                                    <i class="fas fa-check-circle mr-1"></i>Completed
+                                                </span>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-12">
+                                <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-book-open text-4xl text-gray-400"></i>
+                                </div>
+                            <p class="theme-text-muted mb-4">You haven't enrolled in any courses yet</p>
+                            <a href="{{ url_for('courses_list') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-all duration-200">
+                                Browse Courses
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Enhanced Sidebar -->
+            <div class="space-y-6">
+
+
+
+
+
+            </div>
+        </div>
+    </div>
+</section>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Edit Profile Modal -->
+<div id="editProfileModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+    <div class="theme-card rounded-xl border theme-border max-w-md w-full p-6">
+        <h3 class="text-xl font-bold theme-text-primary mb-4" data-translate="edit_profile">Edit Profile</h3>
+        <form id="editProfileForm">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium theme-text-primary mb-1" data-translate="first_name">First Name</label>
+                    <input type="text" name="first_name" value="{{ user.first_name }}" class="theme-bg-tertiary theme-text-primary px-3 py-2 border theme-border rounded-lg w-full">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-primary mb-1" data-translate="last_name">Last Name</label>
+                    <input type="text" name="last_name" value="{{ user.last_name }}" class="theme-bg-tertiary theme-text-primary px-3 py-2 border theme-border rounded-lg w-full">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-primary mb-1" data-translate="email_address">Email</label>
+                    <input type="email" name="email" value="{{ user.email }}" class="theme-bg-tertiary theme-text-primary px-3 py-2 border theme-border rounded-lg w-full">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-primary mb-1" data-translate="bio">Bio</label>
+                    <textarea name="bio" rows="3" class="theme-bg-tertiary theme-text-primary px-3 py-2 border theme-border rounded-lg w-full" placeholder="Tell us about yourself...">{{ user.bio or '' }}</textarea>
+                </div>
+            </div>
+            <div class="flex space-x-3 mt-6">
+                <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg transition-all duration-200" data-translate="save_changes">Save Changes</button>
+                <button type="button" onclick="closeEditProfile()" class="flex-1 theme-bg-tertiary hover:bg-gray-600 text-white py-2 rounded-lg transition-all duration-200" data-translate="cancel">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div id="changePasswordModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+    <div class="theme-card rounded-xl border theme-border max-w-md w-full p-6">
+        <h3 class="text-xl font-bold theme-text-primary mb-4" data-translate="change_password">Change Password</h3>
+        <form id="changePasswordForm">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium theme-text-primary mb-1" data-translate="current_password">Current Password</label>
+                    <input type="password" name="current_password" required class="theme-bg-tertiary theme-text-primary px-3 py-2 border theme-border rounded-lg w-full">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-primary mb-1" data-translate="new_password">New Password</label>
+                    <input type="password" name="new_password" required minlength="6" class="theme-bg-tertiary theme-text-primary px-3 py-2 border theme-border rounded-lg w-full">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium theme-text-primary mb-1" data-translate="confirm_new_password">Confirm New Password</label>
+                    <input type="password" name="confirm_password" required minlength="6" class="theme-bg-tertiary theme-text-primary px-3 py-2 border theme-border rounded-lg w-full">
+                </div>
+            </div>
+            <div class="flex space-x-3 mt-6">
+                <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg transition-all duration-200" data-translate="change_password">Change Password</button>
+                <button type="button" onclick="closeChangePassword()" class="flex-1 theme-bg-tertiary hover:bg-gray-600 text-white py-2 rounded-lg transition-all duration-200" data-translate="cancel">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function editProfile() {
+    document.getElementById('editProfileModal').classList.remove('hidden');
+}
+
+function closeEditProfile() {
+    document.getElementById('editProfileModal').classList.add('hidden');
+}
+
+function changePassword() {
+    document.getElementById('changePasswordModal').classList.remove('hidden');
+}
+
+function closeChangePassword() {
+    document.getElementById('changePasswordModal').classList.add('hidden');
+}
+
+function continueCourse(courseId) {
+    window.location.href = `/course/${courseId}`;
+}
+
+// Handle edit profile form submission
+document.getElementById('editProfileForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    
+    fetch('/update_profile', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeEditProfile();
+            location.reload();
+        } else {
+            alert(data.message || 'Error updating profile');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error updating profile');
+    });
+});
+
+// Handle change password form submission
+document.getElementById('changePasswordForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    
+    fetch('/change_password', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeChangePassword();
+            this.reset();
+            alert('Password changed successfully!');
+        } else {
+            alert(data.message || 'Error changing password');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error changing password');
+    });
+});
+
+// Close modal when clicking outside
+document.getElementById('editProfileModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeEditProfile();
+    }
+});
+
+document.getElementById('changePasswordModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeChangePassword();
+    }
+});
+</script>
+{% endblock %}

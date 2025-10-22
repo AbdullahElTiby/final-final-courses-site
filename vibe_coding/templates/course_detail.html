@@ -1,0 +1,1336 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ course.get_localized_title(session.get('language', 'en')) }} - Talent Scope{% endblock %}
+
+{% block content %}
+{% set user_id = session.get('user_id') %}
+{% set is_enrolled = false %}
+{% if user_id %}
+    {% for enrollment in course.enrollments %}
+        {% if enrollment.user_id == user_id %}
+            {% set is_enrolled = true %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #e84545;
+    --secondary: #eae0be;
+    --white: #ffffff;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-900: #111827;
+    --yellow-400: #fbbf24;
+    --green-50: #f0fdf4;
+    --green-100: #dcfce7;
+    --green-200: #bbf7d0;
+    --green-500: #22c55e;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    background: linear-gradient(135deg, var(--gray-50) 0%, var(--gray-100) 100%);
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(90deg, var(--primary) 0%, rgba(232, 69, 69, 0.8) 100%);
+    padding: 2rem 1rem 4rem 1rem;
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.hero-image {
+    width: 100%;
+    margin: 0 auto 2rem auto;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.hero-image img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+}
+
+.hero-content {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    padding: 0 1rem;
+}
+
+@media (min-width: 1024px) {
+    .hero-content {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.hero-text {
+    color: var(--white);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.25rem 1rem;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
+}
+
+.hero-title {
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+@media (min-width: 768px) {
+    .hero-title {
+        font-size: 3rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .hero-title {
+        font-size: 3.75rem;
+    }
+}
+
+.hero-description {
+    font-size: 1.25rem;
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.6;
+}
+
+.hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    color: rgba(255, 255, 255, 0.8);
+    align-items: center;
+}
+
+.hero-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.hero-card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(16px);
+    border-radius: 1rem;
+    padding: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.price-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.price {
+    color: var(--white);
+    font-size: 1.875rem;
+    font-weight: 700;
+}
+
+.original-price {
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: line-through;
+    font-size: 1rem;
+}
+
+.btn {
+    background: var(--white);
+    color: var(--primary);
+    padding: 1rem 2rem;
+    border-radius: 0.75rem;
+    font-weight: 700;
+    font-size: 1.125rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    text-decoration: none;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 25px -5px rgba(232, 69, 69, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.btn-outline {
+    background: rgba(255, 255, 255, 0.2);
+    width: 100%;
+}
+
+.btn-outline:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.main-content {
+    width: 100%;
+    margin: 0 auto;
+    padding: 4rem 1rem;
+}
+
+.tabs {
+    display: flex;
+    border-bottom: 1px solid var(--gray-200);
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+}
+
+.tab-btn {
+    padding: 1rem 1.5rem;
+    font-size: 1.125rem;
+    font-weight: 500;
+    color: var(--gray-600);
+    background: none;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.tab-btn.active {
+    color: var(--primary);
+}
+
+.tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--primary);
+}
+
+.content-grid {
+    display: block;
+    gap: 3rem;
+}
+
+.card {
+    background: var(--white);
+    border-radius: 1rem;
+    padding: 2rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--gray-100);
+}
+
+.card-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 1.5rem;
+}
+
+.description {
+    color: var(--gray-600);
+    margin-bottom: 1.5rem;
+    line-height: 1.7;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .features-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.feature-card {
+    padding: 1.5rem;
+    border-radius: 1rem;
+    border: 1px solid;
+}
+
+.feature-primary {
+    background: linear-gradient(135deg, rgba(232, 69, 69, 0.1) 0%, rgba(232, 69, 69, 0.05) 100%);
+    border-color: rgba(232, 69, 69, 0.2);
+}
+
+.feature-secondary {
+    background: linear-gradient(135deg, rgba(234, 224, 190, 0.1) 0%, rgba(234, 224, 190, 0.05) 100%);
+    border-color: rgba(234, 224, 190, 0.2);
+}
+
+.feature-icon {
+    width: 2rem;
+    height: 2rem;
+    margin-bottom: 1rem;
+}
+
+.feature-primary .feature-icon {
+    color: var(--primary);
+}
+
+.feature-secondary .feature-icon {
+    color: var(--secondary);
+}
+
+.feature-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 0.75rem;
+}
+
+.feature-list {
+    list-style: none;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--gray-600);
+}
+
+.feature-item i {
+    width: 1rem;
+    color: var(--primary);
+    font-size: 0.75rem;
+}
+
+.feature-secondary .feature-item i {
+    color: var(--secondary);
+}
+
+.module-card {
+    margin-bottom: 1.5rem;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+}
+
+.module-primary {
+    border: 1px solid var(--green-200);
+    background: var(--green-50);
+}
+
+.module-secondary {
+    border: 1px solid var(--gray-200);
+    background: var(--white);
+}
+
+.module-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.module-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--gray-900);
+}
+
+.module-meta {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 0.875rem;
+    color: var(--gray-600);
+}
+
+.lesson-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.lesson-primary {
+    background: var(--green-100);
+    color: #166534;
+}
+
+.lesson-secondary {
+    background: var(--gray-50);
+    color: var(--gray-600);
+}
+
+.lesson-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+}
+
+.lesson-primary .lesson-dot {
+    background: var(--green-500);
+}
+
+.lesson-secondary .lesson-dot {
+    background: var(--gray-300);
+}
+
+.testimonial-card {
+    margin-bottom: 2rem;
+}
+
+.rating {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.star {
+    color: var(--yellow-400);
+}
+
+.testimonial-text {
+    font-size: 1.125rem;
+    color: var(--gray-600);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+    font-style: italic;
+}
+
+.testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.author-avatar {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    font-weight: 700;
+}
+
+.author-info h4 {
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 0.25rem;
+}
+
+.author-info p {
+    color: var(--gray-600);
+    font-size: 0.875rem;
+}
+
+.learning-objectives {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.objective-card {
+    background: var(--white);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--gray-100);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.objective-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px -5px rgba(232, 69, 69, 0.2);
+}
+
+.objective-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: linear-gradient(135deg, var(--primary) 0%, rgba(232, 69, 69, 0.8) 100%);
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    color: var(--white);
+    font-size: 1.25rem;
+}
+
+.objective-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 0.5rem;
+}
+
+.objective-desc {
+    color: var(--gray-600);
+    font-size: 0.9375rem;
+}
+
+.hidden {
+    display: none;
+}
+
+.font-bold {
+    font-weight: 700;
+}
+
+.text-sm {
+    font-size: 0.875rem;
+}
+</style>
+
+<!-- Hero Section -->
+<section class="hero">
+    <!-- Wide Course Image -->
+    <div class="hero-image">
+        {% if course.image_url %}
+            <img src="{{ course.image_url }}" alt="{{ course.get_localized_title(session.get('language', 'en')) }}">
+        {% else %}
+            <img src="https://placehold.co/1200x400/e84545/ffffff?text={{ course.get_localized_title(session.get('language', 'en'))|replace(' ', '+') }}" alt="{{ course.get_localized_title(session.get('language', 'en')) }}">
+        {% endif %}
+    </div>
+    
+    <div class="hero-content">
+        <div class="hero-text">
+            <span class="badge">{{ course.level or '<span data-translate="all_levels">All Levels</span>' }} • {% if course.duration %}{{ course.duration }}{% else %}<span data-translate="self_paced">Self-paced</span>{% endif %}</span>
+            <h1 class="hero-title">{{ course.get_localized_title(session.get('language', 'en')) }}</h1>
+            <p class="hero-description">{{ course.get_localized_description(session.get('language', 'en')) }}</p>
+            <div class="hero-meta">
+                <div class="hero-meta-item">
+                    <i class="fas fa-user"></i>
+                    <span data-translate="talent_scope_instructor">Talent Scope Instructor</span>
+                </div>
+                <div class="hero-meta-item">
+                    <i class="fas fa-star" style="color: var(--yellow-400);"></i>
+                    <span data-translate="reviews_count">4.8 (2347 reviews)</span>
+                </div>
+                <div class="hero-meta-item">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span data-translate="students_count">15,420 students</span>
+                </div>
+            </div>
+        </div>
+        <div class="hero-card">
+            <div class="price-section">
+                <div>
+                    <div class="price">${{ "%.2f"|format(course.price) }}</div>
+                    {% if course.price > 50 %}
+                    <div class="original-price">${{ "%.2f"|format(course.price * 2) }}</div>
+                    {% endif %}
+                </div>
+                {% if is_enrolled %}
+                    <a href="#" class="btn" data-translate="continue_course">Continue Learning</a>
+                {% else %}
+                    {% if user_id %}
+                        <a href="{{ url_for('courses.enroll_course', course_id=course.id) }}" class="btn" data-translate="enroll_now">Enroll Now</a>
+                    {% else %}
+                        <a href="{{ url_for('admin.admin_login') }}" class="btn" data-translate="login_to_enroll">Login to Enroll</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <div class="font-bold">{% if course.duration %}{{ course.duration }}{% else %}Self-paced{% endif %}</div>
+                        <div class="text-sm" data-translate="duration">Duration</div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-book-open"></i>
+                    <div>
+                        <div class="font-bold">42 lessons</div>
+                        <div class="text-sm" data-translate="total_content">Total Content</div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-outline">
+                <i class="fas fa-play"></i>
+                <span data-translate="watch_preview">Watch Preview</span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Cities & Dates Section -->
+    {% if course.cities or course.dates %}
+    <section class="py-16" style="background: var(--gray-50);">
+        <div class="w-full px-4">
+            <div class="w-full">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <!-- Cities Section -->
+                    {% if course.cities %}
+                    <div class="card">
+                        <h3 class="text-2xl font-bold mb-6 theme-text-primary flex items-center">
+                            <i class="fas fa-map-marker-alt mr-3 text-blue-400"></i>
+                            <span data-translate="available_cities">Available Cities</span>
+                        </h3>
+                        <div class="space-y-4">
+                            {% for city in course.cities %}
+                                {% if city.is_active %}
+                                <div class="flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200">
+                                    <div>
+                                        <div class="font-semibold theme-text-primary">
+                                            {{ city.get_localized_city_name(session.get('language', 'en')) }}
+                                        </div>
+                                        {% if city.country %}
+                                        <div class="text-sm theme-text-secondary">
+                                            {{ city.country }}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="text-green-500">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Course Schedule Section -->
+                    <div class="card">
+                        <h3 class="text-2xl font-bold mb-6 theme-text-primary flex items-center">
+                            <i class="fas fa-calendar-alt mr-3 text-purple-400"></i>
+                            <span data-translate="course_schedule">Course Schedule</span>
+                        </h3>
+                        
+                        <!-- General Schedule (from course.schedule field) -->
+                        {% if course.schedule %}
+                        <div class="p-4 bg-white rounded-lg border border-gray-200 mb-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-clock mr-3 text-blue-400"></i>
+                                <div class="theme-text-secondary">{{ course.schedule }}</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Specific Dates (from course.dates relationship) -->
+                        {% if course.dates %}
+                        <div class="mt-6">
+                            <h4 class="text-lg font-semibold mb-4 theme-text-primary" data-translate="upcoming_sessions">Upcoming Sessions</h4>
+                            <div class="space-y-4">
+                                {% for date in course.dates %}
+                                <div class="p-4 bg-white rounded-lg border border-gray-200">
+                                    <div class="flex items-start justify-between mb-2">
+                                        <div>
+                                            <div class="font-semibold theme-text-primary">
+                                                {% if date.start_date %}
+                                                    {{ date.start_date.strftime('%Y-%m-%d') }}
+                                                {% endif %}
+                                            </div>
+                                            {% if date.end_date %}
+                                            <div class="text-sm theme-text-secondary">
+                                                to {{ date.end_date.strftime('%Y-%m-%d') }}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        <span class="px-2 py-1 text-xs rounded-full 
+                                            {% if date.status == 'upcoming' %}bg-blue-100 text-blue-800
+                                            {% elif date.status == 'ongoing' %}bg-green-100 text-green-800
+                                            {% elif date.status == 'completed' %}bg-gray-100 text-gray-800
+                                            {% else %}bg-red-100 text-red-800{% endif %}">
+                                            {{ date.get_status_display(session.get('language', 'en')) }}
+                                        </span>
+                                    </div>
+                                    
+                                    {% if date.get_localized_location(session.get('language', 'en')) %}
+                                    <div class="text-sm theme-text-secondary mb-2">
+                                        <i class="fas fa-location-dot mr-2"></i>
+                                        {{ date.get_localized_location(session.get('language', 'en')) }}
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if date.timezone %}
+                                    <div class="text-sm theme-text-secondary mb-2">
+                                        <i class="fas fa-clock mr-2"></i>
+                                        {{ date.timezone }}
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <div class="flex items-center justify-between mt-3">
+                                        <div class="flex items-center space-x-4">
+                                            {% if date.is_online %}
+                                            <span class="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded">
+                                                <i class="fas fa-video mr-1"></i><span data-translate="online">Online</span>
+                                            </span>
+                                            {% endif %}
+                                            {% if date.max_participants %}
+                                            <span class="text-xs theme-text-muted">
+                                                <i class="fas fa-users mr-1"></i>
+                                                {{ date.current_participants }}/{{ date.max_participants }} <span data-translate="participants">participants</span>
+                                            </span>
+                                            {% endif %}
+                                        </div>
+                                        {% if date.status == 'upcoming' and not date.is_full() %}
+                                        <button class="text-blue-600 hover:text-blue-800 text-sm font-semibold">
+                                            <span data-translate="register">Register</span>
+                                        </button>
+                                        {% elif date.is_full() %}
+                                        <span class="text-red-600 text-sm font-semibold" data-translate="full">Full</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Fallback if no schedule info -->
+                        {% if not course.schedule and not course.dates %}
+                        <div class="text-center py-8">
+                            <i class="fas fa-calendar-alt text-4xl text-gray-300 mb-4"></i>
+                            <p class="theme-text-secondary" data-translate="schedule_info_soon">Schedule information will be available soon.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="overview" data-translate="overview">Overview</button>
+        <button class="tab-btn" data-tab="what-youll-learn" data-translate="what_youll_learn_tab">What You'll Learn</button>
+        <button class="tab-btn" data-tab="curriculum" data-translate="curriculum">Curriculum</button>
+        <button class="tab-btn" data-tab="instructor" data-translate="instructor">Instructor</button>
+        <button class="tab-btn" data-tab="reviews" data-translate="reviews">Reviews</button>
+    </div>
+
+    <!-- Content -->
+    <div class="content-grid">
+        <!-- Main Content Area -->
+        <div class="main-area">
+            <!-- Overview Tab -->
+            <div class="tab-content active" id="overview">
+                <div class="card">
+                    <h2 class="card-title" data-translate="course_description">Course Description</h2>
+                    <p class="description">{{ course.get_localized_description(session.get('language', 'en')) }}</p>
+                    <p class="description">Dive deep into modern development with this comprehensive course designed for developers who want to master advanced concepts and build production-ready applications. You'll learn through hands-on projects, real-world examples, and expert guidance.</p>
+                    
+                    <!-- Course Details Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+                        <div class="text-center p-4 bg-gray-50 rounded-lg">
+                            <i class="fas fa-tag text-2xl text-blue-400 mb-2"></i>
+                            <div class="font-semibold theme-text-primary" data-translate="category">Category</div>
+                            <div class="theme-text-secondary">{{ course.get_localized_category(session.get('language', 'en')) or 'General' }}</div>
+                        </div>
+                        <div class="text-center p-4 bg-gray-50 rounded-lg">
+                            <i class="fas fa-signal text-2xl text-green-400 mb-2"></i>
+                            <div class="font-semibold theme-text-primary" data-translate="level">Level</div>
+                            <div class="theme-text-secondary">{{ course.level or 'All Levels' }}</div>
+                        </div>
+                        <div class="text-center p-4 bg-gray-50 rounded-lg">
+                            <i class="fas fa-certificate text-2xl text-purple-400 mb-2"></i>
+                            <div class="font-semibold theme-text-primary" data-translate="certificate">Certificate</div>
+                            <div class="theme-text-secondary" data-translate="available">Available</div>
+                        </div>
+                        <div class="text-center p-4 bg-gray-50 rounded-lg">
+                            <i class="fas fa-info-circle text-2xl text-orange-400 mb-2"></i>
+                            <div class="font-semibold theme-text-primary" data-translate="status">Status</div>
+                            <div class="theme-text-secondary capitalize">{{ course.status or '<span data-translate="published">Published</span>' }}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="features-grid mt-8">
+                    <div class="feature-card feature-secondary">
+                        <i class="fas fa-graduation-cap feature-icon"></i>
+                        <h3 class="feature-title" data-translate="requirements">Requirements</h3>
+                        <ul class="feature-list">
+                            <li class="feature-item"><i class="fas fa-chevron-right"></i> <span data-translate="basic_knowledge">Basic knowledge</span></li>
+                            <li class="feature-item"><i class="fas fa-chevron-right"></i> <span data-translate="computer_with_internet">Computer with internet</span></li>
+                            <li class="feature-item"><i class="fas fa-chevron-right"></i> <span data-translate="motivation_to_learn">Motivation to learn</span></li>
+                            <li class="feature-item"><i class="fas fa-chevron-right"></i> <span data-translate="code_editor_recommended">Code editor recommended</span></li>
+                        </ul>
+                    </div>
+                    <div class="feature-card feature-primary">
+                        <i class="fas fa-gift feature-icon"></i>
+                        <h3 class="feature-title" data-translate="what_you_get">What You Get</h3>
+                        <ul class="feature-list">
+                            <li class="feature-item"><i class="fas fa-chevron-right"></i> <span data-translate="lifetime_access">Lifetime access</span></li>
+                            <li class="feature-item"><i class="fas fa-chevron-right"></i> <span data-translate="certificate_of_completion">Certificate of completion</span></li>
+                            <li class="feature-item"><i class="fas fa-chevron-right"></i> <span data-translate="downloadable_resources">Downloadable resources</span></li>
+                            <li class="feature-item"><i class="fas fa-chevron-right"></i> <span data-translate="support_from_instructors">Support from instructors</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- What You'll Learn Tab -->
+            <div class="tab-content hidden" id="what-youll-learn">
+                <div class="card">
+                    <h2 class="card-title" data-translate="what_youll_learn_tab">What You'll Learn</h2>
+                    {% set learning_objectives = course.get_learning_objectives_list(session.get('language', 'en')) %}
+                    {% if learning_objectives %}
+                        <p class="description" data-translate="by_end_of_course">By the end of this course, you'll have mastered the following key skills and concepts.</p>
+                        
+                        <div class="learning-objectives">
+                            {% for objective in learning_objectives %}
+                            <div class="objective-card">
+                                <div class="objective-icon">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <h3 class="objective-title">{{ objective }}</h3>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="description" data-translate="by_end_of_course">By the end of this course, you'll have mastered the following key skills and concepts that are essential for modern development.</p>
+                        
+                        <div class="learning-objectives">
+                            <div class="objective-card">
+                                <div class="objective-icon">
+                                    <i class="fas fa-code"></i>
+                                </div>
+                                <h3 class="objective-title" data-translate="core_concepts">Core Concepts</h3>
+                                <p class="objective-desc" data-translate="core_concepts_desc">Master fundamental concepts and advanced patterns for managing complex logic.</p>
+                            </div>
+                            
+                            <div class="objective-card">
+                                <div class="objective-icon">
+                                    <i class="fas fa-project-diagram"></i>
+                                </div>
+                                <h3 class="objective-title" data-translate="project_building">Project Building</h3>
+                                <p class="objective-desc" data-translate="project_building_desc">Build real-world projects and applications using modern development practices.</p>
+                            </div>
+                            
+                            <div class="objective-card">
+                                <div class="objective-icon">
+                                    <i class="fas fa-bolt"></i>
+                                </div>
+                                <h3 class="objective-title" data-translate="performance">Performance</h3>
+                                <p class="objective-desc" data-translate="performance_desc">Learn optimization techniques and best practices for building fast applications.</p>
+                            </div>
+                            
+                            <div class="objective-card">
+                                <div class="objective-icon">
+                                    <i class="fas fa-vial"></i>
+                                </div>
+                                <h3 class="objective-title" data-translate="testing">Testing</h3>
+                                <p class="objective-desc" data-translate="testing_desc">Write comprehensive tests and ensure code quality with modern testing tools.</p>
+                            </div>
+                            
+                            <div class="objective-card">
+                                <div class="objective-icon">
+                                    <i class="fas fa-server"></i>
+                                </div>
+                                <h3 class="objective-title" data-translate="integration">Integration</h3>
+                                <p class="objective-desc" data-translate="integration_desc">Build robust solutions with proper error handling and data management.</p>
+                            </div>
+                        </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Curriculum Tab -->
+            <div class="tab-content hidden" id="curriculum">
+                {% if course.chapters %}
+                    {% for chapter in course.chapters %}
+                    <div class="module-card {% if loop.index % 2 == 1 %}module-primary{% else %}module-secondary{% endif %}">
+                        <div class="module-header">
+                            <h3 class="module-title">{{ chapter.get_localized_title(session.get('language', 'en')) }}</h3>
+                            <div class="module-meta">
+                                <span data-translate="chapter">Chapter</span> {{ loop.index }}
+                                <span>{{ chapter.get_lesson_count() }} <span data-translate="lessons">lessons</span></span>
+                            </div>
+                        </div>
+                        
+                        {% if chapter.get_localized_description(session.get('language', 'en')) %}
+                        <p class="text-sm theme-text-secondary mb-4">{{ chapter.get_localized_description(session.get('language', 'en')) }}</p>
+                        {% endif %}
+                        
+                        {% if chapter.lessons %}
+                            {% for lesson in chapter.lessons %}
+                            <div class="lesson-item {% if loop.index % 2 == 1 %}lesson-primary{% else %}lesson-secondary{% endif %}">
+                                <div class="lesson-dot"></div>
+                                <span>{{ lesson.get_localized_title(session.get('language', 'en')) }}</span>
+                                {% if lesson.duration %}
+                                <span class="ml-auto text-sm theme-text-muted">{{ lesson.get_duration_display() }}</span>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="lesson-item lesson-secondary">
+                                <div class="lesson-dot"></div>
+                                <span data-translate="no_lessons_yet">No lessons added yet</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="card">
+                    <h3 class="card-title" data-translate="course_curriculum">Course Curriculum</h3>
+                    <p class="description" data-translate="curriculum_development">The course curriculum is being developed. Check back soon for detailed chapters and lessons.</p>
+                    
+                    <!-- Sample curriculum structure -->
+                    <div class="module-card module-primary">
+                        <div class="module-header">
+                            <h3 class="module-title" data-translate="getting_started">Getting Started</h3>
+                            <div class="module-meta">
+                                <span data-translate="chapter">Chapter</span> 1
+                                <span>4 <span data-translate="lessons">lessons</span></span>
+                            </div>
+                        </div>
+                        <div class="lesson-item lesson-primary">
+                            <div class="lesson-dot"></div>
+                            <span data-translate="course_introduction">Course Introduction</span>
+                        </div>
+                        <div class="lesson-item lesson-primary">
+                            <div class="lesson-dot"></div>
+                            <span data-translate="setting_up_environment">Setting Up Your Environment</span>
+                        </div>
+                        <div class="lesson-item lesson-primary">
+                            <div class="lesson-dot"></div>
+                            <span data-translate="basic_concepts_overview">Basic Concepts Overview</span>
+                        </div>
+                        <div class="lesson-item lesson-primary">
+                            <div class="lesson-dot"></div>
+                            <span data-translate="your_first_project">Your First Project</span>
+                        </div>
+                    </div>
+                    
+                    <div class="module-card module-secondary">
+                        <div class="module-header">
+                            <h3 class="module-title" data-translate="core_skills">Core Skills</h3>
+                            <div class="module-meta">
+                                <span data-translate="chapter">Chapter</span> 2
+                                <span>6 <span data-translate="lessons">lessons</span></span>
+                            </div>
+                        </div>
+                        <div class="lesson-item lesson-secondary">
+                            <div class="lesson-dot"></div>
+                            <span data-translate="deep_dive_fundamentals">Deep Dive into Fundamentals</span>
+                        </div>
+                        <div class="lesson-item lesson-secondary">
+                            <div class="lesson-dot"></div>
+                            <span data-translate="practical_applications">Practical Applications</span>
+                        </div>
+                        <div class="lesson-item lesson-secondary">
+                            <div class="lesson-dot"></div>
+                            <span data-translate="common_patterns">Common Patterns</span>
+                        </div>
+                        <div class="lesson-item lesson-secondary">
+                            <div class="lesson-dot"></div>
+                            <span data-translate="best_practices">Best Practices</span>
+                        </div>
+                        <div class="lesson-item lesson-secondary">
+                            <div class="lesson-dot"></div>
+                            <span data-translate="troubleshooting">Troubleshooting</span>
+                        </div>
+                        <div class="lesson-item lesson-secondary">
+                            <div class="lesson-dot"></div>
+                            <span data-translate="building_portfolio">Building Your Portfolio</span>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Instructor Tab -->
+            <div class="tab-content hidden" id="instructor">
+                <div class="card">
+                    <h2 class="card-title" data-translate="course_instructor_title">Course Instructor</h2>
+                    {% if course.instructor %}
+                    <div class="flex items-start space-x-6">
+                        <div class="author-avatar" style="width: 5rem; height: 5rem; font-size: 2rem;">
+                            {{ course.instructor.name[:2].upper() }}
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-2xl font-bold theme-text-primary mb-2">{{ course.instructor.name }}</h3>
+                            <p class="theme-text-secondary mb-4" data-translate="expert_instructor_desc">Expert Instructor with years of industry experience</p>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-graduation-cap text-blue-400"></i>
+                                    <span class="theme-text-secondary" data-translate="professional_instructor">Professional Instructor</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-users text-blue-400"></i>
+                                    <span class="theme-text-secondary" data-translate="instructor_students_count">15,000+ Students</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <span class="theme-text-secondary" data-translate="instructor_rating">4.8 Rating</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="theme-text-secondary" data-translate="instructor_info_soon">Instructor information will be available soon.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Reviews Tab -->
+            <div class="tab-content hidden" id="reviews">
+                <!-- Rating Summary -->
+                <div class="card mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Average Rating -->
+                        <div class="text-center">
+                            <div class="text-5xl font-bold theme-text-primary mb-2">
+                                {{ "%.1f"|format(course.get_average_rating()) }}
+                            </div>
+                            <div class="rating mb-2">
+                                {% set avg_rating = course.get_average_rating() %}
+                                {% for i in range(1, 6) %}
+                                    {% if i <= avg_rating %}
+                                        <i class="fas fa-star star"></i>
+                                    {% elif i - 0.5 <= avg_rating %}
+                                        <i class="fas fa-star-half-alt star"></i>
+                                    {% else %}
+                                        <i class="far fa-star star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <div class="theme-text-secondary">
+                                {{ course.get_review_count() }} <span data-translate="reviews">reviews</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Rating Distribution -->
+                        <div>
+                            {% set distribution = course.get_rating_distribution() %}
+                            {% for stars in [5, 4, 3, 2, 1] %}
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="text-sm theme-text-secondary w-12">{{ stars }} <span data-translate="star">star</span></span>
+                                <div class="flex-1 bg-gray-200 rounded-full h-2">
+                                    <div class="bg-yellow-400 h-2 rounded-full" style="width: {{ (distribution[stars] / course.get_review_count() * 100) if course.get_review_count() > 0 else 0 }}%"></div>
+                                </div>
+                                <span class="text-sm theme-text-secondary w-8">{{ distribution[stars] }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review Form -->
+                {% if current_user.is_authenticated and course.can_user_review(current_user) %}
+                <div class="card mb-6">
+                    <h3 class="text-xl font-bold mb-4 theme-text-primary" data-translate="write_review">Write a Review</h3>
+                    <form method="POST" action="{{ url_for('courses.submit_review', course_id=course.id) }}" class="space-y-4">
+                        <!-- Rating -->
+                        <div>
+                            <label class="block text-sm font-medium theme-text-primary mb-2" data-translate="rating_label">Rating</label>
+                            <div class="flex gap-2" id="rating-stars">
+                                {% for i in range(1, 6) %}
+                                <button type="button" class="rating-star text-3xl text-gray-300 hover:text-yellow-400 transition-colors" data-rating="{{ i }}">
+                                    <i class="fas fa-star"></i>
+                                </button>
+                                {% endfor %}
+                            </div>
+                            <input type="hidden" name="rating" id="rating-value" value="5" required>
+                        </div>
+                        
+                        <!-- Comment -->
+                        <div>
+                            <label for="comment" class="block text-sm font-medium theme-text-primary mb-2" data-translate="your_review">Your Review</label>
+                            <textarea 
+                                name="comment" 
+                                id="comment" 
+                                rows="4" 
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                placeholder="{{ translations[session.get('language', 'en')].share_experience or 'Share your experience with this course...' }}"
+                                required></textarea>
+                        </div>
+                        
+                        <!-- Arabic Comment (Optional) -->
+                        <div>
+                            <label for="comment_ar" class="block text-sm font-medium theme-text-primary mb-2" data-translate="review_arabic_label">المراجعة بالعربية (اختياري)</label>
+                            <textarea 
+                                name="comment_ar" 
+                                id="comment_ar" 
+                                rows="4" 
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                placeholder="{{ translations[session.get('language', 'en')].share_experience_arabic or 'شارك تجربتك مع هذه الدورة باللغة العربية...' }}"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn">
+                            <i class="fas fa-paper-plane"></i>
+                            <span data-translate="submit_review">Submit Review</span>
+                        </button>
+                    </form>
+                </div>
+                {% elif current_user.is_authenticated %}
+                <div class="card mb-6">
+                    <div class="text-center py-8">
+                        <i class="fas fa-check-circle text-4xl text-green-500 mb-4"></i>
+                        <h3 class="text-xl font-bold theme-text-primary mb-2" data-translate="already_reviewed">You've already reviewed this course</h3>
+                        <p class="theme-text-secondary" data-translate="edit_review_below">Thank you for your feedback! You can edit your review below.</p>
+                    </div>
+                </div>
+                {% else %}
+                <div class="card mb-6">
+                    <div class="text-center py-8">
+                        <i class="fas fa-sign-in-alt text-4xl text-blue-500 mb-4"></i>
+                        <h3 class="text-xl font-bold theme-text-primary mb-2" data-translate="sign_in_to_review">Sign in to write a review</h3>
+                        <p class="theme-text-secondary mb-4" data-translate="need_to_enroll">You need to be enrolled in this course to write a review.</p>
+                        <a href="{{ url_for('admin.admin_login') }}" class="btn">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span data-translate="sign_in">Sign In</span>
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Reviews List -->
+                <div class="reviews-list">
+                    {% set reviews = course.get_reviews() %}
+                    {% if reviews.items %}
+                        {% for review in reviews.items %}
+                        <div class="testimonial-card card mb-4">
+                            <div class="flex justify-between items-start mb-3">
+                                <div class="rating">
+                                    {{ review.get_stars_display()|safe }}
+                                </div>
+                                <div class="text-sm theme-text-secondary">
+                                    {{ review.created_at.strftime('%B %d, %Y') }}
+                                </div>
+                            </div>
+                            
+                            <p class="testimonial-text mb-4">
+                                {{ review.get_localized_comment(session.get('language', 'en')) }}
+                            </p>
+                            
+                            <div class="testimonial-author">
+                                <div class="author-avatar">
+                                    {{ review.user.first_name[0] }}{{ review.user.last_name[0] }}
+                                </div>
+                                <div class="author-info">
+                                    <h4>{{ review.user.first_name }} {{ review.user.last_name }}</h4>
+                                    <p class="text-sm theme-text-secondary">
+                                        {% if review.user.bio %}
+                                            {{ review.user.bio }}
+                                        {% else %}
+                                            Student
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <!-- Review Actions -->
+                            <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-200">
+                                <div class="flex gap-4">
+                                    <button class="text-sm theme-text-secondary hover:text-blue-500 transition-colors" onclick="markHelpful({{ review.id }})">
+                                        <i class="fas fa-thumbs-up mr-1"></i>
+                                        <span data-translate="helpful">Helpful</span> ({{ review.helpful_count }})
+                                    </button>
+                                    {% if current_user.is_authenticated and (current_user.id == review.user_id or current_user.is_admin) %}
+                                    <a href="{{ url_for('courses.edit_review', review_id=review.id) }}" class="text-sm theme-text-secondary hover:text-blue-500 transition-colors">
+                                        <i class="fas fa-edit mr-1"></i>
+                                        <span data-translate="edit">Edit</span>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        <!-- Pagination -->
+                        {% if reviews.pages > 1 %}
+                        <div class="flex justify-center mt-8">
+                            <nav class="flex gap-2">
+                                {% if reviews.has_prev %}
+                                <a href="{{ url_for('courses.course_detail', id=course.id, page=reviews.prev_num) }}#reviews" class="px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                                {% endif %}
+                                
+                                {% for page_num in reviews.iter_pages() %}
+                                    {% if page_num %}
+                                        {% if page_num != reviews.page %}
+                                        <a href="{{ url_for('courses.course_detail', id=course.id, page=page_num) }}#reviews" class="px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                                            {{ page_num }}
+                                        </a>
+                                        {% else %}
+                                        <span class="px-3 py-2 bg-blue-500 text-white rounded-lg">{{ page_num }}</span>
+                                        {% endif %}
+                                    {% else %}
+                                    <span class="px-3 py-2">...</span>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if reviews.has_next %}
+                                <a href="{{ url_for('courses.course_detail', id=course.id, page=reviews.next_num) }}#reviews" class="px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                                {% endif %}
+                            </nav>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="card">
+                            <div class="text-center py-8">
+                                <i class="fas fa-star text-4xl text-gray-300 mb-4"></i>
+                                <h3 class="text-xl font-bold theme-text-primary mb-2">No reviews yet</h3>
+                                <p class="theme-text-secondary">Be the first to review this course!</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</div>
+
+<script>
+// Tab switching functionality
+const tabBtns = document.querySelectorAll('.tab-btn');
+const tabContents = document.querySelectorAll('.tab-content');
+
+tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        // Remove active class from all buttons and contents
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabContents.forEach(c => c.classList.add('hidden'));
+
+        // Add active class to clicked button
+        btn.classList.add('active');
+
+        // Show corresponding content
+        const tabId = btn.getAttribute('data-tab');
+        const targetContent = document.getElementById(tabId);
+        if (targetContent) {
+            targetContent.classList.remove('hidden');
+        }
+    });
+});
+
+// Rating stars functionality
+const ratingStars = document.querySelectorAll('.rating-star');
+const ratingValue = document.getElementById('rating-value');
+
+if (ratingStars.length > 0) {
+    ratingStars.forEach(star => {
+        star.addEventListener('click', () => {
+            const rating = parseInt(star.getAttribute('data-rating'));
+            ratingValue.value = rating;
+            updateStarDisplay(rating);
+        });
+        
+        star.addEventListener('mouseenter', () => {
+            const rating = parseInt(star.getAttribute('data-rating'));
+            updateStarDisplay(rating);
+        });
+    });
+    
+    document.getElementById('rating-stars').addEventListener('mouseleave', () => {
+        const currentRating = parseInt(ratingValue.value);
+        updateStarDisplay(currentRating);
+    });
+    
+    function updateStarDisplay(rating) {
+        ratingStars.forEach((star, index) => {
+            if (index < rating) {
+                star.classList.remove('text-gray-300');
+                star.classList.add('text-yellow-400');
+            } else {
+                star.classList.remove('text-yellow-400');
+                star.classList.add('text-gray-300');
+            }
+        });
+    }
+    
+    // Initialize display
+    updateStarDisplay(parseInt(ratingValue.value));
+}
+
+// Mark review as helpful
+function markHelpful(reviewId) {
+    fetch(`/reviews/${reviewId}/helpful`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload(); // Reload to update the helpful count
+        }
+    })
+    .catch(error => {
+        console.error('Error marking review as helpful:', error);
+    });
+}
+
+// Add hover effects for buttons
+const buttons = document.querySelectorAll('.btn, .objective-card');
+buttons.forEach(btn => {
+    if (btn.classList.contains('objective-card')) {
+        return; // Skip objective cards as they have their own hover effect
+    }
+    btn.addEventListener('mouseenter', () => {
+        btn.style.transform = 'scale(1.05)';
+    });
+    
+    btn.addEventListener('mouseleave', () => {
+        btn.style.transform = 'scale(1)';
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,1676 @@
+{% extends "layout.html" %}
+
+{% block body_class %}home{% endblock %}
+
+{% block title %}Talent Scope - Level Up Your Skills with Talent Scope{% endblock %}
+
+{% block content %}
+<style>
+/* Line clamp styles */
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+    :root {
+        --primary: #e84545;
+        --secondary: #d63535;
+        --accent: #eae0be;
+        --light: #ffffff;
+        --dark: #212529;
+    }
+
+    .hero {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        padding: 2rem 5%;
+        position: relative;
+        overflow: hidden;
+        background: #ffffff;
+        color: var(--dark);
+    }
+
+    .hero::after {
+        content: '';
+        position: absolute;
+        bottom: -150px;
+        left: 0;
+        right: 0;
+        height: 300px;
+        background: linear-gradient(to bottom, 
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 255, 255, 0.3) 20%,
+            rgba(234, 224, 190, 0.7) 50%,
+            rgba(234, 224, 190, 1) 100%
+        );
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    /* Animated background elements */
+    .hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(232, 69, 69, 0.1) 0%, transparent 70%);
+        z-index: -1;
+        animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .floating-shapes {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        overflow: hidden;
+    }
+
+    .shape {
+        position: absolute;
+        border-radius: 50%;
+        background: linear-gradient(45deg, var(--primary), var(--accent));
+        opacity: 0.15;
+        filter: blur(20px);
+    }
+
+    .shape:nth-child(1) {
+        width: 300px;
+        height: 300px;
+        top: 10%;
+        left: 5%;
+        animation: float 15s infinite ease-in-out;
+    }
+
+    .shape:nth-child(2) {
+        width: 200px;
+        height: 200px;
+        bottom: 15%;
+        right: 10%;
+        animation: float 18s infinite ease-in-out reverse;
+    }
+
+    .shape:nth-child(3) {
+        width: 150px;
+        height: 150px;
+        top: 40%;
+        right: 20%;
+        animation: float 12s infinite ease-in-out;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translate(0, 0); }
+        25% { transform: translate(20px, 20px); }
+        50% { transform: translate(0, 40px); }
+        75% { transform: translate(-20px, 20px); }
+    }
+
+    .hero-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        align-items: center;
+    }
+
+    .text-content {
+        animation: fadeInUp 1s ease-out;
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        background: rgba(232, 69, 69, 0.2);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 0.5rem 1.25rem;
+        border-radius: 50px;
+        margin-bottom: 1.5rem;
+        animation: pulse 2s infinite;
+    }
+
+    .hero-badge i {
+        color: #e84545;
+        margin-right: 0.75rem;
+        font-size: 1.2rem;
+    }
+
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 1.5rem;
+        background: linear-gradient(to right, #e84545, #000000);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .hero-subtitle {
+        font-size: 1.25rem;
+        line-height: 1.6;
+        margin-bottom: 2.5rem;
+        color: rgba(0, 0, 0, 0.7);
+        max-width: 90%;
+    }
+
+    .hero-stats {
+        display: flex;
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .stat-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #e84545;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: rgba(0, 0, 0, 0.6);
+    }
+
+    .cta-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn {
+        padding: 1rem 2.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: linear-gradient(45deg, var(--primary), var(--secondary));
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 25px rgba(232, 69, 69, 0.4);
+    }
+
+    .btn-secondary {
+        background: transparent;
+        color: #e84545;
+        border: 2px solid #e84545;
+    }
+
+    .btn-secondary:hover {
+        background: #e84545;
+        color: white;
+        transform: translateY(-3px);
+    }
+
+
+
+    @keyframes bounce {
+        0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+        40% { transform: translateX(-50%) translateY(-10px); }
+        60% { transform: translateX(-50%) translateY(-5px); }
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(232, 69, 69, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(232, 69, 69, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(232, 69, 69, 0); }
+    }
+
+    /* Responsive design */
+    @media (max-width: 992px) {
+        .hero-content {
+            grid-template-columns: 1fr;
+            text-align: center;
+        }
+        
+        .hero-subtitle {
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .cta-buttons {
+            justify-content: center;
+        }
+        
+        .hero-title {
+            font-size: 2.8rem;
+        }
+        
+
+    }
+
+    @media (max-width: 576px) {
+        .hero-title {
+            font-size: 2.2rem;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.1rem;
+        }
+        
+        .cta-buttons {
+            flex-direction: column;
+        }
+        
+
+    }
+</style>
+
+<!-- New Hero Section -->
+<style>
+    @keyframes slide-in-right {
+      from { opacity: 0; transform: translateX(100px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slide-in-up {
+      from { opacity: 0; transform: translateY(50px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-slide-in-right { animation: slide-in-right 0.8s ease-out forwards; }
+    .animate-slide-in-up { animation: slide-in-up 0.8s ease-out forwards; }
+
+    .slide-transition { transition: transform 1000ms ease-in-out; }
+
+    /* Smooth fade between slides */
+    .slide { opacity: 0; transition: opacity 1s ease-in-out; }
+    .slide.active { opacity: 1; z-index: 1; }
+
+    .new-hero {
+        position: relative;
+        height: 100vh;
+        width: 100%;
+        overflow: hidden;
+        background: #ffffff;
+    }
+
+    .new-hero-content {
+        position: relative;
+        z-index: 10;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+
+    .hero-text-center {
+        text-align: center;
+        max-width: 3xl;
+        color: white;
+    }
+
+    .hero-title-new {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+        line-height: 1.2;
+    }
+
+    .hero-subtitle-new {
+        font-size: 1.25rem;
+        margin-bottom: 2rem;
+        opacity: 0.9;
+        line-height: 1.6;
+    }
+
+    .hero-buttons-new {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .hero-btn-primary {
+        background: #e84545;
+        color: white;
+        padding: 1rem 2.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .hero-btn-primary:hover {
+        background: #d43a3a;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(232, 69, 69, 0.3);
+    }
+
+    .hero-btn-secondary {
+        border: 2px solid white;
+        color: white;
+        padding: 1rem 2.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .hero-btn-secondary:hover {
+        background: white;
+        color: #e84545;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 768px) {
+        .hero-title-new {
+            font-size: 2.5rem;
+        }
+        
+        .hero-subtitle-new {
+            font-size: 1.1rem;
+        }
+        
+        .hero-buttons-new {
+            flex-direction: column;
+            align-items: center;
+        }
+    }
+</style>
+
+<section class="new-hero">
+    <!-- Background Slides -->
+    <div id="slides" class="absolute inset-0">
+        <div class="slide active absolute inset-0">
+            <img src="https://placehold.co/1920x1080/e84545/eae0be?text=التعليم+الإلكتروني" class="w-full h-full object-cover" alt="التعليم الإلكتروني" />
+            <div class="absolute inset-0 bg-black bg-opacity-40"></div>
+        </div>
+
+        <div class="slide absolute inset-0">
+            <img src="https://placehold.co/1920x1080/eae0be/e84545?text=الشهادات+المعتمدة" class="w-full h-full object-cover" alt="الشهادات المعتمدة" />
+            <div class="absolute inset-0 bg-black bg-opacity-40"></div>
+        </div>
+
+        <div class="slide absolute inset-0">
+            <img src="https://placehold.co/1920x1080/e84545/eae0be?text=المعلمون+السعوديون" class="w-full h-full object-cover" alt="المعلمون السعوديون" />
+            <div class="absolute inset-0 bg-black bg-opacity-40"></div>
+        </div>
+    </div>
+
+    <!-- Navigation Arrows -->
+    <button id="prevBtn"
+      class="absolute left-4 top-1/2 -translate-y-1/2 z-20 bg-white bg-opacity-20 hover:bg-opacity-40 text-white p-3 rounded-full transition-all duration-300 hover:scale-110 backdrop-blur-sm">
+      <i class="fas fa-chevron-right text-xl"></i>
+    </button>
+
+    <button id="nextBtn"
+      class="absolute right-4 top-1/2 -translate-y-1/2 z-20 bg-white bg-opacity-20 hover:bg-opacity-40 text-white p-3 rounded-full transition-all duration-300 hover:scale-110 backdrop-blur-sm">
+      <i class="fas fa-chevron-left text-xl"></i>
+    </button>
+
+    <!-- Indicators -->
+    <div id="indicators" class="absolute bottom-8 left-1/2 translate-x-1/2 z-20 flex gap-3">
+      <button class="indicator w-3 h-3 rounded-full bg-white"></button>
+      <button class="indicator w-3 h-3 rounded-full bg-white bg-opacity-50"></button>
+      <button class="indicator w-3 h-3 rounded-full bg-white bg-opacity-50"></button>
+    </div>
+
+    <!-- Content -->
+    <div class="new-hero-content">
+        <div class="hero-text-center">
+            <div id="titleContent" class="mb-8">
+                <h1 id="slideTitle" class="hero-title-new animate-slide-in-right" data-translate="hero_slide1_title">
+                    Learn from Anywhere in the Kingdom
+                </h1>
+                <p id="slideSubtitle" class="hero-subtitle-new animate-slide-in-up" data-translate="hero_slide1_subtitle">
+                    Saudi educational platform that gives you the knowledge you need to build your future
+                </p>
+            </div>
+
+            <div id="ctaContent" class="hero-buttons-new animate-slide-in-up">
+                <a href="{{ url_for('courses.courses_list') }}" id="primaryBtn" class="hero-btn-primary">
+                    <i class="fas fa-play"></i> <span data-translate="hero_slide1_cta">Start Your Learning Journey</span>
+                </a>
+
+                <a href="{{ url_for('admin.admin_login') }}" class="hero-btn-secondary">
+                    <span data-translate="browse_platform">Browse Platform</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    const slides = document.querySelectorAll(".slide");
+    const indicators = document.querySelectorAll(".indicator");
+    const titleEl = document.getElementById("slideTitle");
+    const subtitleEl = document.getElementById("slideSubtitle");
+    const primaryBtn = document.getElementById("primaryBtn");
+    const titleContent = document.getElementById("titleContent");
+    const ctaContent = document.getElementById("ctaContent");
+
+    const slideData = [
+        { titleKey: "hero_slide1_title", subtitleKey: "hero_slide1_subtitle", ctaKey: "hero_slide1_cta" },
+        { titleKey: "hero_slide2_title", subtitleKey: "hero_slide2_subtitle", ctaKey: "hero_slide2_cta" },
+        { titleKey: "hero_slide3_title", subtitleKey: "hero_slide3_subtitle", ctaKey: "hero_slide3_cta" },
+    ];
+
+    let current = 0;
+
+    function showSlide(index) {
+        slides.forEach((slide, i) => {
+            slide.classList.toggle("active", i === index);
+        });
+
+        indicators.forEach((btn, i) => {
+            btn.classList.toggle("bg-opacity-50", i !== index);
+        });
+
+        // Get current language
+        const currentLang = localStorage.getItem('language') || 'en';
+        
+        // Update content using translation keys
+        titleEl.textContent = translations[currentLang][slideData[index].titleKey];
+        subtitleEl.textContent = translations[currentLang][slideData[index].subtitleKey];
+        primaryBtn.innerHTML = `<i class="fas fa-play"></i> ${translations[currentLang][slideData[index].ctaKey]}`;
+
+        // Reset animations
+        titleContent.style.animation = "none";
+        ctaContent.style.animation = "none";
+        setTimeout(() => {
+            titleContent.style.animation = "slide-in-right 0.8s ease-out forwards";
+            setTimeout(() => {
+                ctaContent.style.animation = "slide-in-up 0.8s ease-out forwards";
+            }, 200);
+        }, 20);
+    }
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+        current = (current + 1) % slides.length;
+        showSlide(current);
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+        current = (current - 1 + slides.length) % slides.length;
+        showSlide(current);
+    });
+
+    indicators.forEach((btn, i) => btn.addEventListener("click", () => {
+        current = i;
+        showSlide(current);
+    }));
+
+    let auto = setInterval(() => {
+        current = (current + 1) % slides.length;
+        showSlide(current);
+    }, 6000);
+
+    const hero = document.querySelector(".new-hero");
+    hero.addEventListener("mouseenter", () => clearInterval(auto));
+    hero.addEventListener("mouseleave", () => {
+        auto = setInterval(() => {
+            current = (current + 1) % slides.length;
+            showSlide(current);
+        }, 6000);
+    });
+
+    // Initial animation
+    showSlide(0);
+</script>
+
+<script>
+// Course emoji fallback function
+function get_course_emoji(category) {
+    const emojiMap = {
+        'programming': '💻',
+        'web development': '🌐',
+        'data science': '📊',
+        'machine learning': '🤖',
+        'artificial intelligence': '🧠',
+        'mobile development': '📱',
+        'game development': '🎮',
+        'cybersecurity': '🔒',
+        'cloud computing': '☁️',
+        'devops': '⚙️',
+        'database': '🗄️',
+        'ui/ux design': '🎨',
+        'blockchain': '⛓️',
+        'mathematics': '📐',
+        'physics': '⚛️',
+        'chemistry': '🧪',
+        'biology': '🧬',
+        'business': '💼',
+        'marketing': '📈',
+        'finance': '💰',
+        'languages': '🗣️',
+        'music': '🎵',
+        'art': '🖼️',
+        'photography': '📷',
+        'writing': '✍️',
+        'default': '📚'
+    };
+    
+    const normalizedCategory = category ? category.toLowerCase().trim() : '';
+    return emojiMap[normalizedCategory] || emojiMap['default'];
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const observerOptions = {
+        root: null,
+        rootMargin: '0px',
+        threshold: 0.1
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = 1;
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    document.querySelectorAll('.hero-badge, .hero-title, .hero-subtitle, .cta-buttons').forEach(el => {
+        el.style.opacity = 0;
+        el.style.transform = 'translateY(20px)';
+        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(el);
+    });
+    
+    const carousel = document.getElementById('carousel');
+    if (carousel) {
+        carousel.style.opacity = 0;
+        carousel.style.transform = 'translateY(20px)';
+        carousel.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(carousel);
+    }
+    
+    const buttons = document.querySelectorAll('.btn');
+    buttons.forEach(button => {
+        button.addEventListener('mouseenter', () => {
+            button.style.transform = 'translateY(-3px)';
+        });
+        
+        button.addEventListener('mouseleave', () => {
+            button.style.transform = 'translateY(0)';
+        });
+    });
+    
+
+});
+</script>
+
+<style>
+    .features-section {
+        padding: 4rem 2rem;
+        background: transparent;
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        border-radius: 20px;
+        margin: -100px 0 2rem 0;
+        padding-top: 8rem;
+    }
+
+    .features-section::before {
+        content: '';
+        position: absolute;
+        top: -150px;
+        left: 0;
+        right: 0;
+        height: 300px;
+        background: linear-gradient(to bottom, 
+            rgba(255, 255, 255, 1) 0%,
+            rgba(255, 255, 255, 0.7) 30%,
+            rgba(234, 224, 190, 0.3) 70%,
+            rgba(234, 224, 190, 0) 100%
+        );
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    /* Animated background elements */
+    .features-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(232, 69, 69, 0.1) 0%, transparent 70%);
+        z-index: -1;
+        animation: rotate 20s linear infinite;
+    }
+
+    .floating-shapes-features {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        overflow: hidden;
+    }
+
+    .shape-features {
+        position: absolute;
+        border-radius: 50%;
+        background: linear-gradient(45deg, #e84545, #eae0be);
+        opacity: 0.15;
+        filter: blur(20px);
+    }
+
+    .shape-features:nth-child(1) {
+        width: 300px;
+        height: 300px;
+        top: 10%;
+        left: 5%;
+        animation: float 15s infinite ease-in-out;
+    }
+
+    .shape-features:nth-child(2) {
+        width: 200px;
+        height: 200px;
+        bottom: 15%;
+        right: 10%;
+        animation: float 18s infinite ease-in-out reverse;
+    }
+
+    .shape-features:nth-child(3) {
+        width: 150px;
+        height: 150px;
+        top: 40%;
+        right: 20%;
+        animation: float 12s infinite ease-in-out;
+    }
+
+    .section-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        text-align: center !important;
+        margin: 0 auto 1rem auto;
+        background: linear-gradient(to right, #e84545, #000000);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        left: 0;
+        right: 0;
+    }
+
+    .section-subtitle {
+        font-size: 1.1rem;
+        text-align: center;
+        margin-bottom: 3rem;
+        color: rgba(0, 0, 0, 0.7);
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .feature-card {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(232, 69, 69, 0.4);
+        border-radius: 15px;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(232, 69, 69, 0.2);
+    }
+
+    .feature-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, rgba(232, 69, 69, 0.1), rgba(234, 224, 190, 0.1));
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        z-index: -1;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-15px) scale(1.02);
+        background: rgba(255, 255, 255, 0.95);
+        border-color: rgba(232, 69, 69, 0.6);
+    }
+
+
+
+    .feature-card:hover::before {
+        opacity: 1;
+    }
+
+    .feature-icon {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(45deg, #e84545, #eae0be);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        color: white;
+        font-size: 1.5rem;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        z-index: 2;
+    }
+
+    .feature-card:hover .feature-icon {
+        transform: scale(1.1) rotate(5deg);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+    }
+
+
+
+    .feature-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: #e84545;
+    }
+
+    .feature-description {
+        font-size: 0.95rem;
+        color: rgba(0, 0, 0, 0.7);
+        line-height: 1.5;
+    }
+
+    /* Responsive design */
+    @media (max-width: 992px) {
+        .features-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .section-title {
+            font-size: 2.2rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .section-title {
+            font-size: 1.8rem;
+        }
+        
+        .feature-card {
+            padding: 1.5rem;
+        }
+        
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            font-size: 1.3rem;
+        }
+        
+        .feature-title {
+            font-size: 1.2rem;
+        }
+    }
+</style>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="floating-shapes-features">
+        <div class="shape-features"></div>
+        <div class="shape-features"></div>
+        <div class="shape-features"></div>
+    </div>
+    
+    <div class="container mx-auto px-4">
+        <h2 class="section-title" data-translate="transform_career">Transform Your Career with E-Learning</h2>
+        <p class="section-subtitle" data-translate="elearning_experience">Experience the future of online education with flexible, interactive learning</p>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-home"></i>
+                </div>
+                <h3 class="feature-title" data-translate="learn_anytime">Learn Anytime, Anywhere</h3>
+                <p class="feature-description" data-translate="learn_anytime_desc">Access courses on your schedule with our flexible online learning platform.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3 class="feature-title" data-translate="interactive_learning">Interactive Learning</h3>
+                <p class="feature-description" data-translate="interactive_learning_desc">Engage with video lessons, quizzes, and hands-on exercises for deeper understanding.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3 class="feature-title" data-translate="track_progress">Track Your Progress</h3>
+                <p class="feature-description" data-translate="track_progress_desc">Monitor your learning journey with detailed progress tracking and achievements.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+// Interactive Rating System
+function initializeRatings() {
+    const ratingContainers = document.querySelectorAll('.interactive-rating');
+    
+    ratingContainers.forEach(container => {
+        const stars = container.querySelectorAll('.star');
+        const courseId = container.dataset.courseId;
+        const currentRating = parseFloat(container.dataset.currentRating) || 0;
+        const ratingValue = container.parentElement.querySelector('.rating-value');
+        
+        // Set initial star states
+        updateStarDisplay(stars, currentRating);
+        
+        // Add hover effects
+        stars.forEach((star, index) => {
+            star.addEventListener('mouseenter', () => {
+                highlightStars(stars, index + 1);
+            });
+            
+            star.addEventListener('click', () => {
+                const rating = index + 1;
+                submitRating(courseId, rating, stars, ratingValue, container);
+            });
+        });
+        
+        container.addEventListener('mouseleave', () => {
+            updateStarDisplay(stars, currentRating);
+        });
+    });
+}
+
+function updateStarDisplay(stars, rating) {
+    stars.forEach((star, index) => {
+        star.classList.remove('filled', 'hover', 'empty');
+        if (index < Math.floor(rating)) {
+            star.classList.add('filled');
+        } else if (index < rating && rating % 1 !== 0) {
+            star.classList.add('filled');
+            star.style.opacity = '0.7';
+        } else {
+            star.classList.add('empty');
+        }
+    });
+}
+
+function highlightStars(stars, rating) {
+    stars.forEach((star, index) => {
+        star.classList.remove('filled', 'hover', 'empty');
+        if (index < rating) {
+            star.classList.add('hover');
+        } else {
+            star.classList.add('empty');
+        }
+    });
+}
+
+function submitRating(courseId, rating, stars, ratingValue, container) {
+    // Add pulse animation to clicked star
+    stars[rating - 1].classList.add('pulse');
+    
+    // Show feedback message
+    showRatingFeedback(container, rating);
+    
+    // Update display immediately for better UX
+    updateStarDisplay(stars, rating);
+    ratingValue.textContent = rating.toFixed(1);
+    
+    // Send rating to server
+    const headers = {
+        'Content-Type': 'application/json'
+    };
+    
+    const csrfToken = getCsrfToken();
+    if (csrfToken) {
+        headers['X-CSRFToken'] = csrfToken;
+    }
+    
+    fetch('/api/rate-course', {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify({
+            course_id: courseId,
+            rating: rating
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update with server-calculated average rating
+            updateStarDisplay(stars, data.new_average);
+            ratingValue.textContent = data.new_average.toFixed(1);
+            container.dataset.currentRating = data.new_average;
+        } else {
+            // Revert to original rating if there was an error
+            const originalRating = parseFloat(container.dataset.currentRating);
+            updateStarDisplay(stars, originalRating);
+            ratingValue.textContent = originalRating.toFixed(1);
+            showRatingFeedback(container, null, 'Error saving rating');
+        }
+    })
+    .catch(error => {
+        console.error('Error submitting rating:', error);
+        // Revert to original rating
+        const originalRating = parseFloat(container.dataset.currentRating);
+        updateStarDisplay(stars, originalRating);
+        ratingValue.textContent = originalRating.toFixed(1);
+        showRatingFeedback(container, null, 'Error saving rating');
+    })
+    .finally(() => {
+        // Remove pulse animation
+        setTimeout(() => {
+            stars[rating - 1].classList.remove('pulse');
+        }, 400);
+    });
+}
+
+function showRatingFeedback(container, rating, message = null) {
+    // Remove existing feedback
+    const existingFeedback = container.querySelector('.rating-feedback');
+    if (existingFeedback) {
+        existingFeedback.remove();
+    }
+    
+    // Create feedback element
+    const feedback = document.createElement('div');
+    feedback.className = 'rating-feedback';
+    
+    if (message) {
+        feedback.textContent = message;
+        feedback.style.background = '#ef4444';
+    } else {
+        const messages = [
+            'Needs improvement',
+            'Fair', 
+            'Good',
+            'Very Good',
+            'Excellent!'
+        ];
+        feedback.textContent = messages[rating - 1];
+        feedback.style.background = '#10b981';
+    }
+    
+    container.style.position = 'relative';
+    container.appendChild(feedback);
+    
+    // Show feedback
+    setTimeout(() => {
+        feedback.classList.add('show');
+    }, 10);
+    
+    // Hide feedback after 2 seconds
+    setTimeout(() => {
+        feedback.classList.remove('show');
+        setTimeout(() => {
+            if (feedback.parentNode) {
+                feedback.remove();
+            }
+        }, 300);
+    }, 2000);
+}
+
+function getCsrfToken() {
+    const token = document.querySelector('meta[name="csrf-token"]');
+    return token ? token.getAttribute('content') : '';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const observerOptions = {
+        root: null,
+        rootMargin: '0px',
+        threshold: 0.1
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = 1;
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    // Observe section elements
+    document.querySelectorAll('.section-title, .section-subtitle, .feature-card').forEach(el => {
+        el.style.opacity = 0;
+        el.style.transform = 'translateY(20px)';
+        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(el);
+    });
+    
+    // Initialize interactive ratings
+    initializeRatings();
+});
+</script>
+
+<style>
+    .popular-courses-section {
+        padding: 4rem 2rem;
+        background: #ffffff;
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        border-radius: 20px;
+        margin: 2rem 0;
+    }
+
+    .popular-courses-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(232, 69, 69, 0.05) 0%, transparent 70%);
+        z-index: -1;
+        animation: rotate 20s linear infinite;
+    }
+
+    .floating-shapes-courses {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        overflow: hidden;
+    }
+
+    .shape-courses {
+        position: absolute;
+        border-radius: 50%;
+        background: linear-gradient(45deg, #e84545, #eae0be);
+        opacity: 0.1;
+        filter: blur(20px);
+    }
+
+    .shape-courses:nth-child(1) {
+        width: 250px;
+        height: 250px;
+        top: 15%;
+        left: 8%;
+        animation: float 18s infinite ease-in-out;
+    }
+
+    .shape-courses:nth-child(2) {
+        width: 180px;
+        height: 180px;
+        bottom: 20%;
+        right: 12%;
+        animation: float 20s infinite ease-in-out reverse;
+    }
+
+    .shape-courses:nth-child(3) {
+        width: 120px;
+        height: 120px;
+        top: 35%;
+        right: 25%;
+        animation: float 15s infinite ease-in-out;
+    }
+
+    .popular-courses-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        text-align: center;
+        margin-bottom: 1rem;
+        background: linear-gradient(to right, #e84545, #000000);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .popular-courses-subtitle {
+        font-size: 1.1rem;
+        text-align: center;
+        margin-bottom: 3rem;
+        color: rgba(0, 0, 0, 0.7);
+    }
+</style>
+
+<!-- Most Popular Courses Preview -->
+<section class="popular-courses-section">
+    <div class="floating-shapes-courses">
+        <div class="shape-courses"></div>
+        <div class="shape-courses"></div>
+        <div class="shape-courses"></div>
+    </div>
+    
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-16">
+            <h2 class="popular-courses-title" data-translate="popularCourses">Most Popular Courses</h2>
+            <p class="popular-courses-subtitle" data-translate="startJourney">Join thousands of students in our top-rated courses</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            {% for course in featured_courses %}
+            {% set user_id = session.get('user_id') %}
+            {% set is_enrolled = false %}
+            {% if user_id %}
+                {% for enrollment in course.enrollments %}
+                    {% if enrollment.user_id == user_id %}
+                        {% set is_enrolled = true %}
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+            {% set spots_left = (course.max_students or 50) - (course.students_count or 0) %}
+            {% set is_limited = spots_left <= 10 and spots_left > 0 %}
+            {% set current_lang = session.get('language', request.cookies.get('language', 'en')) %}
+            {% set course_title = course.get_localized_title(current_lang) %}
+            {% set course_description = course.get_localized_description(current_lang) %}
+            {% set course_category = course.get_localized_category(current_lang) %}
+            <article class="insight-card bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2" data-category="{{ course_category or 'Programming' }}" data-course-id="{{ course.id }}">
+                {% if course.image_url %}
+                <img src="{{ course.image_url }}" alt="{{ course_title }}" class="w-full h-48 object-cover">
+                {% else %}
+                <div class="w-full h-48 bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center">
+                    <i class="fas fa-graduation-cap text-white text-4xl"></i>
+                </div>
+                {% endif %}
+                <div class="p-6">
+                    <div class="flex items-center mb-3">
+                        {% if course_category %}
+                        <span class="bg-red-100 text-red-600 px-2 py-1 rounded-full text-xs font-semibold course-category" data-translate="course_category">{{ course_category }}</span>
+                        {% endif %}
+                        {% if is_enrolled %}
+                        <span class="bg-green-100 text-green-600 px-2 py-1 rounded-full text-xs font-semibold ml-2">Enrolled</span>
+                        {% endif %}
+                        {% if is_limited %}
+                        <span class="bg-red-100 text-red-600 px-2 py-1 rounded-full text-xs font-semibold ml-2">
+                            <i class="fas fa-fire mr-1"></i>Only {{ spots_left }} left!
+                        </span>
+                        {% endif %}
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3 line-clamp-2 course-title" data-translate="course_title">{{ course_title }}</h3>
+                    <p class="text-gray-600 mb-4 line-clamp-3 course-description" data-translate="course_description">{{ course_description }}</p>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center text-sm text-gray-500">
+                            <i class="fas fa-users mr-1"></i>
+                            <span>{{ course.students_count or '0' }} students</span>
+                            {% if course.rating %}
+                            <span class="mx-2">•</span>
+                            <i class="fas fa-star mr-1 text-yellow-400"></i>
+                            <span>{{ course.rating }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="text-lg font-bold text-gray-900" data-price="{{ course.price }}">
+                            ${{ "%.2f"|format(course.price) }}
+                            {% if course.original_price and course.original_price > course.price %}
+                            <span class="text-sm text-gray-500 line-through ml-1">${{ "%.2f"|format(course.original_price) }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <!-- Progress Indicator (if enrolled) -->
+                    {% if is_enrolled %}
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                <span>Progress</span>
+                                <span>{{ course.progress or 25 }}%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-red-600 h-2 rounded-full transition-all duration-300" style="width: {{ course.progress or 25 }}%"></div>
+                            </div>
+                        </div>
+                    {% endif %}
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center text-sm text-gray-500">
+                            {% if course.created_at %}
+                            <i class="fas fa-calendar mr-1"></i>
+                            <span>{{ course.created_at.strftime('%Y-%m-%d') }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="flex gap-2">
+                            {% if is_enrolled %}
+                                <a href="{{ url_for('courses.course_detail', id=course.id) }}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm">
+                                    <i class="fas fa-play mr-1"></i>
+                                    Continue
+                                </a>
+                            {% else %}
+                                {% if user_id %}
+                                    <a href="{{ url_for('courses.enroll_course', course_id=course.id) }}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm">
+                                        <i class="fas fa-graduation-cap mr-1"></i>
+                                        Enroll
+                                    </a>
+                                {% else %}
+                                    <a href="{{ url_for('admin.admin_login') }}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm">
+                                        <i class="fas fa-user-plus mr-1"></i>
+                                        Start
+                                    </a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+            
+            {% if not featured_courses %}
+            <div class="col-span-full text-center py-16 fade-in">
+                <i class="fas fa-inbox text-6xl text-red-600 mb-4"></i>
+                <h3 class="text-2xl font-semibold mb-2" data-translate="noCourses">No featured courses available yet</h3>
+                <p class="text-yellow-400">Check back soon for amazing coding courses!</p>
+                <a href="{{ url_for('courses.courses_list') }}" class="text-red-400 hover:text-red-300 mt-4 inline-block">
+                    <span data-translate="viewAllCourses">View All Courses</span> <i class="fas fa-arrow-right ml-1"></i>
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        
+
+    </div>
+</section>
+
+<!-- Meet Our Partners Section -->
+<style>
+    .partners-section {
+        width: 100%;
+        margin: 0;
+        text-align: center;
+        position: relative;
+        padding: 4rem 2rem;
+        background: linear-gradient(135deg, #f9f7f0 0%, #f0e9d3 100%);
+        overflow: hidden;
+    }
+
+    .section-title {
+        color: #e84545;
+        font-size: 2.8rem;
+        font-weight: 800;
+        margin-bottom: 3rem;
+        position: relative;
+        display: inline-block;
+        padding-bottom: 15px;
+    }
+
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 4px;
+        background: #eae0be;
+        border-radius: 2px;
+    }
+
+    .partners-container {
+        overflow: hidden;
+        position: relative;
+        padding: 20px 0;
+    }
+
+    .partners-track {
+        display: flex;
+        gap: 2.5rem;
+        padding: 0 1rem;
+        animation: scroll 30s linear infinite;
+        width: max-content;
+    }
+
+    .partners-track:hover {
+        animation-play-state: paused;
+    }
+
+    .partner-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem 1.5rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        height: 280px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        flex-shrink: 0;
+        width: 220px;
+    }
+
+    .partner-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #eae0be 0%, #e84545 100%);
+        z-index: -1;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+    }
+
+    .partner-card:hover {
+        transform: translateY(-15px) scale(1.03);
+        box-shadow: 0 20px 40px rgba(232, 69, 69, 0.25);
+    }
+
+    .partner-card:hover::before {
+        opacity: 0.12;
+    }
+
+    .partner-logo {
+        width: 100px;
+        height: 100px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        transition: transform 0.4s ease;
+    }
+
+    .partner-card:hover .partner-logo {
+        transform: rotate(5deg) scale(1.1);
+    }
+
+    .partner-logo i {
+        font-size: 3.5rem;
+        color: #e84545;
+    }
+
+    .partner-name {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 0.5rem;
+        transition: color 0.3s ease;
+    }
+
+    .partner-card:hover .partner-name {
+        color: #e84545;
+    }
+
+    .partner-role {
+        font-size: 1rem;
+        color: #777;
+        font-weight: 500;
+        transition: color 0.3s ease;
+    }
+
+    .partner-card:hover .partner-role {
+        color: #e84545;
+    }
+
+        @keyframes scroll {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        body[dir="rtl"] .partners-track {
+            animation: none !important; /* Disable LTR animation */
+        }
+
+        body[dir="rtl"] .partners-track {
+            animation: scroll-rtl 30s linear infinite !important; /* Force RTL animation */
+        }
+
+        @keyframes scroll-rtl {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(50%);
+            }
+        }
+
+    /* RTL Support */
+    body[dir="rtl"] .partners-track {
+        animation: none; /* Disable LTR animation */
+    }
+
+    body[dir="rtl"] .partners-track {
+        animation: scroll-rtl 30s linear infinite !important; /* Force RTL animation */
+    }
+
+    @keyframes scroll-rtl {
+        0% {
+            transform: translateX(0);
+        }
+        100% {
+            transform: translateX(50%);
+        }
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .section-title {
+            font-size: 2.2rem;
+        }
+        
+        .partner-card {
+            height: 260px;
+            padding: 1.8rem 1.2rem;
+            width: 180px;
+        }
+        
+        @keyframes scroll {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        body[dir="rtl"] .partners-track {
+            animation: scroll-rtl 30s linear infinite;
+        }
+
+        @keyframes scroll-rtl {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(50%);
+            }
+        }
+    }
+
+    @media (max-width: 480px) {
+        .section-title {
+            font-size: 1.8rem;
+        }
+        
+        .partner-card {
+            height: 240px;
+            width: 160px;
+            padding: 1.5rem 1rem;
+        }
+        
+        @keyframes scroll {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        body[dir="rtl"] .partners-track {
+            animation: none !important; /* Disable LTR animation */
+        }
+
+        body[dir="rtl"] .partners-track {
+            animation: scroll-rtl 30s linear infinite !important; /* Force RTL animation */
+        }
+
+        @keyframes scroll-rtl {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(50%);
+            }
+        }
+    }
+</style>
+
+<section class="partners-section">
+    <h2 class="section-title" data-translate="meetPartners">Meet Our Partners</h2>
+    <div class="partners-container">
+        <div class="partners-track" id="partnersTrack">
+            <!-- Original partners -->
+            <div class="partner-card">
+                <div class="partner-logo">
+                    <i class="fab fa-apple"></i>
+                </div>
+                <h3 class="partner-name">Apple Inc.</h3>
+                <p class="partner-role">Technology Partner</p>
+            </div>
+            <div class="partner-card">
+                <div class="partner-logo">
+                    <i class="fab fa-google"></i>
+                </div>
+                <h3 class="partner-name">Google</h3>
+                <p class="partner-role">Cloud Solutions</p>
+            </div>
+            <div class="partner-card">
+                <div class="partner-logo">
+                    <i class="fab fa-microsoft"></i>
+                </div>
+                <h3 class="partner-name">Microsoft</h3>
+                <p class="partner-role">Enterprise Solutions</p>
+            </div>
+            <div class="partner-card">
+                <div class="partner-logo">
+                    <i class="fab fa-amazon"></i>
+                </div>
+                <h3 class="partner-name">Amazon</h3>
+                <p class="partner-role">E-commerce Partner</p>
+            </div>
+            <div class="partner-card">
+                <div class="partner-logo">
+                    <i class="fab fa-ibm"></i>
+                </div>
+                <h3 class="partner-name">IBM</h3>
+                <p class="partner-role">AI & Analytics</p>
+            </div>
+            <div class="partner-card">
+                <div class="partner-logo">
+                    <i class="fab fa-adobe"></i>
+                </div>
+                <h3 class="partner-name">Adobe</h3>
+                <p class="partner-role">Creative Solutions</p>
+            </div>
+            <!-- Duplicate partners for seamless infinite scroll -->
+            <div class="partner-card">
+                <div class="partner-logo">
+                    <i class="fab fa-apple"></i>
+                </div>
+                <h3 class="partner-name">Apple Inc.</h3>
+                <p class="partner-role">Technology Partner</p>
+            </div>
+            <div class="partner-card">
+                <div class="partner-logo">
+                    <i class="fab fa-google"></i>
+                </div>
+                <h3 class="partner-name">Google</h3>
+                <p class="partner-role">Cloud Solutions</p>
+            </div>
+            <div class="partner-card">
+                <div class="partner-logo">
+                    <i class="fab fa-microsoft"></i>
+                </div>
+                <h3 class="partner-name">Microsoft</h3>
+                <p class="partner-role">Enterprise Solutions</p>
+            </div>
+            <div class="partner-card">
+                <div class="partner-logo">
+                    <i class="fab fa-amazon"></i>
+                </div>
+                <h3 class="partner-name">Amazon</h3>
+                <p class="partner-role">E-commerce Partner</p>
+            </div>
+            <div class="partner-card">
+                <div class="partner-logo">
+                    <i class="fab fa-ibm"></i>
+                </div>
+                <h3 class="partner-name">IBM</h3>
+                <p class="partner-role">AI & Analytics</p>
+            </div>
+            <div class="partner-card">
+                <div class="partner-logo">
+                    <i class="fab fa-adobe"></i>
+                </div>
+                <h3 class="partner-name">Adobe</h3>
+                <p class="partner-role">Creative Solutions</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+{% endblock %}

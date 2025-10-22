@@ -1,0 +1,389 @@
+{% extends "layout.html" %}
+
+{% block title %}Webinars - Talent Scope{% endblock %}
+
+{% block content %}
+<div class="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header Section -->
+        <div class="text-center mb-16 fade-in">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6 neon-text">
+                <i class="fas fa-video mr-3 text-red-600"></i>
+                <span data-translate="webinars_title">Expert-Led Webinars</span>
+            </h1>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed" data-translate="webinars_subtitle">
+                Join our free, expert-led sessions to gain insights into certification topics, career paths, and practical strategies. Connect with professionals and boost your employability through interactive learning.
+            </p>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="mb-12 bg-white rounded-xl shadow-lg p-6 card-hover">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2" data-translate="filter_category">Category</label>
+                    <select id="categoryFilter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                        <option value="">All Categories</option>
+                        <option value="Web Development">Web Development</option>
+                        <option value="Data Science">Data Science</option>
+                        <option value="AI & Machine Learning">AI & Machine Learning</option>
+                        <option value="Mobile Development">Mobile Development</option>
+                        <option value="Career Development">Career Development</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2" data-translate="filter_level">Level</label>
+                    <select id="levelFilter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                        <option value="">All Levels</option>
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2" data-translate="filter_status">Status</label>
+                    <select id="statusFilter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                        <option value="">All Status</option>
+                        <option value="upcoming">Upcoming</option>
+                        <option value="live">Live Now</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button onclick="filterWebinars()" class="w-full bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg font-medium transition-all duration-300 transform hover:scale-105">
+                        <i class="fas fa-filter mr-2"></i>
+                        <span data-translate="apply_filters">Apply Filters</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Webinars Grid -->
+        <div id="webinarsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+            <!-- Webinar cards will be dynamically loaded here -->
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="text-center py-12 hidden">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-red-600"></div>
+            <p class="mt-4 text-gray-600" data-translate="loading_webinars">Loading webinars...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="text-center py-12 hidden">
+            <i class="fas fa-video-slash text-6xl text-gray-300 mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-600 mb-2" data-translate="no_webinars">No webinars found</h3>
+            <p class="text-gray-500" data-translate="no_webinars_desc">Check back later for upcoming sessions.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Webinar Detail Modal -->
+<div id="webinarModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="p-6">
+            <div class="flex justify-between items-start mb-4">
+                <h2 id="modalTitle" class="text-2xl font-bold text-gray-900"></h2>
+                <button onclick="closeWebinarModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div id="modalContent">
+                <!-- Modal content will be dynamically loaded -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let allWebinars = [];
+
+// Load webinars on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadWebinars();
+});
+
+function loadWebinars() {
+    const loadingState = document.getElementById('loadingState');
+    const webinarsGrid = document.getElementById('webinarsGrid');
+    const emptyState = document.getElementById('emptyState');
+    
+    loadingState.classList.remove('hidden');
+    webinarsGrid.innerHTML = '';
+    emptyState.classList.add('hidden');
+    
+    // Use the webinars data passed from the backend
+    {% if webinars %}
+    allWebinars = [
+        {% for webinar in webinars %}
+        {
+            id: {{ webinar.id }},
+            title: "{{ webinar.title }}",
+            description: "{{ webinar.description }}",
+            instructor_name: "{{ webinar.instructor_name }}",
+            instructor_email: "{{ webinar.instructor_email or '' }}",
+            duration: "{{ webinar.duration }}",
+            scheduled_date: "{{ webinar.scheduled_date.isoformat() if webinar.scheduled_date else '' }}",
+            registration_link: "{{ webinar.registration_link or '#' }}",
+            image_url: "{{ webinar.image_url or 'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=400&h=250&fit=crop' }}",
+            status: "{{ webinar.status }}",
+            max_participants: {{ webinar.max_participants or 'null' }},
+            current_participants: {{ webinar.current_participants or 0 }},
+            category: "{{ webinar.category or '' }}",
+            level: "{{ webinar.level }}",
+            tags: "{{ webinar.tags or '' }}"
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+    {% else %}
+    allWebinars = [];
+    {% endif %}
+    
+    displayWebinars(allWebinars);
+    loadingState.classList.add('hidden');
+}
+
+function displayWebinars(webinars) {
+    const webinarsGrid = document.getElementById('webinarsGrid');
+    const emptyState = document.getElementById('emptyState');
+    
+    if (webinars.length === 0) {
+        webinarsGrid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+    }
+    
+    emptyState.classList.add('hidden');
+    webinarsGrid.innerHTML = webinars.map(webinar => createWebinarCard(webinar)).join('');
+}
+
+function createWebinarCard(webinar) {
+    const statusColor = {
+        'upcoming': 'bg-blue-100 text-blue-800',
+        'live': 'bg-red-100 text-red-800',
+        'completed': 'bg-gray-100 text-gray-800'
+    };
+    
+    const statusText = {
+        'upcoming': 'Upcoming',
+        'live': 'Live Now',
+        'completed': 'Completed'
+    };
+    
+    const levelColor = {
+        'beginner': 'bg-green-100 text-green-800',
+        'intermediate': 'bg-yellow-100 text-yellow-800',
+        'advanced': 'bg-red-100 text-red-800'
+    };
+    
+    const formattedDate = new Date(webinar.scheduled_date).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+    
+    const participationPercentage = webinar.max_participants ? 
+        (webinar.current_participants / webinar.max_participants * 100).toFixed(0) : 0;
+    
+    return `
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover glowing-course-card">
+            <div class="relative">
+                <img src="${webinar.image_url}" alt="${webinar.title}" class="w-full h-48 object-cover">
+                <div class="absolute top-4 right-4">
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold ${statusColor[webinar.status]}">
+                        ${statusText[webinar.status]}
+                    </span>
+                </div>
+                ${webinar.status === 'live' ? '<div class="absolute top-4 left-4"><span class="flex items-center text-red-600 text-sm font-semibold"><i class="fas fa-circle text-red-600 animate-pulse mr-2"></i>LIVE</span></div>' : ''}
+            </div>
+            
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold px-2 py-1 rounded ${levelColor[webinar.level]}">
+                        ${webinar.level.charAt(0).toUpperCase() + webinar.level.slice(1)}
+                    </span>
+                    <span class="text-xs text-gray-500">
+                        <i class="fas fa-clock mr-1"></i>${webinar.duration}
+                    </span>
+                </div>
+                
+                <h3 class="text-xl font-bold text-gray-900 mb-2 glowing-card-title">${webinar.title}</h3>
+                <p class="text-gray-600 mb-4 line-clamp-2">${webinar.description}</p>
+                
+                <div class="flex items-center mb-4">
+                    <div class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-user text-red-600 text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-gray-900">${webinar.instructor_name}</p>
+                        <p class="text-xs text-gray-500">${webinar.category}</p>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="flex justify-between text-xs text-gray-600 mb-1">
+                        <span>Participants</span>
+                        <span>${webinar.current_participants}${webinar.max_participants ? '/' + webinar.max_participants : ''}</span>
+                    </div>
+                    ${webinar.max_participants ? `
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-red-600 h-2 rounded-full" style="width: ${participationPercentage}%"></div>
+                    </div>
+                    ` : ''}
+                </div>
+                
+                <div class="flex items-center justify-between mb-4">
+                    <div class="text-xs text-gray-500">
+                        <i class="fas fa-calendar mr-1"></i>
+                        ${formattedDate}
+                    </div>
+                    <div class="flex flex-wrap gap-1">
+                        ${webinar.tags.split(',').slice(0, 2).map(tag => 
+                            `<span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">${tag.trim()}</span>`
+                        ).join('')}
+                    </div>
+                </div>
+                
+                <div class="flex gap-2">
+                    <button onclick="showWebinarDetails(${webinar.id})" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 px-4 py-2 rounded-lg font-medium transition-all duration-300">
+                        <i class="fas fa-info-circle mr-2"></i>Details
+                    </button>
+                    ${webinar.status === 'upcoming' ? `
+                    <button onclick="registerForWebinar(${webinar.id})" class="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 transform hover:scale-105">
+                        <i class="fas fa-user-plus mr-2"></i>Register
+                    </button>
+                    ` : ''}
+                    ${webinar.status === 'live' ? `
+                    <button onclick="joinWebinar(${webinar.id})" class="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 transform hover:scale-105 animate-pulse">
+                        <i class="fas fa-video mr-2"></i>Join Now
+                    </button>
+                    ` : ''}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function filterWebinars() {
+    const category = document.getElementById('categoryFilter').value;
+    const level = document.getElementById('levelFilter').value;
+    const status = document.getElementById('statusFilter').value;
+    
+    let filtered = allWebinars;
+    
+    if (category) {
+        filtered = filtered.filter(w => w.category === category);
+    }
+    
+    if (level) {
+        filtered = filtered.filter(w => w.level === level);
+    }
+    
+    if (status) {
+        filtered = filtered.filter(w => w.status === status);
+    }
+    
+    displayWebinars(filtered);
+}
+
+function showWebinarDetails(webinarId) {
+    const webinar = allWebinars.find(w => w.id === webinarId);
+    if (!webinar) return;
+    
+    const modal = document.getElementById('webinarModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalContent = document.getElementById('modalContent');
+    
+    modalTitle.textContent = webinar.title;
+    
+    const formattedDate = new Date(webinar.scheduled_date).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+    
+    modalContent.innerHTML = `
+        <div class="space-y-4">
+            <img src="${webinar.image_url}" alt="${webinar.title}" class="w-full h-64 object-cover rounded-lg">
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <p class="text-sm text-gray-600 mb-1">Instructor</p>
+                    <p class="font-semibold">${webinar.instructor_name}</p>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <p class="text-sm text-gray-600 mb-1">Duration</p>
+                    <p class="font-semibold">${webinar.duration}</p>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <p class="text-sm text-gray-600 mb-1">Date & Time</p>
+                    <p class="font-semibold">${formattedDate}</p>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <p class="text-sm text-gray-600 mb-1">Category</p>
+                    <p class="font-semibold">${webinar.category}</p>
+                </div>
+            </div>
+            
+            <div>
+                <h3 class="font-semibold mb-2">Description</h3>
+                <p class="text-gray-600">${webinar.description}</p>
+            </div>
+            
+            <div>
+                <h3 class="font-semibold mb-2">Tags</h3>
+                <div class="flex flex-wrap gap-2">
+                    ${webinar.tags.split(',').map(tag => 
+                        `<span class="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm">${tag.trim()}</span>`
+                    ).join('')}
+                </div>
+            </div>
+            
+            <div class="flex gap-2 pt-4">
+                ${webinar.status === 'upcoming' ? `
+                <button onclick="registerForWebinar(${webinar.id}); closeWebinarModal();" class="flex-1 bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-medium transition-all duration-300">
+                    <i class="fas fa-user-plus mr-2"></i>Register Now
+                </button>
+                ` : ''}
+                ${webinar.status === 'live' ? `
+                <button onclick="joinWebinar(${webinar.id}); closeWebinarModal();" class="flex-1 bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-medium transition-all duration-300">
+                    <i class="fas fa-video mr-2"></i>Join Webinar
+                </button>
+                ` : ''}
+                <button onclick="closeWebinarModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 px-6 py-3 rounded-lg font-medium transition-all duration-300">
+                    Close
+                </button>
+            </div>
+        </div>
+    `;
+    
+    modal.classList.remove('hidden');
+}
+
+function closeWebinarModal() {
+    document.getElementById('webinarModal').classList.add('hidden');
+}
+
+function registerForWebinar(webinarId) {
+    // Implement registration logic
+    alert('Registration functionality will be implemented with backend integration.');
+}
+
+function joinWebinar(webinarId) {
+    // Implement join logic
+    alert('Join webinar functionality will be implemented with backend integration.');
+}
+</script>
+
+<style>
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+</style>
+{% endblock %}

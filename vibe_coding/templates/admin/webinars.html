@@ -1,0 +1,209 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Webinars - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">Webinars Management</h1>
+                <a href="{{ url_for('admin.admin_new_webinar') }}" class="btn btn-primary">
+                    <i class="fas fa-plus mr-2"></i>Add New Webinar
+                </a>
+            </div>
+
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="search" class="form-label">Search</label>
+                            <input type="text" class="form-control" id="search" name="search" 
+                                   value="{{ search }}" placeholder="Search webinars...">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="status_filter" class="form-label">Status</label>
+                            <select class="form-select" id="status_filter" name="status">
+                                <option value="">All Status</option>
+                                <option value="upcoming" {% if status_filter == 'upcoming' %}selected{% endif %}>Upcoming</option>
+                                <option value="live" {% if status_filter == 'live' %}selected{% endif %}>Live</option>
+                                <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                                <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="category_filter" class="form-label">Category</label>
+                            <input type="text" class="form-control" id="category_filter" name="category" 
+                                   value="{{ request.args.get('category', '') }}" placeholder="Category...">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <div>
+                                <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Webinars Table -->
+            <div class="card">
+                <div class="card-body">
+                    {% if webinars.items %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Title</th>
+                                    <th>Instructor</th>
+                                    <th>Category</th>
+                                    <th>Date & Time</th>
+                                    <th>Status</th>
+                                    <th>Participants</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for webinar in webinars.items %}
+                                <tr>
+                                    <td>
+                                        {% if webinar.image_url %}
+                                        <img src="{{ webinar.image_url }}" alt="{{ webinar.title }}" 
+                                             class="rounded" style="width: 60px; height: 40px; object-fit: cover;">
+                                        {% else %}
+                                        <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                             style="width: 60px; height: 40px;">
+                                            <i class="fas fa-video text-muted"></i>
+                                        </div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong>{{ webinar.title }}</strong>
+                                        {% if webinar.title_ar %}
+                                        <br><small class="text-muted">{{ webinar.title_ar }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ webinar.instructor_name }}</td>
+                                    <td>
+                                        {% if webinar.category %}
+                                        <span class="badge bg-info">{{ webinar.category }}</span>
+                                        {% else %}
+                                        <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ webinar.scheduled_date.strftime('%Y-%m-%d %H:%M') if webinar.scheduled_date else '-' }}
+                                        <br><small class="text-muted">{{ webinar.duration }}</small>
+                                    </td>
+                                    <td>
+                                        {% set status_colors = {
+                                            'upcoming': 'primary',
+                                            'live': 'danger',
+                                            'completed': 'success',
+                                            'cancelled': 'secondary'
+                                        } %}
+                                        <span class="badge bg-{{ status_colors.get(webinar.status, 'secondary') }}">
+                                            {{ webinar.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if webinar.max_participants %}
+                                        <small>{{ webinar.current_participants or 0 }}/{{ webinar.max_participants }}</small>
+                                        <div class="progress" style="height: 4px;">
+                                            {% set percentage = ((webinar.current_participants or 0) / webinar.max_participants * 100) %}
+                                            <div class="progress-bar" style="width: {{ percentage }}%"></div>
+                                        </div>
+                                        {% else %}
+                                        <span class="text-muted">{{ webinar.current_participants or 0 }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ url_for('admin.admin_edit_webinar', webinar_id=webinar.id) }}"
+                                               class="btn btn-sm btn-outline-primary" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <form method="POST" 
+                                                  action="{{ url_for('admin.admin_delete_webinar', webinar_id=webinar.id) }}"
+                                                  class="d-inline" 
+                                                  onsubmit="return confirm('Are you sure you want to delete this webinar?')">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if webinars.pages > 1 %}
+                    <nav aria-label="Webinars pagination">
+                        <ul class="pagination justify-content-center">
+                            {% if webinars.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin.admin_webinars', page=webinars.prev_num, search=search, status=status_filter) }}">
+                                    Previous
+                                </a>
+                            </li>
+                            {% endif %}
+
+                            {% for page_num in webinars.iter_pages() %}
+                                {% if page_num %}
+                                    {% if page_num != webinars.page %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('admin.admin_webinars', page=page_num, search=search, status=status_filter) }}">
+                                            {{ page_num }}
+                                        </a>
+                                    </li>
+                                    {% else %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page_num }}</span>
+                                    </li>
+                                    {% endif %}
+                                {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">…</span>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if webinars.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin.admin_webinars', page=webinars.next_num, search=search, status=status_filter) }}">
+                                    Next
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-video-slash fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No webinars found</h5>
+                        <p class="text-muted">
+                            {% if search or status_filter %}
+                            No webinars match your search criteria. 
+                            <a href="{{ url_for('admin.admin_webinars') }}">Clear filters</a>
+                            {% else %}
+                            Start by adding your first webinar.
+                            {% endif %}
+                        </p>
+                        <a href="{{ url_for('admin.admin_new_webinar') }}" class="btn btn-primary">
+                            <i class="fas fa-plus mr-2"></i>Add New Webinar
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

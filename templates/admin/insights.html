@@ -1,0 +1,207 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Insights Management{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold">Insights Management</h2>
+    <a href="{{ url_for('admin_insight_create') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors">
+        <i class="fas fa-plus mr-2"></i>Add New Insight
+    </a>
+</div>
+
+<!-- Search and Filter -->
+<div class="theme-card rounded-lg shadow-lg p-6 mb-6">
+    <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+            <label for="search" class="block text-sm font-medium mb-2">Search</label>
+            <input type="text" id="search" name="search" 
+                   value="{{ request.args.get('search', '') }}" 
+                   placeholder="Search by title or content..."
+                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        </div>
+        <div>
+            <label for="category" class="block text-sm font-medium mb-2">Category</label>
+            <select id="category" name="category" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <option value="">All Categories</option>
+                <option value="technology" {% if request.args.get('category') == 'technology' %}selected{% endif %}>Technology</option>
+                <option value="business" {% if request.args.get('category') == 'business' %}selected{% endif %}>Business</option>
+                <option value="education" {% if request.args.get('category') == 'education' %}selected{% endif %}>Education</option>
+                <option value="research" {% if request.args.get('category') == 'research' %}selected{% endif %}>Research</option>
+                <option value="innovation" {% if request.args.get('category') == 'innovation' %}selected{% endif %}>Innovation</option>
+            </select>
+        </div>
+        <div>
+            <label for="status" class="block text-sm font-medium mb-2">Status</label>
+            <select id="status" name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <option value="">All Status</option>
+                <option value="published" {% if request.args.get('status') == 'published' %}selected{% endif %}>Published</option>
+                <option value="draft" {% if request.args.get('status') == 'draft' %}selected{% endif %}>Draft</option>
+            </select>
+        </div>
+        <div class="flex items-end">
+            <button type="submit" class="w-full bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors">
+                <i class="fas fa-search mr-2"></i>Search
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Insights Table -->
+<div class="theme-card rounded-lg shadow-lg overflow-hidden">
+    <div class="overflow-x-auto">
+        {% if insights.items %}
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-800">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Title</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Category</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Author</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Featured</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Created</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for insight in insights.items %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4">
+                        <div>
+                            <div class="text-sm font-medium text-gray-900">
+                                {{ insight.title_en }}
+                            </div>
+                            {% if insight.excerpt_en %}
+                            <div class="text-sm text-gray-500">
+                                {{ (insight.excerpt_en[:100] + '...') if insight.excerpt_en else '' }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                            {{ insight.category|title }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-900">
+                        {{ insight.author }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if insight.status == 'published' %}
+                        <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                            Published
+                        </span>
+                        {% else %}
+                        <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                            Draft
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if insight.is_featured %}
+                        <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                            <i class="fas fa-star mr-1"></i>Featured
+                        </span>
+                        {% else %}
+                        <span class="text-gray-400">-</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-900">
+                        {{ insight.created_at.strftime('%Y-%m-%d') }}
+                    </td>
+                    <td class="px-6 py-4 text-sm font-medium">
+                        <div class="flex space-x-2">
+                            <a href="{{ url_for('admin_insight_edit', id=insight.id) }}" 
+                               class="text-blue-600 hover:text-blue-900" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{{ url_for('admin_insight_delete', id=insight.id) }}" 
+                               class="text-red-600 hover:text-red-900" 
+                               onclick="return confirm('Are you sure you want to delete this insight?')"
+                               title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        {% if insights.pages > 1 %}
+        <div class="bg-gray-800 px-4 py-3 flex items-center justify-between border-t border-gray-200">
+            <div class="flex-1 flex justify-between sm:hidden">
+                {% if insights.has_prev %}
+                <a href="{{ url_for('admin_insights', page=insights.prev_num, search=search, category=category_filter, status=status_filter) }}" 
+                   class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                    Previous
+                </a>
+                {% endif %}
+                {% if insights.has_next %}
+                <a href="{{ url_for('admin_insights', page=insights.next_num, search=search, category=category_filter, status=status_filter) }}" 
+                   class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                    Next
+                </a>
+                {% endif %}
+            </div>
+            <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                <div>
+                    <p class="text-sm text-gray-700">
+                        Showing page <span class="font-medium">{{ insights.page }}</span> of 
+                        <span class="font-medium">{{ insights.pages }}</span>
+                    </p>
+                </div>
+                <div>
+                    <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+                        {% if insights.has_prev %}
+                        <a href="{{ url_for('admin_insights', page=insights.prev_num, search=search, category=category_filter, status=status_filter) }}" 
+                           class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                        {% endif %}
+                        
+                        {% for page_num in insights.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != insights.page %}
+                                <a href="{{ url_for('admin_insights', page=page_num, search=search, category=category_filter, status=status_filter) }}" 
+                                   class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                    {{ page_num }}
+                                </a>
+                                {% else %}
+                                <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-blue-600 text-sm font-medium text-white">
+                                    {{ page_num }}
+                                </span>
+                                {% endif %}
+                            {% else %}
+                            <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700">
+                                ...
+                            </span>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if insights.has_next %}
+                        <a href="{{ url_for('admin_insights', page=insights.next_num, search=search, category=category_filter, status=status_filter) }}" 
+                           class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                        {% endif %}
+                    </nav>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="text-center py-12">
+            <i class="fas fa-lightbulb text-6xl text-gray-300 mb-4"></i>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No insights found</h3>
+            <p class="text-gray-500 mb-6">Start by creating your first insight.</p>
+            <a href="{{ url_for('admin_insight_create') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition-colors">
+                <i class="fas fa-plus mr-2"></i>Add New Insight
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

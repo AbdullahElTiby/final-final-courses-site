@@ -1,0 +1,316 @@
+{% extends "layout.html" %}
+
+{% block title %}Insights - Talent Scope{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12">
+    <div class="container mx-auto px-4 max-w-7xl">
+        <!-- Header Section -->
+        <div class="text-center mb-12 fade-in">
+            <div class="inline-block">
+                <span class="bg-red-100 text-red-600 px-4 py-2 rounded-full text-sm font-semibold mb-4 inline-block">
+                    <i class="fas fa-lightbulb mr-2"></i><span data-translate="knowledge_hub">Knowledge Hub</span>
+                </span>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+                <span data-translate="insights_title">In-Depth Guides & Insights</span>
+            </h1>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto" data-translate="insights_subtitle">
+                Delivering in-depth guides, comparisons, and explanations of key methodologies to apply concepts in real-world business scenarios. Career and skill support for professional growth.
+            </p>
+            <!-- WhatsApp Contact -->
+            <div class="mt-6 text-center">
+                <a href="https://wa.me/966599035013" target="_blank" class="inline-flex items-center bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-medium transition-all duration-300 transform hover:scale-105">
+                    <i class="fab fa-whatsapp mr-2"></i>
+                    <span data-translate="contact_whatsapp">Contact on WhatsApp: +966 59 903 5013</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Featured Insight -->
+        {% if featured_insight %}
+        <div class="mb-12 slide-in-left">
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
+                <div class="md:flex">
+                    <div class="md:w-1/2">
+                        {% if featured_insight.image_url %}
+                        <img src="{{ featured_insight.image_url }}" alt="{{ featured_insight.get_localized_title(language) }}" class="w-full h-64 md:h-full object-cover">
+                        {% else %}
+                        <div class="w-full h-64 md:h-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
+                            <i class="fas fa-lightbulb text-white text-6xl"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="md:w-1/2 p-8">
+                        <div class="flex items-center mb-4">
+                            <span class="bg-blue-100 text-blue-600 px-3 py-1 rounded-full text-sm font-semibold mr-3" data-translate="featured">Featured</span>
+                            {% if featured_insight.category %}
+                            <span class="bg-gray-100 text-gray-600 px-3 py-1 rounded-full text-sm">{{ featured_insight.get_localized_category(language) }}</span>
+                            {% endif %}
+                        </div>
+                        <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-4">{{ featured_insight.get_localized_title(language) }}</h2>
+                        <p class="text-gray-600 mb-6 line-clamp-3">{{ featured_insight.get_localized_excerpt(language) or featured_insight.get_localized_content(language)[:200] + '...' }}</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center text-sm text-gray-500">
+                                {% if featured_insight.author %}
+                                <i class="fas fa-user mr-2"></i>
+                                <span>{{ featured_insight.get_localized_author(language) }}</span>
+                                {% endif %}
+                                {% if featured_insight.reading_time %}
+                                <span class="mx-3">•</span>
+                                <i class="fas fa-clock mr-1"></i>
+                                <span>{{ featured_insight.reading_time }} {{ 'min read' if language == 'en' else 'دقيقة قراءة' }}</span>
+                                {% endif %}
+                            </div>
+                            <button onclick="showInsightDetail({{ featured_insight.id }})" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-all duration-300 transform hover:scale-105" data-translate="read_more">
+                                Read More
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Filter Section -->
+        <div class="mb-8">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex flex-wrap gap-4 items-center">
+                    <div class="flex-1 min-w-[200px]">
+                        <input type="text" id="searchInput" placeholder="{{ 'Search insights...' if language == 'en' else 'البحث عن الرؤى...' }}" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div class="flex gap-2 flex-wrap">
+                        <button class="category-filter px-4 py-2 rounded-lg border border-gray-300 hover:bg-blue-50 hover:border-blue-300 transition-all duration-300" data-category="all">
+                            {{ 'All' if language == 'en' else 'الكل' }}
+                        </button>
+                        {% for category in categories %}
+                        <button class="category-filter px-4 py-2 rounded-lg border border-gray-300 hover:bg-blue-50 hover:border-blue-300 transition-all duration-300" data-category="{{ category }}">
+                            {{ category }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Insights Grid -->
+        <div id="insightsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for insight in insights %}
+            <article class="insight-card bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2" data-category="{{ insight.category or 'uncategorized' }}">
+                {% if insight.image_url %}
+                <img src="{{ insight.image_url }}" alt="{{ insight.get_localized_title(language) }}" class="w-full h-48 object-cover">
+                {% else %}
+                <div class="w-full h-48 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
+                    <i class="fas fa-lightbulb text-white text-4xl"></i>
+                </div>
+                {% endif %}
+                <div class="p-6">
+                    <div class="flex items-center mb-3">
+                        {% if insight.category %}
+                        <span class="bg-blue-100 text-blue-600 px-2 py-1 rounded-full text-xs font-semibold">{{ insight.get_localized_category(language) }}</span>
+                        {% endif %}
+                        {% if insight.featured %}
+                        <span class="bg-yellow-100 text-yellow-600 px-2 py-1 rounded-full text-xs font-semibold ml-2" data-translate="featured">Featured</span>
+                        {% endif %}
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3 line-clamp-2">{{ insight.get_localized_title(language) }}</h3>
+                    <p class="text-gray-600 mb-4 line-clamp-3">{{ insight.get_localized_excerpt(language) or insight.get_localized_content(language)[:150] + '...' }}</p>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center text-sm text-gray-500">
+                            {% if insight.author %}
+                            <i class="fas fa-user mr-1"></i>
+                            <span class="truncate">{{ insight.get_localized_author(language) }}</span>
+                            {% endif %}
+                            {% if insight.reading_time %}
+                            <span class="mx-2">•</span>
+                            <i class="fas fa-clock mr-1"></i>
+                            <span>{{ insight.reading_time }}m</span>
+                            {% endif %}
+                        </div>
+                        <button onclick="showInsightDetail({{ insight.id }})" class="text-blue-600 hover:text-blue-700 font-medium text-sm" data-translate="read_more">
+                            Read More →
+                        </button>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <!-- Empty State -->
+        {% if not insights %}
+        <div class="text-center py-12">
+            <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-lightbulb text-gray-400 text-4xl"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-gray-600 mb-2" data-translate="no_insights">No insights found</h3>
+            <p class="text-gray-500" data-translate="no_insights_desc">Check back later for new insights and guides.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Insight Detail Modal -->
+<div id="insightModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="sticky top-0 bg-white border-b p-6 flex justify-between items-center">
+            <h2 id="modalTitle" class="text-2xl font-bold text-gray-800"></h2>
+            <button onclick="closeInsightModal()" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="p-6">
+            <div id="modalContent" class="prose max-w-none"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Store insights data for modal
+const insightsData = {
+    {% for insight in insights %}
+    {{ insight.id }}: {
+        title: {{ insight.get_localized_title(language) | tojson }},
+        content: {{ insight.get_localized_content(language) | tojson }},
+        author: {{ insight.get_localized_author(language) | tojson }},
+        category: {{ insight.get_localized_category(language) | tojson }},
+        reading_time: {{ insight.reading_time or 0 }},
+        image_url: {{ insight.image_url | tojson }}
+    },
+    {% endfor %}
+};
+
+function showInsightDetail(insightId) {
+    const insight = insightsData[insightId];
+    if (!insight) return;
+
+    document.getElementById('modalTitle').textContent = insight.title;
+    
+    let contentHtml = '';
+    if (insight.image_url) {
+        contentHtml += `<img src="${insight.image_url}" alt="${insight.title}" class="w-full h-64 object-cover rounded-lg mb-6">`;
+    }
+    
+    contentHtml += `<div class="mb-4">`;
+    if (insight.category) {
+        contentHtml += `<span class="bg-blue-100 text-blue-600 px-3 py-1 rounded-full text-sm font-semibold">${insight.category}</span>`;
+    }
+    contentHtml += `</div>`;
+    
+    contentHtml += `<div class="prose max-w-none">${insight.content}</div>`;
+    
+    if (insight.author || insight.reading_time) {
+        contentHtml += `<div class="mt-6 pt-6 border-t flex items-center text-sm text-gray-500">`;
+        if (insight.author) {
+            contentHtml += `<i class="fas fa-user mr-2"></i><span>${insight.author}</span>`;
+        }
+        if (insight.reading_time) {
+            contentHtml += `<span class="mx-3">•</span><i class="fas fa-clock mr-1"></i><span>${insight.reading_time} min read</span>`;
+        }
+        contentHtml += `</div>`;
+    }
+    
+    document.getElementById('modalContent').innerHTML = contentHtml;
+    document.getElementById('insightModal').classList.remove('hidden');
+}
+
+function closeInsightModal() {
+    document.getElementById('insightModal').classList.add('hidden');
+}
+
+// Filter functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const categoryFilters = document.querySelectorAll('.category-filter');
+    const insightCards = document.querySelectorAll('.insight-card');
+
+    function filterInsights() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const activeCategory = document.querySelector('.category-filter.bg-blue-50')?.dataset.category || 'all';
+
+        insightCards.forEach(card => {
+            const title = card.querySelector('h3').textContent.toLowerCase();
+            const excerpt = card.querySelector('.line-clamp-3').textContent.toLowerCase();
+            const category = card.dataset.category;
+
+            const matchesSearch = title.includes(searchTerm) || excerpt.includes(searchTerm);
+            const matchesCategory = activeCategory === 'all' || category === activeCategory;
+
+            if (matchesSearch && matchesCategory) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    searchInput.addEventListener('input', filterInsights);
+
+    categoryFilters.forEach(filter => {
+        filter.addEventListener('click', function() {
+            categoryFilters.forEach(f => f.classList.remove('bg-blue-50', 'border-blue-300'));
+            this.classList.add('bg-blue-50', 'border-blue-300');
+            filterInsights();
+        });
+    });
+
+    // Set initial active filter
+    document.querySelector('.category-filter[data-category="all"]').classList.add('bg-blue-50', 'border-blue-300');
+});
+
+// Close modal on escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeInsightModal();
+    }
+});
+
+// Close modal on background click
+document.getElementById('insightModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeInsightModal();
+    }
+});
+</script>
+
+<style>
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.prose {
+    color: #374151;
+    line-height: 1.7;
+}
+
+.prose h1, .prose h2, .prose h3 {
+    color: #111827;
+    font-weight: 600;
+    margin-top: 1.5em;
+    margin-bottom: 0.5em;
+}
+
+.prose p {
+    margin-bottom: 1em;
+}
+
+.prose ul, .prose ol {
+    margin-bottom: 1em;
+    padding-left: 1.5em;
+}
+
+.prose li {
+    margin-bottom: 0.5em;
+}
+</style>
+{% endblock %}

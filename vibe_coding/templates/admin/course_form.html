@@ -1,0 +1,1018 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{% if course %}Edit Course{% else %}New Course{% endif %} - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex items-center mb-4">
+        <a href="{{ url_for('admin.admin_courses') }}" class="theme-text-muted hover:theme-text-primary mr-4">
+            <i class="fas fa-arrow-left mr-2"></i>Back to Courses
+        </a>
+    </div>
+    <h1 class="text-3xl font-bold theme-text-primary mb-2">
+        {% if course %}Edit Course{% else %}Add New Course{% endif %}
+    </h1>
+    <p class="theme-text-muted">
+        {% if course %}Update course information and settings{% else %}Create a new course for your platform{% endif %}
+    </p>
+</div>
+
+<div class="max-w-2xl">
+     <form method="POST" enctype="multipart/form-data" class="space-y-6">
+        <div class="theme-card rounded-xl p-6 border theme-border">
+            <h3 class="text-lg font-semibold theme-text-primary mb-6">Course Information</h3>
+            
+            <div class="space-y-6">
+                <div>
+                    <label for="title" class="block text-sm font-medium theme-text-secondary mb-2">
+                        Course Title <span class="text-red-600">*</span>
+                    </label>
+                    <input type="text" id="title" name="title" required
+                           value="{{ course.title if course else '' }}"
+                           class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                           placeholder="Enter course title">
+                </div>
+                
+                <div>
+                    <label for="description" class="block text-sm font-medium theme-text-secondary mb-2">
+                        Description <span class="text-red-600">*</span>
+                    </label>
+                    <textarea id="description" name="description" rows="4" required
+                              class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                              placeholder="Enter course description">{{ course.description if course else '' }}</textarea>
+                </div>
+                
+                <!-- Arabic Content Section -->
+                <div class="border-t theme-border pt-6">
+                    <h4 class="text-md font-semibold theme-text-primary mb-4 flex items-center">
+                        <i class="fas fa-language mr-2 text-green-400"></i>
+                        Arabic Content (المحتوى العربي)
+                    </h4>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label for="title_ar" class="block text-sm font-medium theme-text-secondary mb-2">
+                                Course Title in Arabic (عنوان الدورة بالعربية)
+                            </label>
+                            <input type="text" id="title_ar" name="title_ar"
+                                   value="{{ course.title_ar if course else '' }}"
+                                   class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                   placeholder="أدخل عنوان الدورة بالعربية"
+                                   style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+                        </div>
+                        
+                        <div>
+                            <label for="description_ar" class="block text-sm font-medium theme-text-secondary mb-2">
+                                Description in Arabic (الوصف بالعربية)
+                            </label>
+                            <textarea id="description_ar" name="description_ar" rows="4"
+                                      class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                      placeholder="أدخل وصف الدورة بالعربية"
+                                      style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">{{ course.description_ar if course else '' }}</textarea>
+                        </div>
+                        
+                        <div>
+                            <label for="category_ar" class="block text-sm font-medium theme-text-secondary mb-2">
+                                Category in Arabic (الفئة بالعربية)
+                            </label>
+                            <input type="text" id="category_ar" name="category_ar"
+                                   value="{{ course.category_ar if course else '' }}"
+                                   class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                   placeholder="أدخل الفئة بالعربية"
+                                   style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- What You'll Learn Section -->
+                <div class="border-t theme-border pt-6">
+                    <h4 class="text-md font-semibold theme-text-primary mb-4 flex items-center">
+                        <i class="fas fa-lightbulb mr-2 text-yellow-400"></i>
+                        What You'll Learn (Learning Objectives)
+                    </h4>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label for="what_youll_learn" class="block text-sm font-medium theme-text-secondary mb-2">
+                                Learning Objectives (English)
+                            </label>
+                            <textarea id="what_youll_learn" name="what_youll_learn" rows="4"
+                                      class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                                      placeholder="List what students will learn in this course. Separate each objective with a new line.&#10;Example:&#10;- Master the fundamentals of programming&#10;- Build real-world projects&#10;- Understand best practices and patterns">{{ course.what_youll_learn if course else '' }}</textarea>
+                            <p class="mt-1 text-xs theme-text-muted">Enter each learning objective on a new line. Start with "-" or "•" for bullet points.</p>
+                        </div>
+                        
+                        <div>
+                            <label for="what_youll_learn_ar" class="block text-sm font-medium theme-text-secondary mb-2">
+                                Learning Objectives in Arabic (ما سيتعلمه الطلاب)
+                            </label>
+                            <textarea id="what_youll_learn_ar" name="what_youll_learn_ar" rows="4"
+                                      class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                      placeholder="اكتب ما سيتعلمه الطلاب في هذه الدورة. افصل بين كل هدف وسطر جديد.&#10;مثال:&#10;- إتقان أساسيات البرمجة&#10;- بناء مشاريع واقعية&#10;- فهم أفضل الممارسات والأنماط"
+                                      style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">{{ course.what_youll_learn_ar if course else '' }}</textarea>
+                            <p class="mt-1 text-xs theme-text-muted" style="direction: rtl;">أدخل كل هدف تعليمي في سطر جديد. ابدأ بـ "-" أو "•" للنقاط.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="price" class="block text-sm font-medium theme-text-secondary mb-2">
+                            Price ($) <span class="text-red-600">*</span>
+                        </label>
+                        <input type="number" id="price" name="price" step="0.01" min="0" required
+                               value="{{ course.price if course else '' }}"
+                               class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               placeholder="0.00">
+                    </div>
+                    
+                    <div>
+                        <label for="category" class="block text-sm font-medium theme-text-secondary mb-2">
+                            Category
+                        </label>
+                        <select id="category" name="category"
+                                class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">Select category</option>
+                            {% for category in categories %}
+                            <option value="{{ category.name }}" {% if course and course.category == category.name %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="instructor_id" class="block text-sm font-medium theme-text-secondary mb-2">
+                        Instructor
+                    </label>
+                    <select id="instructor_id" name="instructor_id"
+                            class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">Select instructor</option>
+                        {% for instructor in instructors %}
+                        <option value="{{ instructor.id }}" {% if course and course.instructor_id == instructor.id %}selected{% endif %}>
+                            {{ instructor.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="course_image" class="block text-sm font-medium theme-text-secondary mb-2">
+                        Course Image
+                    </label>
+                    <input type="file" id="course_image" name="course_image" accept="image/*"
+                           class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:theme-text-primary hover:file:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <p class="mt-2 text-xs theme-text-muted">
+                        <i class="fas fa-upload mr-1"></i>
+                        Upload an image file (JPG, PNG, GIF, WebP). Max size: 5MB.
+                    </p>
+                    
+                    {% if course and course.image_url %}
+                        <div class="mt-4">
+                            <p class="text-sm theme-text-secondary mb-2">Current Image:</p>
+                            <div class="flex items-center space-x-4">
+                                <img src="{{ course.image_url }}" alt="Current course image" class="h-20 w-20 object-cover rounded-lg border border-red-200" 
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="hidden text-sm theme-text-muted">
+                                    <i class="fas fa-exclamation-triangle mr-1"></i>
+                                    Image failed to load
+                                </div>
+                                <span class="text-xs theme-text-muted">{{ course.image_url }}</span>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="course_syllabus" class="block text-sm font-medium theme-text-secondary mb-2">
+                        Course Syllabus
+                    </label>
+                    <input type="file" id="course_syllabus" name="course_syllabus" accept=".pdf,.doc,.docx,.txt"
+                           class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-green-600 file:theme-text-primary hover:file:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    <p class="mt-2 text-xs theme-text-muted">
+                        <i class="fas fa-file-alt mr-1"></i>
+                        Upload a syllabus file (PDF, DOC, DOCX, TXT). Max size: 10MB.
+                    </p>
+                    
+                    {% if course and course.syllabus_url %}
+                        <div class="mt-4">
+                            <p class="text-sm theme-text-secondary mb-2">Current Syllabus:</p>
+                            <div class="flex items-center space-x-4">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-file-pdf text-red-500 text-2xl"></i>
+                                    <div>
+                                        <a href="{{ course.syllabus_url }}" target="_blank" class="text-sm theme-text-primary hover:text-blue-500 underline">
+                                            View Current Syllabus
+                                        </a>
+                                        <p class="text-xs theme-text-muted">{{ course.syllabus_url }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="status" class="block text-sm font-medium theme-text-secondary mb-2">
+                        Status
+                    </label>
+                    <select id="status" name="status"
+                            class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="draft" {% if course and course.status == 'draft' %}selected{% endif %}>Draft</option>
+                        <option value="published" {% if course and course.status == 'published' %}selected{% endif %}>Published</option>
+                        <option value="archived" {% if course and course.status == 'archived' %}selected{% endif %}>Archived</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cities Section -->
+        <div class="theme-card rounded-xl p-6 border theme-border">
+            <h3 class="text-lg font-semibold theme-text-primary mb-6 flex items-center">
+                <i class="fas fa-map-marker-alt mr-2 text-blue-400"></i>
+                Course Cities
+            </h3>
+            
+            <div id="cities-container" class="space-y-4">
+                {% if course and course.cities %}
+                    {% for city in course.cities %}
+                    <div class="city-item border theme-border rounded-lg p-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                    City Name <span class="text-red-600">*</span>
+                                </label>
+                                <input type="text" name="city_name[]" required
+                                       value="{{ city.city_name }}"
+                                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                       placeholder="e.g., New York">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                    City Name in Arabic (اسم المدينة بالعربية)
+                                </label>
+                                <input type="text" name="city_name_ar[]"
+                                       value="{{ city.city_name_ar or '' }}"
+                                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                       placeholder="مثال: نيويورك"
+                                       style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                    Country
+                                </label>
+                                <input type="text" name="country[]"
+                                       value="{{ city.country or '' }}"
+                                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                       placeholder="e.g., United States">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                    Country in Arabic (البلد بالعربية)
+                                </label>
+                                <input type="text" name="country_ar[]"
+                                       value="{{ city.country_ar or '' }}"
+                                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                       placeholder="مثال: الولايات المتحدة"
+                                       style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <input type="checkbox" name="city_active[]" {{ 'checked' if city.is_active else '' }}
+                                   class="mr-2">
+                            <label class="text-sm theme-text-secondary">Active</label>
+                            <button type="button" onclick="removeCity(this)" 
+                                    class="ml-auto text-red-600 hover:text-red-800 text-sm">
+                                <i class="fas fa-trash mr-1"></i>Remove
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="city-item border theme-border rounded-lg p-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                City Name <span class="text-red-600">*</span>
+                            </label>
+                            <input type="text" name="city_name[]" required
+                                   class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   placeholder="e.g., New York">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                City Name in Arabic (اسم المدينة بالعربية)
+                            </label>
+                            <input type="text" name="city_name_ar[]"
+                                   class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                   placeholder="مثال: نيويورك"
+                                   style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                Country
+                            </label>
+                            <input type="text" name="country[]"
+                                   class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   placeholder="e.g., United States">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                Country in Arabic (البلد بالعربية)
+                            </label>
+                            <input type="text" name="country_ar[]"
+                                   class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                   placeholder="مثال: الولايات المتحدة"
+                                   style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center">
+                        <input type="checkbox" name="city_active[]" checked class="mr-2">
+                        <label class="text-sm theme-text-secondary">Active</label>
+                        <button type="button" onclick="removeCity(this)" 
+                                class="ml-auto text-red-600 hover:text-red-800 text-sm">
+                            <i class="fas fa-trash mr-1"></i>Remove
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <button type="button" onclick="addCity()" 
+                    class="mt-4 px-4 py-2 bg-green-600 hover:bg-green-700 theme-text-primary rounded-lg text-sm">
+                <i class="fas fa-plus mr-2"></i>Add City
+            </button>
+        </div>
+        
+        <!-- Course Dates Section -->
+        <div class="theme-card rounded-xl p-6 border theme-border">
+            <h3 class="text-lg font-semibold theme-text-primary mb-6 flex items-center">
+                <i class="fas fa-calendar-alt mr-2 text-purple-400"></i>
+                Course Dates & Schedules
+            </h3>
+            
+            <div id="dates-container" class="space-y-4">
+                {% if course and course.dates %}
+                    {% for date in course.dates %}
+                    <div class="date-item border theme-border rounded-lg p-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                    Start Date <span class="text-red-600">*</span>
+                                </label>
+                                <input type="datetime-local" name="start_date[]" required
+                                       value="{{ date.start_date.strftime('%Y-%m-%dT%H:%M') if date.start_date else '' }}"
+                                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                    End Date
+                                </label>
+                                <input type="datetime-local" name="end_date[]"
+                                       value="{{ date.end_date.strftime('%Y-%m-%dT%H:%M') if date.end_date else '' }}"
+                                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                    Timezone
+                                </label>
+                                <select name="timezone[]"
+                                        class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                    <option value="">Select timezone</option>
+                                    <option value="UTC" {{ 'selected' if date.timezone == 'UTC' else '' }}>UTC</option>
+                                    <option value="EST" {{ 'selected' if date.timezone == 'EST' else '' }}>EST (Eastern Time)</option>
+                                    <option value="PST" {{ 'selected' if date.timezone == 'PST' else '' }}>PST (Pacific Time)</option>
+                                    <option value="GMT" {{ 'selected' if date.timezone == 'GMT' else '' }}>GMT (Greenwich Mean Time)</option>
+                                    <option value="CET" {{ 'selected' if date.timezone == 'CET' else '' }}>CET (Central European Time)</option>
+                                    <option value="AST" {{ 'selected' if date.timezone == 'AST' else '' }}>AST (Arabian Standard Time)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                    Location
+                                </label>
+                                <input type="text" name="location[]"
+                                       value="{{ date.location or '' }}"
+                                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                       placeholder="e.g., Training Center, Main Hall">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                    Location in Arabic (الموقع بالعربية)
+                                </label>
+                                <input type="text" name="location_ar[]"
+                                       value="{{ date.location_ar or '' }}"
+                                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                       placeholder="مثال: مركز التدريب، القاعة الرئيسية"
+                                       style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                    Max Participants
+                                </label>
+                                <input type="number" name="max_participants[]"
+                                       value="{{ date.max_participants or '' }}"
+                                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                       placeholder="e.g., 30">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                    Meeting Link (for online courses)
+                                </label>
+                                <input type="url" name="meeting_link[]"
+                                       value="{{ date.meeting_link or '' }}"
+                                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                       placeholder="https://zoom.us/j/...">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                    Status
+                                </label>
+                                <select name="date_status[]"
+                                        class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                    <option value="upcoming" {{ 'selected' if date.status == 'upcoming' else '' }}>Upcoming</option>
+                                    <option value="ongoing" {{ 'selected' if date.status == 'ongoing' else '' }}>Ongoing</option>
+                                    <option value="completed" {{ 'selected' if date.status == 'completed' else '' }}>Completed</option>
+                                    <option value="cancelled" {{ 'selected' if date.status == 'cancelled' else '' }}>Cancelled</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <input type="checkbox" name="is_online[]" {{ 'checked' if date.is_online else '' }} class="mr-2">
+                            <label class="text-sm theme-text-secondary">Online Course</label>
+                            <button type="button" onclick="removeDate(this)" 
+                                    class="ml-auto text-red-600 hover:text-red-800 text-sm">
+                                <i class="fas fa-trash mr-1"></i>Remove
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="date-item border theme-border rounded-lg p-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                Start Date <span class="text-red-600">*</span>
+                            </label>
+                            <input type="datetime-local" name="start_date[]" required
+                                   class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                End Date
+                            </label>
+                            <input type="datetime-local" name="end_date[]"
+                                   class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                Timezone
+                            </label>
+                            <select name="timezone[]"
+                                    class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                <option value="">Select timezone</option>
+                                <option value="UTC">UTC</option>
+                                <option value="EST">EST (Eastern Time)</option>
+                                <option value="PST">PST (Pacific Time)</option>
+                                <option value="GMT">GMT (Greenwich Mean Time)</option>
+                                <option value="CET">CET (Central European Time)</option>
+                                <option value="AST">AST (Arabian Standard Time)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                Location
+                            </label>
+                            <input type="text" name="location[]"
+                                   class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                   placeholder="e.g., Training Center, Main Hall">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                Location in Arabic (الموقع بالعربية)
+                            </label>
+                            <input type="text" name="location_ar[]"
+                                   class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                   placeholder="مثال: مركز التدريب، القاعة الرئيسية"
+                                   style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                Max Participants
+                            </label>
+                            <input type="number" name="max_participants[]"
+                                   class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                   placeholder="e.g., 30">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                Meeting Link (for online courses)
+                            </label>
+                            <input type="url" name="meeting_link[]"
+                                   class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                   placeholder="https://zoom.us/j/...">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                Status
+                            </label>
+                            <select name="date_status[]"
+                                    class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                <option value="upcoming">Upcoming</option>
+                                <option value="ongoing">Ongoing</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center">
+                        <input type="checkbox" name="is_online[]" class="mr-2">
+                        <label class="text-sm theme-text-secondary">Online Course</label>
+                        <button type="button" onclick="removeDate(this)" 
+                                class="ml-auto text-red-600 hover:text-red-800 text-sm">
+                            <i class="fas fa-trash mr-1"></i>Remove
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <button type="button" onclick="addDate()" 
+                    class="mt-4 px-4 py-2 bg-purple-600 hover:bg-purple-700 theme-text-primary rounded-lg text-sm">
+                <i class="fas fa-plus mr-2"></i>Add Date
+            </button>
+        </div>
+        
+        <!-- Chapters & Lessons Section -->
+        <div class="theme-card rounded-xl p-6 border theme-border">
+            <h3 class="text-lg font-semibold theme-text-primary mb-6 flex items-center">
+                <i class="fas fa-book-open mr-2 text-indigo-400"></i>
+                Course Chapters & Lessons
+            </h3>
+            
+            <div id="chapters-container" class="space-y-6">
+                {% if course and course.chapters %}
+                    {% for chapter in course.chapters %}
+                    <div class="chapter-item border theme-border rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-semibold theme-text-primary">Chapter {{ loop.index }}</h4>
+                            <button type="button" onclick="removeChapter(this)" 
+                                    class="text-red-600 hover:text-red-800 text-sm">
+                                <i class="fas fa-trash mr-1"></i>Remove Chapter
+                            </button>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                    Chapter Title <span class="text-red-600">*</span>
+                                </label>
+                                <input type="text" name="chapter_title[]" required
+                                       value="{{ chapter.title }}"
+                                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                       placeholder="e.g., Introduction to Basics">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                    Chapter Title in Arabic (عنوان الفصل بالعربية)
+                                </label>
+                                <input type="text" name="chapter_title_ar[]"
+                                       value="{{ chapter.title_ar or '' }}"
+                                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                       placeholder="مثال: مقدمة في الأساسيات"
+                                       style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                    Chapter Description
+                                </label>
+                                <textarea name="chapter_description[]" rows="2"
+                                          class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                          placeholder="Brief description of what students will learn in this chapter">{{ chapter.description or '' }}</textarea>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                    Chapter Description in Arabic (وصف الفصل بالعربية)
+                                </label>
+                                <textarea name="chapter_description_ar[]" rows="2"
+                                          class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                          placeholder="وصف موجز لما سيتعلمه الطلاب في هذا الفصل"
+                                          style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">{{ chapter.description_ar or '' }}</textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Lessons for this chapter -->
+                        <div class="ml-4 border-l-2 border-gray-200 pl-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <h5 class="font-medium theme-text-secondary">Lessons</h5>
+                                <button type="button" onclick="addLesson(this)" 
+                                        class="text-indigo-600 hover:text-indigo-800 text-sm">
+                                    <i class="fas fa-plus mr-1"></i>Add Lesson
+                                </button>
+                            </div>
+                            
+                            <div class="lessons-container space-y-3">
+                                {% if chapter.lessons %}
+                                    {% for lesson in chapter.lessons %}
+                                    <div class="lesson-item bg-gray-50 rounded-lg p-3">
+                                        <div class="flex items-center justify-between">
+                                            <input type="text" name="lesson_title[]" 
+                                                   value="{{ lesson.title }}"
+                                                   class="flex-1 px-3 py-2 bg-white border border-gray-200 rounded theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent mr-2"
+                                                   placeholder="Lesson title">
+                                            <button type="button" onclick="removeLesson(this)" 
+                                                    class="text-red-600 hover:text-red-800 text-sm">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                        <input type="hidden" name="lesson_title_ar[]" value="{{ lesson.title_ar or '' }}">
+                                    </div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <!-- Default empty chapter -->
+                <div class="chapter-item border theme-border rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-semibold theme-text-primary">Chapter 1</h4>
+                        <button type="button" onclick="removeChapter(this)" 
+                                class="text-red-600 hover:text-red-800 text-sm">
+                            <i class="fas fa-trash mr-1"></i>Remove Chapter
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                Chapter Title <span class="text-red-600">*</span>
+                            </label>
+                            <input type="text" name="chapter_title[]" required
+                                   class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                   placeholder="e.g., Introduction to Basics">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                Chapter Title in Arabic (عنوان الفصل بالعربية)
+                            </label>
+                            <input type="text" name="chapter_title_ar[]"
+                                   class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                   placeholder="مثال: مقدمة في الأساسيات"
+                                   style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                Chapter Description
+                            </label>
+                            <textarea name="chapter_description[]" rows="2"
+                                      class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                      placeholder="Brief description of what students will learn in this chapter"></textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium theme-text-secondary mb-2">
+                                Chapter Description in Arabic (وصف الفصل بالعربية)
+                            </label>
+                            <textarea name="chapter_description_ar[]" rows="2"
+                                      class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                      placeholder="وصف موجز لما سيتعلمه الطلاب في هذا الفصل"
+                                      style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;"></textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- Lessons for this chapter -->
+                    <div class="ml-4 border-l-2 border-gray-200 pl-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h5 class="font-medium theme-text-secondary">Lessons</h5>
+                            <button type="button" onclick="addLesson(this)" 
+                                    class="text-indigo-600 hover:text-indigo-800 text-sm">
+                                <i class="fas fa-plus mr-1"></i>Add Lesson
+                            </button>
+                        </div>
+                        
+                        <div class="lessons-container space-y-3">
+                            <!-- Default empty lesson -->
+                            <div class="lesson-item bg-gray-50 rounded-lg p-3">
+                                <div class="flex items-center justify-between">
+                                    <input type="text" name="lesson_title[]" 
+                                           class="flex-1 px-3 py-2 bg-white border border-gray-200 rounded theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent mr-2"
+                                           placeholder="Lesson title">
+                                    <button type="button" onclick="removeLesson(this)" 
+                                            class="text-red-600 hover:text-red-800 text-sm">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <input type="hidden" name="lesson_title_ar[]" value="">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <button type="button" onclick="addChapter()" 
+                    class="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 theme-text-primary rounded-lg text-sm">
+                <i class="fas fa-plus mr-2"></i>Add Chapter
+            </button>
+        </div>
+        
+        <div class="flex justify-end space-x-4">
+            <a href="{{ url_for('admin.admin_courses') }}"
+               class="px-6 py-2 bg-white/80 hover:bg-gray-600 theme-text-primary rounded-lg transition-colors">
+                Cancel
+            </a>
+            <button type="submit" 
+                    class="px-6 py-2 bg-blue-600 hover:bg-blue-700 theme-text-primary rounded-lg btn-glow">
+                {% if course %}Update Course{% else %}Create Course{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+function addCity() {
+    const container = document.getElementById('cities-container');
+    const cityItem = document.createElement('div');
+    cityItem.className = 'city-item border theme-border rounded-lg p-4';
+    cityItem.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                    City Name <span class="text-red-600">*</span>
+                </label>
+                <input type="text" name="city_name[]" required
+                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                       placeholder="e.g., New York">
+            </div>
+            <div>
+                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                    City Name in Arabic (اسم المدينة بالعربية)
+                </label>
+                <input type="text" name="city_name_ar[]"
+                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                       placeholder="مثال: نيويورك"
+                       style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+            </div>
+            <div>
+                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                    Country
+                </label>
+                <input type="text" name="country[]"
+                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                       placeholder="e.g., United States">
+            </div>
+            <div>
+                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                    Country in Arabic (البلد بالعربية)
+                </label>
+                <input type="text" name="country_ar[]"
+                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                       placeholder="مثال: الولايات المتحدة"
+                       style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+            </div>
+        </div>
+        <div class="mt-4 flex items-center">
+            <input type="checkbox" name="city_active[]" checked class="mr-2">
+            <label class="text-sm theme-text-secondary">Active</label>
+            <button type="button" onclick="removeCity(this)" 
+                    class="ml-auto text-red-600 hover:text-red-800 text-sm">
+                <i class="fas fa-trash mr-1"></i>Remove
+            </button>
+        </div>
+    `;
+    container.appendChild(cityItem);
+}
+
+function removeCity(button) {
+    const cityItem = button.closest('.city-item');
+    cityItem.remove();
+}
+
+function addDate() {
+    const container = document.getElementById('dates-container');
+    const dateItem = document.createElement('div');
+    dateItem.className = 'date-item border theme-border rounded-lg p-4';
+    dateItem.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                    Start Date <span class="text-red-600">*</span>
+                </label>
+                <input type="datetime-local" name="start_date[]" required
+                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+            </div>
+            <div>
+                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                    End Date
+                </label>
+                <input type="datetime-local" name="end_date[]"
+                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+            </div>
+            <div>
+                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                    Timezone
+                </label>
+                <select name="timezone[]"
+                        class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <option value="">Select timezone</option>
+                    <option value="UTC">UTC</option>
+                    <option value="EST">EST (Eastern Time)</option>
+                    <option value="PST">PST (Pacific Time)</option>
+                    <option value="GMT">GMT (Greenwich Mean Time)</option>
+                    <option value="CET">CET (Central European Time)</option>
+                    <option value="AST">AST (Arabian Standard Time)</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                    Location
+                </label>
+                <input type="text" name="location[]"
+                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                       placeholder="e.g., Training Center, Main Hall">
+            </div>
+            <div>
+                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                    Location in Arabic (الموقع بالعربية)
+                </label>
+                <input type="text" name="location_ar[]"
+                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                       placeholder="مثال: مركز التدريب، القاعة الرئيسية"
+                       style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+            </div>
+            <div>
+                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                    Max Participants
+                </label>
+                <input type="number" name="max_participants[]"
+                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                       placeholder="e.g., 30">
+            </div>
+            <div>
+                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                    Meeting Link (for online courses)
+                </label>
+                <input type="url" name="meeting_link[]"
+                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                       placeholder="https://zoom.us/j/...">
+            </div>
+            <div>
+                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                    Status
+                </label>
+                <select name="date_status[]"
+                        class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <option value="upcoming">Upcoming</option>
+                    <option value="ongoing">Ongoing</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
+        </div>
+        <div class="mt-4 flex items-center">
+            <input type="checkbox" name="is_online[]" class="mr-2">
+            <label class="text-sm theme-text-secondary">Online Course</label>
+            <button type="button" onclick="removeDate(this)" 
+                    class="ml-auto text-red-600 hover:text-red-800 text-sm">
+                <i class="fas fa-trash mr-1"></i>Remove
+            </button>
+        </div>
+    `;
+    container.appendChild(dateItem);
+}
+
+function removeDate(button) {
+    const dateItem = button.closest('.date-item');
+    dateItem.remove();
+}
+
+function addChapter() {
+    const container = document.getElementById('chapters-container');
+    const chapterCount = container.querySelectorAll('.chapter-item').length + 1;
+    
+    const chapterItem = document.createElement('div');
+    chapterItem.className = 'chapter-item border theme-border rounded-lg p-4';
+    chapterItem.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+            <h4 class="font-semibold theme-text-primary">Chapter ${chapterCount}</h4>
+            <button type="button" onclick="removeChapter(this)" 
+                    class="text-red-600 hover:text-red-800 text-sm">
+                <i class="fas fa-trash mr-1"></i>Remove Chapter
+            </button>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div>
+                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                    Chapter Title <span class="text-red-600">*</span>
+                </label>
+                <input type="text" name="chapter_title[]" required
+                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                       placeholder="e.g., Introduction to Basics">
+            </div>
+            <div>
+                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                    Chapter Title in Arabic (عنوان الفصل بالعربية)
+                </label>
+                <input type="text" name="chapter_title_ar[]"
+                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                       placeholder="مثال: مقدمة في الأساسيات"
+                       style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                    Chapter Description
+                </label>
+                <textarea name="chapter_description[]" rows="2"
+                          class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                          placeholder="Brief description of what students will learn in this chapter"></textarea>
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium theme-text-secondary mb-2">
+                    Chapter Description in Arabic (وصف الفصل بالعربية)
+                </label>
+                <textarea name="chapter_description_ar[]" rows="2"
+                          class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                          placeholder="وصف موجز لما سيتعلمه الطلاب في هذا الفصل"
+                          style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;"></textarea>
+            </div>
+        </div>
+        
+        <!-- Lessons for this chapter -->
+        <div class="ml-4 border-l-2 border-gray-200 pl-4">
+            <div class="flex items-center justify-between mb-3">
+                <h5 class="font-medium theme-text-secondary">Lessons</h5>
+                <button type="button" onclick="addLesson(this)" 
+                        class="text-indigo-600 hover:text-indigo-800 text-sm">
+                    <i class="fas fa-plus mr-1"></i>Add Lesson
+                </button>
+            </div>
+            
+            <div class="lessons-container space-y-3">
+                <!-- Default empty lesson -->
+                <div class="lesson-item bg-gray-50 rounded-lg p-3">
+                    <div class="flex items-center justify-between">
+                        <input type="text" name="lesson_title[]" 
+                               class="flex-1 px-3 py-2 bg-white border border-gray-200 rounded theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent mr-2"
+                               placeholder="Lesson title">
+                        <button type="button" onclick="removeLesson(this)" 
+                                class="text-red-600 hover:text-red-800 text-sm">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <input type="hidden" name="lesson_title_ar[]" value="">
+                </div>
+            </div>
+        </div>
+    `;
+    
+    container.appendChild(chapterItem);
+}
+
+function removeChapter(button) {
+    const chapterItem = button.closest('.chapter-item');
+    chapterItem.remove();
+    updateChapterNumbers();
+}
+
+function updateChapterNumbers() {
+    const container = document.getElementById('chapters-container');
+    const chapters = container.querySelectorAll('.chapter-item');
+    
+    chapters.forEach((chapter, index) => {
+        const titleElement = chapter.querySelector('h4');
+        if (titleElement) {
+            titleElement.textContent = `Chapter ${index + 1}`;
+        }
+    });
+}
+
+function addLesson(button) {
+    const lessonsContainer = button.closest('.chapter-item').querySelector('.lessons-container');
+    
+    const lessonItem = document.createElement('div');
+    lessonItem.className = 'lesson-item bg-gray-50 rounded-lg p-3';
+    lessonItem.innerHTML = `
+        <div class="flex items-center justify-between">
+            <input type="text" name="lesson_title[]" 
+                   class="flex-1 px-3 py-2 bg-white border border-gray-200 rounded theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent mr-2"
+                   placeholder="Lesson title">
+            <button type="button" onclick="removeLesson(this)" 
+                    class="text-red-600 hover:text-red-800 text-sm">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <input type="hidden" name="lesson_title_ar[]" value="">
+    `;
+    
+    lessonsContainer.appendChild(lessonItem);
+}
+
+function removeLesson(button) {
+    const lessonItem = button.closest('.lesson-item');
+    lessonItem.remove();
+}
+</script>
+{% endblock %}

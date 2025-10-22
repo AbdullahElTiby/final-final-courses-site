@@ -1,0 +1,282 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ 'Edit Webinar' if webinar else 'Add New Webinar' }} - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">{{ 'Edit Webinar' if webinar else 'Add New Webinar' }}</h1>
+                <a href="{{ url_for('admin.admin_webinars') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Webinars
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        <!-- Basic Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="mb-3">Basic Information</h5>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="title" class="form-label">Title (English) *</label>
+                                    <input type="text" class="form-control" id="title" name="title" 
+                                           value="{{ webinar.title if webinar else '' }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="title_ar" class="form-label">Title (Arabic)</label>
+                                    <input type="text" class="form-control" id="title_ar" name="title_ar" 
+                                           value="{{ webinar.title_ar if webinar else '' }}" 
+                                           dir="rtl" lang="ar">
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">Description (English) *</label>
+                                    <textarea class="form-control" id="description" name="description" rows="4" required>{{ webinar.description if webinar else '' }}</textarea>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="mb-3">
+                                    <label for="description_ar" class="form-label">Description (Arabic)</label>
+                                    <textarea class="form-control" id="description_ar" name="description_ar" rows="4" 
+                                              dir="rtl" lang="ar">{{ webinar.description_ar if webinar else '' }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Instructor Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="mb-3">Instructor Information</h5>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="instructor_name" class="form-label">Instructor Name *</label>
+                                    <input type="text" class="form-control" id="instructor_name" name="instructor_name" 
+                                           value="{{ webinar.instructor_name if webinar else '' }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="instructor_email" class="form-label">Instructor Email</label>
+                                    <input type="email" class="form-control" id="instructor_email" name="instructor_email" 
+                                           value="{{ webinar.instructor_email if webinar else '' }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Webinar Details -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="mb-3">Webinar Details</h5>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="duration" class="form-label">Duration *</label>
+                                    <input type="text" class="form-control" id="duration" name="duration" 
+                                           value="{{ webinar.duration if webinar else '' }}" 
+                                           placeholder="e.g., 2 hours, 1-2 hours" required>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="scheduled_date" class="form-label">Scheduled Date & Time *</label>
+                                    <input type="datetime-local" class="form-control" id="scheduled_date" name="scheduled_date" 
+                                           value="{{ webinar.scheduled_date.strftime('%Y-%m-%dT%H:%M') if webinar and webinar.scheduled_date else '' }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="status" class="form-label">Status *</label>
+                                    <select class="form-select" id="status" name="status" required>
+                                        <option value="upcoming" {% if webinar and webinar.status == 'upcoming' %}selected{% endif %}>Upcoming</option>
+                                        <option value="live" {% if webinar and webinar.status == 'live' %}selected{% endif %}>Live</option>
+                                        <option value="completed" {% if webinar and webinar.status == 'completed' %}selected{% endif %}>Completed</option>
+                                        <option value="cancelled" {% if webinar and webinar.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Category and Level -->
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="category" class="form-label">Category</label>
+                                    <input type="text" class="form-control" id="category" name="category" 
+                                           value="{{ webinar.category if webinar else '' }}" 
+                                           placeholder="e.g., Web Development, Data Science">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="level" class="form-label">Level</label>
+                                    <select class="form-select" id="level" name="level">
+                                        <option value="beginner" {% if not webinar or webinar.level == 'beginner' %}selected{% endif %}>Beginner</option>
+                                        <option value="intermediate" {% if webinar and webinar.level == 'intermediate' %}selected{% endif %}>Intermediate</option>
+                                        <option value="advanced" {% if webinar and webinar.level == 'advanced' %}selected{% endif %}>Advanced</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="max_participants" class="form-label">Max Participants</label>
+                                    <input type="number" class="form-control" id="max_participants" name="max_participants" 
+                                           value="{{ webinar.max_participants if webinar else '' }}" 
+                                           placeholder="Leave empty for unlimited">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Links and Media -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="mb-3">Links and Media</h5>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="registration_link" class="form-label">Registration Link</label>
+                                    <input type="url" class="form-control" id="registration_link" name="registration_link" 
+                                           value="{{ webinar.registration_link if webinar else '' }}" 
+                                           placeholder="https://example.com/register">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="image_url" class="form-label">Image URL</label>
+                                    <input type="url" class="form-control" id="image_url" name="image_url" 
+                                           value="{{ webinar.image_url if webinar else '' }}" 
+                                           placeholder="https://example.com/image.jpg">
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="mb-3">
+                                    <label for="tags" class="form-label">Tags</label>
+                                    <input type="text" class="form-control" id="tags" name="tags" 
+                                           value="{{ webinar.tags if webinar else '' }}" 
+                                           placeholder="e.g., Web Development, JavaScript, Frontend">
+                                    <div class="form-text">Separate tags with commas</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Current Participants (for editing) -->
+                        {% if webinar %}
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="current_participants" class="form-label">Current Participants</label>
+                                    <input type="number" class="form-control" id="current_participants" name="current_participants" 
+                                           value="{{ webinar.current_participants if webinar else 0 }}" min="0">
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Form Actions -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{{ url_for('admin.admin_webinars') }}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-times mr-2"></i>Cancel
+                                    </a>
+                                    <div>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save mr-2"></i>{{ 'Update Webinar' if webinar else 'Create Webinar' }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-generate slug from title (if needed)
+    const titleField = document.getElementById('title');
+    const categoryField = document.getElementById('category');
+    
+    // Set minimum date for scheduled date to today
+    const scheduledDateField = document.getElementById('scheduled_date');
+    if (scheduledDateField) {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        
+        scheduledDateField.min = `${year}-${month}-${day}T${hours}:${minutes}`;
+    }
+    
+    // Auto-suggest category based on title
+    titleField.addEventListener('blur', function() {
+        if (!categoryField.value) {
+            const title = this.value.toLowerCase();
+            let suggestedCategory = '';
+            
+            if (title.includes('web') || title.includes('html') || title.includes('css') || title.includes('javascript')) {
+                suggestedCategory = 'Web Development';
+            } else if (title.includes('python') || title.includes('data') || title.includes('machine learning') || title.includes('ai')) {
+                suggestedCategory = 'Data Science';
+            } else if (title.includes('mobile') || title.includes('app') || title.includes('ios') || title.includes('android')) {
+                suggestedCategory = 'Mobile Development';
+            } else if (title.includes('career') || title.includes('job') || title.includes('interview')) {
+                suggestedCategory = 'Career Development';
+            }
+            
+            if (suggestedCategory) {
+                categoryField.value = suggestedCategory;
+            }
+        }
+    });
+    
+    // Format tags input
+    const tagsField = document.getElementById('tags');
+    tagsField.addEventListener('blur', function() {
+        let tags = this.value.split(',').map(tag => tag.trim()).filter(tag => tag);
+        this.value = tags.join(', ');
+    });
+});
+</script>
+
+<style>
+.form-label {
+    font-weight: 600;
+    color: #495057;
+}
+
+.card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.btn {
+    border-radius: 0.375rem;
+}
+
+.form-control:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+h5 {
+    color: #495057;
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+</style>
+{% endblock %}

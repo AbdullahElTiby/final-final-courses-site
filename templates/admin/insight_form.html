@@ -1,0 +1,262 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Edit Insight{% if insight %}{{ insight.title_en or insight.title_ar }}{% else %}Create New Insight{% endif %}{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold">{% if insight %}Edit Insight{% else %}Create New Insight{% endif %}</h2>
+    <a href="{{ url_for('admin_insights') }}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors">
+        <i class="fas fa-arrow-left mr-2"></i>Back to Insights
+    </a>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2">
+        <form method="POST" enctype="multipart/form-data" class="space-y-6">
+            <!-- English Content -->
+            <div class="theme-card rounded-lg shadow-lg overflow-hidden">
+                <div class="bg-gray-800 px-6 py-4">
+                    <h3 class="text-lg font-semibold text-white flex items-center">
+                        <i class="fas fa-language mr-2"></i>English Content
+                    </h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div>
+                        <label for="title_en" class="block text-sm font-medium mb-2">Title (English) *</label>
+                        <input type="text" id="title_en" name="title_en" required
+                               value="{{ insight.title_en if insight else '' }}"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+
+                    <div>
+                        <label for="excerpt_en" class="block text-sm font-medium mb-2">Excerpt (English)</label>
+                        <textarea id="excerpt_en" name="excerpt_en" rows="3"
+                                  placeholder="Brief description (optional)"
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">{{ insight.excerpt_en if insight else '' }}</textarea>
+                        <p class="text-xs text-gray-500 mt-1">Maximum 300 characters</p>
+                    </div>
+
+                    <div>
+                        <label for="content_en" class="block text-sm font-medium mb-2">Content (English) *</label>
+                        <textarea id="content_en" name="content_en" rows="12" required
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">{{ insight.content_en if insight else '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Arabic Content -->
+            <div class="theme-card rounded-lg shadow-lg overflow-hidden">
+                <div class="bg-gray-800 px-6 py-4">
+                    <h3 class="text-lg font-semibold text-white flex items-center">
+                        <i class="fas fa-language mr-2"></i>Arabic Content
+                    </h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div>
+                        <label for="title_ar" class="block text-sm font-medium mb-2">Title (Arabic) *</label>
+                        <input type="text" id="title_ar" name="title_ar" required
+                               value="{{ insight.title_ar if insight else '' }}"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+
+                    <div>
+                        <label for="excerpt_ar" class="block text-sm font-medium mb-2">Excerpt (Arabic)</label>
+                        <textarea id="excerpt_ar" name="excerpt_ar" rows="3"
+                                  placeholder="وصف موجز (اختياري)"
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">{{ insight.excerpt_ar if insight else '' }}</textarea>
+                        <p class="text-xs text-gray-500 mt-1">Maximum 300 characters</p>
+                    </div>
+
+                    <div>
+                        <label for="content_ar" class="block text-sm font-medium mb-2">Content (Arabic) *</label>
+                        <textarea id="content_ar" name="content_ar" rows="12" required
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">{{ insight.content_ar if insight else '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metadata -->
+            <div class="theme-card rounded-lg shadow-lg overflow-hidden">
+                <div class="bg-gray-800 px-6 py-4">
+                    <h3 class="text-lg font-semibold text-white flex items-center">
+                        <i class="fas fa-cog mr-2"></i>Metadata & Settings
+                    </h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="author" class="block text-sm font-medium mb-2">Author *</label>
+                            <input type="text" id="author" name="author" required
+                                   value="{{ insight.author if insight else '' }}"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label for="category" class="block text-sm font-medium mb-2">Category *</label>
+                            <select id="category" name="category" required
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Select a category</option>
+                                <option value="technology" {% if insight and insight.category == 'technology' %}selected{% endif %}>Technology</option>
+                                <option value="business" {% if insight and insight.category == 'business' %}selected{% endif %}>Business</option>
+                                <option value="education" {% if insight and insight.category == 'education' %}selected{% endif %}>Education</option>
+                                <option value="research" {% if insight and insight.category == 'research' %}selected{% endif %}>Research</option>
+                                <option value="innovation" {% if insight and insight.category == 'innovation' %}selected{% endif %}>Innovation</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="tags" class="block text-sm font-medium mb-2">Tags</label>
+                        <input type="text" id="tags" name="tags"
+                               value="{{ insight.tags if insight else '' }}"
+                               placeholder="Enter tags separated by commas"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <p class="text-xs text-gray-500 mt-1">e.g., technology, innovation, research</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="status" class="block text-sm font-medium mb-2">Status</label>
+                            <select id="status" name="status"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="draft" {% if not insight or insight.status == 'draft' %}selected{% endif %}>Draft</option>
+                                <option value="published" {% if insight and insight.status == 'published' %}selected{% endif %}>Published</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="reading_time" class="block text-sm font-medium mb-2">Reading Time (minutes)</label>
+                            <input type="number" id="reading_time" name="reading_time" min="1" max="60"
+                                   value="{{ insight.reading_time if insight else '5' }}"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center">
+                            <input type="checkbox" id="featured" name="featured" value="true"
+                                   {% if insight and insight.is_featured %}checked{% endif %}
+                                   class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                            <label for="featured" class="ml-2 text-sm font-medium">Featured Insight</label>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">Featured insights appear prominently on the website</p>
+                    </div>
+
+                    <div>
+                        <label for="image" class="block text-sm font-medium mb-2">Featured Image</label>
+                        <input type="file" id="image" name="image" accept="image/*"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <p class="text-xs text-gray-500 mt-1">Optional: Upload a featured image</p>
+                        {% if insight and insight.image_url %}
+                        <div class="mt-2">
+                            <img src="{{ insight.image_url }}" alt="Current image" class="h-20 w-20 object-cover rounded">
+                            <p class="text-xs text-gray-500 mt-1">Current image</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="theme-card rounded-lg shadow-lg p-6">
+                <div class="flex justify-between items-center">
+                    <a href="{{ url_for('admin_insights') }}" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg transition-colors">
+                        Cancel
+                    </a>
+                    <div class="space-x-3">
+                        <button type="submit" name="action" value="save_draft" 
+                                class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-lg transition-colors">
+                            <i class="fas fa-save mr-2"></i>Save Draft
+                        </button>
+                        <button type="submit" name="action" value="publish" 
+                                class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-colors">
+                            <i class="fas fa-paper-plane mr-2"></i>Publish
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="lg:col-span-1">
+        <!-- Tips Card -->
+        <div class="theme-card rounded-lg shadow-lg overflow-hidden">
+            <div class="bg-gray-800 px-6 py-4">
+                <h3 class="text-lg font-semibold text-white flex items-center">
+                    <i class="fas fa-lightbulb mr-2"></i>Writing Tips
+                </h3>
+            </div>
+            <div class="p-6">
+                <ul class="space-y-2 text-sm">
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                        <span>Write compelling titles that grab attention</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                        <span>Keep excerpts under 300 characters</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                        <span>Use clear headings and short paragraphs</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                        <span>Include relevant tags for better discoverability</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                        <span>Set accurate reading time for user expectations</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                        <span>Featured insights appear prominently on the website</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Preview Card -->
+        <div class="theme-card rounded-lg shadow-lg overflow-hidden mt-6">
+            <div class="bg-gray-800 px-6 py-4">
+                <h3 class="text-lg font-semibold text-white flex items-center">
+                    <i class="fas fa-eye mr-2"></i>Live Preview
+                </h3>
+            </div>
+            <div class="p-6">
+                <div id="preview" class="text-sm">
+                    <p class="text-gray-500">Start typing to see preview...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const titleEn = document.getElementById('title_en');
+    const titleAr = document.getElementById('title_ar');
+    const excerptEn = document.getElementById('excerpt_en');
+    const excerptAr = document.getElementById('excerpt_ar');
+    const preview = document.getElementById('preview');
+    
+    function updatePreview() {
+        const title = titleEn.value || titleAr.value;
+        const excerpt = excerptEn.value || excerptAr.value;
+        
+        if (title || excerpt) {
+            preview.innerHTML = `
+                <h4 class="font-semibold mb-2">${title || 'Untitled'}</h4>
+                <p class="text-gray-600">${excerpt || 'No excerpt'}</p>
+            `;
+        } else {
+            preview.innerHTML = '<p class="text-gray-500">Start typing to see preview...</p>';
+        }
+    }
+    
+    [titleEn, titleAr, excerptEn, excerptAr].forEach(element => {
+        if (element) {
+            element.addEventListener('input', updatePreview);
+        }
+    });
+});
+</script>
+{% endblock %}

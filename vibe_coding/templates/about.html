@@ -1,0 +1,395 @@
+{% extends "layout.html" %}
+
+{% block title %}About Us - Talent Scope{% endblock %}
+
+{% block content %}
+<style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --beige: #eae0be;
+            --red: #e84545;
+            --dark: #2c2c2c;
+            --light: #f8f9fa;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(234, 224, 190, 0.9), rgba(232, 69, 69, 0.9)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23eae0be"/><path d="M0 0L100 100M100 0L0 100" stroke="%23e84545" stroke-width="2"/></svg>');
+            background-size: cover;
+            padding: 150px 0 100px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            opacity: 0;
+            animation: fadeInUp 1s forwards 0.3s;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            max-width: 700px;
+            margin: 0 auto;
+            opacity: 0;
+            animation: fadeInUp 1s forwards 0.6s;
+        }
+
+        /* Mission Section */
+        .mission {
+            padding: 100px 0;
+            background-color: var(--light);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 60px;
+            position: relative;
+            opacity: 0;
+            animation: fadeIn 1s forwards;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: var(--red);
+            border-radius: 2px;
+        }
+
+        .mission-content {
+            display: flex;
+            gap: 50px;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1s forwards 0.3s;
+        }
+
+        .mission-text h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: var(--red);
+        }
+
+        .mission-text p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .mission-icon {
+            font-size: 4rem;
+            color: var(--red);
+            background: var(--beige);
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(232, 69, 69, 0.3);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Team Section */
+        .team {
+            padding: 100px 0;
+            background: linear-gradient(to bottom, var(--beige) 0%, var(--light) 100%);
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .team-member {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .team-member:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(232, 69, 69, 0.3);
+        }
+
+        .member-img {
+            height: 250px;
+            background: linear-gradient(45deg, var(--beige), var(--red));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 5rem;
+        }
+
+        .member-info {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .member-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .member-info p {
+            color: var(--red);
+            font-weight: 600;
+        }
+
+        /* Stats Section */
+        .stats {
+            padding: 80px 0;
+            background: var(--dark);
+            color: white;
+            text-align: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .stat-item {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--beige);
+            margin-bottom: 10px;
+        }
+
+        .stat-text {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero p {
+                font-size: 1.2rem;
+            }
+            
+            .mission-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+        }
+
+        /* Staggered Animation for Team Members */
+        .team-member:nth-child(1) { animation: fadeInUp 0.5s forwards 0.2s; }
+        .team-member:nth-child(2) { animation: fadeInUp 0.5s forwards 0.4s; }
+        .team-member:nth-child(3) { animation: fadeInUp 0.5s forwards 0.6s; }
+        .team-member:nth-child(4) { animation: fadeInUp 0.5s forwards 0.8s; }
+
+        /* Staggered Animation for Stats */
+        .stat-item:nth-child(1) { animation: fadeIn 0.8s forwards 0.2s; }
+        .stat-item:nth-child(2) { animation: fadeIn 0.8s forwards 0.4s; }
+        .stat-item:nth-child(3) { animation: fadeIn 0.8s forwards 0.6s; }
+        .stat-item:nth-child(4) { animation: fadeIn 0.8s forwards 0.8s; }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>{% if language == 'ar' %}تحويل التعليم{% else %}Transforming Education{% endif %}</h1>
+            <p>{% if language == 'ar' %}تمكين المتعلمين حول العالم من خلال حلول التعليم الرقمي المبتكرة{% else %}Empowering learners worldwide through innovative digital education solutions{% endif %}</p>
+        </div>
+    </section>
+
+    <!-- Mission Section -->
+    <section class="mission">
+        <div class="container">
+            <h2 class="section-title">{% if language == 'ar' %}مهمتنا{% else %}Our Mission{% endif %}</h2>
+            <div class="mission-content">
+                <div class="mission-icon">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <div class="mission-text">
+                    <h2>{% if language == 'ar' %}إشعال العقول، بناء المستقبل{% else %}Igniting Minds, Building Futures{% endif %}</h2>
+                    <p>{% if language == 'ar' %}في Talent Scope، نؤمن بأن التعليم هو حجر الزاوية للنمو الشخصي والمجتمعي. مهمتنا هي جعل التعليم متاحًا للجميع من خلال توفير موارد تعليمية عالية الجودة ويمكن الوصول إليها للمتعلمين في كل مكان، بغض النظر عن خلفيتهم أو موقعهم.{% else %}At Talent Scope, we believe that education is the cornerstone of personal and societal growth. Our mission is to democratize learning by providing accessible, high-quality educational resources to learners everywhere, regardless of their background or location.{% endif %}</p>
+                    <p>{% if language == 'ar' %}نحن نستخدم أحدث التقنيات لإنشاء تجارب تعليمية تفاعلية وجذابة تتكيف مع الاحتياجات الفردية وأنماط التعلم. تم تصميم منصتنا لتعزيز الفضول والتفكير النقدي وعادات التعلم مدى الحياة.{% else %}We leverage cutting-edge technology to create engaging, interactive learning experiences that adapt to individual needs and learning styles. Our platform is designed to foster curiosity, critical thinking, and lifelong learning habits.{% endif %}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section class="team">
+        <div class="container">
+            <h2 class="section-title">{% if language == 'ar' %}تعرّف على فريقنا{% else %}Meet Our Team{% endif %}</h2>
+            <div class="team-grid">
+                <div class="team-member">
+                    <div class="member-img">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="member-info">
+                        <h3>{% if language == 'ar' %}أليكس جونسون{% else %}Alex Johnson{% endif %}</h3>
+                        <p>{% if language == 'ar' %}المؤسس والرئيس التنفيذي{% else %}Founder & CEO{% endif %}</p>
+                    </div>
+                </div>
+                <div class="team-member">
+                    <div class="member-img">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="member-info">
+                        <h3>{% if language == 'ar' %}سارة ويليامز{% else %}Sarah Williams{% endif %}</h3>
+                        <p>{% if language == 'ar' %}رئيسة المناهج{% else %}Head of Curriculum{% endif %}</p>
+                    </div>
+                </div>
+                <div class="team-member">
+                    <div class="member-img">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="member-info">
+                        <h3>{% if language == 'ar' %}مايكل تشن{% else %}Michael Chen{% endif %}</h3>
+                        <p>{% if language == 'ar' %}المطور الرئيسي{% else %}Lead Developer{% endif %}</p>
+                    </div>
+                </div>
+                <div class="team-member">
+                    <div class="member-img">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="member-info">
+                        <h3>{% if language == 'ar' %}إيما رودريغيز{% else %}Emma Rodriguez{% endif %}</h3>
+                        <p>{% if language == 'ar' %}مصممة تجربة المستخدم{% else %}UX Designer{% endif %}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="container">
+            <h2 class="section-title">{% if language == 'ar' %}بالأرقام{% else %}By The Numbers{% endif %}</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">50K+</div>
+                    <div class="stat-text">{% if language == 'ar' %}متعلم نشط{% else %}Active Learners{% endif %}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">200+</div>
+                    <div class="stat-text">{% if language == 'ar' %}دورة تدريبية{% else %}Courses{% endif %}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">95%</div>
+                    <div class="stat-text">{% if language == 'ar' %}معدل الرضا{% else %}Satisfaction Rate{% endif %}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">40+</div>
+                    <div class="stat-text">{% if language == 'ar' %}دولة{% else %}Countries{% endif %}</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Simple scroll animation for elements entering viewport
+        document.addEventListener('DOMContentLoaded', function() {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animationPlayState = 'running';
+                    }
+                });
+            }, observerOptions);
+
+            // Observe all animated elements
+            document.querySelectorAll('.mission-content, .section-title, .team-member, .stat-item').forEach(el => {
+                el.style.animationPlayState = 'paused';
+                observer.observe(el);
+            });
+        });
+    </script>
+{% endblock %}

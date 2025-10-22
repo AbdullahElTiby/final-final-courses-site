@@ -1,0 +1,205 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ 'Edit Category' if category else 'Add New Category' }} - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex items-center mb-6">
+        <a href="{{ url_for('admin.admin_categories') }}" class="text-blue-600 hover:text-blue-500 mr-4">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <div>
+            <h1 class="text-3xl font-bold theme-text-primary mb-2">
+                {{ 'Edit Category' if category else 'Add New Category' }}
+            </h1>
+            <p class="theme-text-muted">
+                {{ 'Update category information' if category else 'Create a new course category' }}
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-2xl">
+    <div class="theme-card rounded-xl p-6 border theme-border">
+        <form method="POST" class="space-y-6">
+            <!-- Name -->
+            <div>
+                <label for="name" class="block text-sm font-medium theme-text-primary mb-2" data-admin-translate="category_name">
+                    Category Name *
+                </label>
+                <input type="text" 
+                       id="name" 
+                       name="name" 
+                       value="{{ category.name if category else '' }}" 
+                       required
+                       data-admin-placeholder="enter_category_name"
+                       placeholder="Enter category name"
+                       class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label for="description" class="block text-sm font-medium theme-text-primary mb-2" data-admin-translate="description">
+                    Description
+                </label>
+                <textarea id="description" 
+                          name="description" 
+                          rows="3"
+                          data-admin-placeholder="enter_category_description"
+                          placeholder="Enter category description"
+                          class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500">{{ category.description if category else '' }}</textarea>
+            </div>
+
+            <!-- Color and Icon Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <!-- Color -->
+                <div>
+                    <label for="color" class="block text-sm font-medium theme-text-primary mb-2" data-admin-translate="color">
+                        Color
+                    </label>
+                    <div class="flex items-center space-x-3">
+                        <input type="color" 
+                               id="color" 
+                               name="color" 
+                               value="{{ category.color if category else '#3B82F6' }}"
+                               class="h-10 w-20 bg-white/80 border border-red-200 rounded cursor-pointer">
+                        <input type="text" 
+                               id="color_text" 
+                               value="{{ category.color if category else '#3B82F6' }}"
+                               data-admin-placeholder="hex_color"
+                               placeholder="#3B82F6"
+                               class="flex-1 px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <!-- Icon -->
+                <div>
+                    <label for="icon" class="block text-sm font-medium theme-text-primary mb-2" data-admin-translate="icon">
+                        Icon
+                    </label>
+                    <div class="flex items-center space-x-3">
+                        <div id="icon_preview" class="w-10 h-10 bg-white/80 border border-red-200 rounded-lg flex items-center justify-center">
+                            <i class="{{ category.icon if category else 'fas fa-folder' }}"></i>
+                        </div>
+                        <input type="text" 
+                               id="icon" 
+                               name="icon" 
+                               value="{{ category.icon if category else 'fas fa-folder' }}"
+                               data-admin-placeholder="font_awesome_class"
+                               placeholder="fas fa-folder"
+                               class="flex-1 px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sort Order and Status Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <!-- Sort Order -->
+                <div>
+                    <label for="sort_order" class="block text-sm font-medium theme-text-primary mb-2" data-admin-translate="sort_order">
+                        Sort Order
+                    </label>
+                    <input type="number" 
+                           id="sort_order" 
+                           name="sort_order" 
+                           value="{{ category.sort_order if category else 0 }}"
+                           min="0"
+                           data-admin-placeholder="sort_order_number"
+                           placeholder="0"
+                           class="w-full px-3 py-2 bg-white/80 border border-red-200 rounded-lg theme-text-primary placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <!-- Status -->
+                <div>
+                    <label class="block text-sm font-medium theme-text-primary mb-2" data-admin-translate="status">
+                        Status
+                    </label>
+                    <div class="flex items-center space-x-3">
+                        <input type="checkbox" 
+                               id="is_active" 
+                               name="is_active" 
+                               {{ 'checked' if category and category.is_active else 'checked' }}
+                               class="w-4 h-4 text-blue-600 bg-white/80 border-red-200 rounded focus:ring-blue-500">
+                        <label for="is_active" class="text-sm theme-text-primary" data-admin-translate="active">
+                            Active
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview -->
+            <div>
+                <label class="block text-sm font-medium theme-text-primary mb-2" data-admin-translate="preview">
+                    Preview
+                </label>
+                <div class="bg-white/80/50 rounded-lg p-4 border border-red-200">
+                    <div class="flex items-center">
+                        <div id="preview_icon" class="w-12 h-12 rounded-lg flex items-center justify-center" style="background-color: {{ category.color if category else '#3B82F6' }}20;">
+                            <i class="{{ category.icon if category else 'fas fa-folder' }} text-xl" style="color: {{ category.color if category else '#3B82F6' }};"></i>
+                        </div>
+                        <div class="ml-4">
+                            <h3 id="preview_name" class="text-lg font-semibold theme-text-primary">{{ category.name if category else 'Category Name' }}</h3>
+                            <p id="preview_description" class="text-sm theme-text-muted">{{ category.description if category else 'Category description' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="flex justify-end space-x-4 pt-6 border-t border-red-200">
+                <a href="{{ url_for('admin.admin_categories') }}"
+                   class="px-4 py-2 bg-gray-600 hover:bg-gray-500 theme-text-primary rounded-lg transition-colors">
+                    <span data-admin-translate="cancel">Cancel</span>
+                </a>
+                <button type="submit" 
+                        class="px-4 py-2 bg-blue-600 hover:bg-blue-700 theme-text-primary rounded-lg transition-colors">
+                    <i class="fas fa-save mr-2"></i>
+                    <span data-admin-translate="save">{{ 'Update Category' if category else 'Create Category' }}</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Sync color inputs
+document.getElementById('color').addEventListener('input', function(e) {
+    document.getElementById('color_text').value = e.target.value;
+    updatePreview();
+});
+
+document.getElementById('color_text').addEventListener('input', function(e) {
+    if (/^#[0-9A-F]{6}$/i.test(e.target.value)) {
+        document.getElementById('color').value = e.target.value;
+        updatePreview();
+    }
+});
+
+// Update icon preview
+document.getElementById('icon').addEventListener('input', function(e) {
+    const iconPreview = document.getElementById('icon_preview');
+    iconPreview.innerHTML = `<i class="${e.target.value}"></i>`;
+    updatePreview();
+});
+
+// Update name preview
+document.getElementById('name').addEventListener('input', updatePreview);
+
+// Update description preview
+document.getElementById('description').addEventListener('input', updatePreview);
+
+function updatePreview() {
+    const name = document.getElementById('name').value || 'Category Name';
+    const description = document.getElementById('description').value || 'Category description';
+    const color = document.getElementById('color').value;
+    const icon = document.getElementById('icon').value;
+    
+    document.getElementById('preview_name').textContent = name;
+    document.getElementById('preview_description').textContent = description;
+    
+    const previewIcon = document.getElementById('preview_icon');
+    previewIcon.style.backgroundColor = color + '20';
+    previewIcon.innerHTML = `<i class="${icon} text-xl" style="color: ${color};"></i>`;
+}
+</script>
+{% endblock %}

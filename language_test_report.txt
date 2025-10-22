@@ -1,0 +1,103 @@
+LANGUAGE SWITCHING TEST REPORT
+========================================
+
+[PASS] Flask Application Startup
+    Details: App started successfully
+
+[PASS] Page Access - Home Page
+    Details: Status: 200
+
+[PASS] Page Access - Courses Page
+    Details: Status: 200
+
+[PASS] Page Access - About Page
+    Details: Status: 200
+
+[PASS] Page Access - Contact Page
+    Details: Status: 200
+
+[PASS] Language Switcher - /
+    Details: Language switcher found
+
+[FAIL] Language Links - /
+    Details: Missing language links
+
+[PASS] Language Switcher - /courses
+    Details: Language switcher found
+
+[FAIL] Language Links - /courses
+    Details: Missing language links
+
+[PASS] Language Switcher - /about
+    Details: Language switcher found
+
+[FAIL] Language Links - /about
+    Details: Missing language links
+
+[FAIL] Server-side AR Switch - /
+    Details: RTL direction not set
+
+[PASS] Arabic Content - /
+    Details: Arabic text found
+
+[FAIL] Server-side EN Switch - /
+    Details: LTR direction not set
+
+[FAIL] Server-side AR Switch - /courses
+    Details: RTL direction not set
+
+[PASS] Arabic Content - /courses
+    Details: Arabic text found
+
+[FAIL] Server-side EN Switch - /courses
+    Details: LTR direction not set
+
+[FAIL] Server-side AR Switch - /about
+    Details: RTL direction not set
+
+[PASS] Arabic Content - /about
+    Details: Arabic text found
+
+[FAIL] Server-side EN Switch - /about
+    Details: LTR direction not set
+
+[PASS] JavaScript Function - changeLanguage(
+    Details: Function found
+
+[PASS] JavaScript Function - updateServerLanguage(
+    Details: Function found
+
+[PASS] JavaScript Function - updateClientLanguage(
+    Details: Function found
+
+[PASS] JavaScript Function - translations[
+    Details: Function found
+
+[FAIL] JavaScript Function - fetchTranslatedContent(
+    Details: Function not found
+
+[PASS] Translation Object
+    Details: Translation object found
+
+[FAIL] AJAX Language Change
+    Details: Status: 404
+
+[PASS] Dynamic Course Translation
+    Details: Found 20 EN and 20 AR titles
+
+[FAIL] Course Title Translation
+    Details: Titles are identical - no translation
+
+[FAIL] Session Persistence
+    Details: Language preference not persisted
+
+[FAIL] Error Handling - Invalid Language
+    Details: Did not default correctly
+
+[PASS] RTL CSS Support
+    Details: Found 5 RTL indicators
+
+
+SUMMARY:
+Total: 32, Passed: 18, Failed: 14
+Success Rate: 56.2%

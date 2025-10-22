@@ -1,0 +1,228 @@
+{% extends "layout.html" %}
+
+{% block title %}Buy {{ course.get_localized_title(current_lang) }} - Talent Scope{% endblock %}
+
+{% block content %}
+<section class="theme-bg-primary min-h-screen py-20">
+    <div class="container mx-auto px-4">
+        <div class="max-w-4xl mx-auto">
+            <!-- Checkout Header -->
+            <div class="text-center mb-12">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4 theme-text-primary" data-translate="complete_purchase">Complete Your Purchase</h1>
+                <p class="text-xl theme-text-secondary">You're just one step away from mastering {{ course.get_localized_title(current_lang) }}</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Course Summary -->
+                <div>
+                    <div class="theme-card rounded-xl p-6 border theme-border shadow-lg">
+                        <h2 class="text-2xl font-bold mb-6 theme-text-primary" data-translate="course_summary">Course Summary</h2>
+                        
+                        <div class="flex gap-6 mb-6">
+                            {% if course.image_url %}
+                            <img src="{{ course.image_url }}" alt="{{ course.get_localized_title(current_lang) }}" class="w-32 h-32 object-cover rounded-lg">
+                            {% else %}
+                            <div class="w-32 h-32 bg-red-600 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-code text-4xl text-white"></i>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="flex-1">
+                                <h3 class="text-xl font-semibold mb-2 theme-text-primary">{{ course.get_localized_title(current_lang) }}</h3>
+                                <p class="theme-text-muted text-sm mb-2">{{ course.get_localized_category(current_lang) or 'Programming' }}</p>
+                                <div class="flex items-center space-x-4 text-sm theme-text-muted">
+                                    <span><i class="fas fa-clock mr-1"></i>40 hours</span>
+                                    <span><i class="fas fa-signal mr-1"></i>Intermediate</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="border-t theme-border pt-4">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="theme-text-muted" data-translate="course_price">Course Price</span>
+                                <span class="text-xl font-bold theme-text-primary">${{ "%.2f"|format(course.price) }}</span>
+                            </div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="theme-text-muted" data-translate="platform_fee">Platform Fee</span>
+                                <span class="theme-text-primary">$0.00</span>
+                            </div>
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="theme-text-muted" data-translate="tax">Tax</span>
+                                <span class="theme-text-primary">$0.00</span>
+                            </div>
+                            <div class="border-t theme-border pt-4">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xl font-semibold theme-text-primary" data-translate="total">Total</span>
+                                    <span class="text-2xl font-bold text-blue-600">${{ "%.2f"|format(course.price) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- What's Included -->
+                    <div class="theme-card rounded-xl p-6 border theme-border shadow-lg mt-6">
+                        <h3 class="text-xl font-semibold mb-4 theme-text-primary" data-translate="whats_included">What's Included</h3>
+                        <ul class="space-y-2">
+                            <li class="flex items-center theme-text-secondary">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span data-translate="lifetime_access_content">Lifetime access to course content</span>
+                            </li>
+                            <li class="flex items-center theme-text-secondary">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>{{ course.video_count or '50+' }} <span data-translate="video_lessons">video lessons</span></span>
+                            </li>
+                            <li class="flex items-center theme-text-secondary">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>{{ course.resource_count or '20+' }} <span data-translate="downloadable_resources">downloadable resources</span></span>
+                            </li>
+                            <li class="flex items-center theme-text-secondary">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span data-translate="certificate_of_completion">Certificate of completion</span>
+                            </li>
+                            <li class="flex items-center theme-text-secondary">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span data-translate="day_money_back_guarantee">30-day money-back guarantee</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Payment Form -->
+                <div>
+                    <div class="theme-card rounded-xl p-6 border theme-border shadow-lg">
+                        <h2 class="text-2xl font-bold mb-6 theme-text-primary" data-translate="payment_information">Payment Information</h2>
+                        
+                        <form id="paymentForm">
+                            <!-- Email -->
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium mb-2 text-gray-700" data-translate="email_address">Email Address</label>
+                                <input type="email" required class="w-full bg-eae0be border border-red-600 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 theme-text-primary" placeholder="your@email.com" data-translate-placeholder="your_email">
+                            </div>
+                            
+                            <!-- Card Information -->
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium mb-2 text-gray-700" data-translate="card_number">Card Number</label>
+                                <div class="relative">
+                                    <input type="text" required class="w-full bg-eae0be border border-red-600 rounded-lg px-4 py-3 pr-12 focus:outline-none focus:ring-2 focus:ring-blue-500 theme-text-primary" placeholder="1234 5678 9012 3456" maxlength="19" data-translate-placeholder="card_placeholder">
+                                    <div class="absolute right-3 top-3 flex space-x-1">
+                                        <i class="fab fa-cc-visa text-blue-600"></i>
+                                        <i class="fab fa-cc-mastercard text-red-500"></i>
+                                        <i class="fab fa-cc-amex text-blue-400"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4 mb-6">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2 text-gray-700" data-translate="expiry_date">Expiry Date</label>
+                                    <input type="text" required class="w-full bg-eae0be border border-red-600 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 theme-text-primary" placeholder="MM/YY" maxlength="5" data-translate-placeholder="expiry_placeholder">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2 text-gray-700" data-translate="cvv">CVV</label>
+                                    <input type="text" required class="w-full bg-eae0be border border-red-600 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 theme-text-primary" placeholder="123" maxlength="4" data-translate-placeholder="cvv_placeholder">
+                                </div>
+                            </div>
+                            
+                            <!-- Cardholder Name -->
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium mb-2 text-gray-700" data-translate="cardholder_name">Cardholder Name</label>
+                                <input type="text" required class="w-full bg-eae0be border border-red-600 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 theme-text-primary" placeholder="John Doe" data-translate-placeholder="name_placeholder">
+                            </div>
+                            
+                            <!-- Billing Address -->
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium mb-2 text-gray-700" data-translate="billing_address">Billing Address</label>
+                                <input type="text" class="w-full bg-eae0be border border-red-600 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 theme-text-primary mb-3" placeholder="Street Address" data-translate-placeholder="street_address">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <input type="text" class="w-full bg-eae0be border border-red-600 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 theme-text-primary" placeholder="City" data-translate-placeholder="city">
+                                    <input type="text" class="w-full bg-eae0be border border-red-600 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 theme-text-primary" placeholder="ZIP Code" data-translate-placeholder="zip_code">
+                                </div>
+                            </div>
+                            
+                            <!-- Security Badge -->
+                            <div class="bg-gray-100 rounded-lg p-4 mb-6 flex items-center justify-center">
+                                <i class="fas fa-lock text-green-600 mr-2"></i>
+                                <span class="text-sm theme-text-secondary" data-translate="your_payment_secure">Your payment information is secure and encrypted</span>
+                            </div>
+                            
+                            <!-- Submit Button -->
+                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-6 py-4 rounded-lg font-semibold btn-glow text-lg">
+                                <i class="fas fa-lock mr-2"></i>
+                                <span data-translate="complete_purchase_amount">Complete Purchase</span> - ${{ "%.2f"|format(course.price) }}
+                            </button>
+                            
+                            <!-- Money Back Guarantee -->
+                            <div class="text-center mt-4">
+                                <span class="text-sm theme-text-muted">
+                                    <i class="fas fa-shield-alt text-green-600 mr-1"></i>
+                                    <span data-translate="day_money_back_guarantee">30-Day Money Back Guarantee</span>
+                                </span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Trust Badges -->
+            <div class="mt-12 text-center">
+                <div class="theme-card rounded-xl p-6 border theme-border shadow-lg">
+                    <p class="theme-text-secondary mb-4" data-translate="trusted_by_students">Trusted by over 50,000 students worldwide</p>
+                    <div class="flex justify-center items-center space-x-8">
+                        <i class="fab fa-cc-stripe text-3xl text-blue-600"></i>
+                        <i class="fab fa-cc-paypal text-3xl text-blue-600"></i>
+                        <i class="fab fa-cc-apple-pay text-3xl text-blue-600"></i>
+                        <i class="fab fa-google-pay text-3xl text-blue-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.getElementById('paymentForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Show loading state
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+        const currentLang = localStorage.getItem('language') || 'en';
+        const processingText = currentLang === 'ar' ? 'جاري المعالجة...' : 'Processing...';
+        submitBtn.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i>${processingText}`;
+    submitBtn.disabled = true;
+    
+    // Simulate payment processing
+    setTimeout(() => {
+        // Show success message
+        const successHtml = `
+            <div class="bg-green-50 border border-green-200 rounded-lg p-6 text-center">
+                <i class="fas fa-check-circle text-4xl text-green-600 mb-4"></i>
+                <h3 class="text-2xl font-bold mb-2 theme-text-primary" data-translate="payment_successful">Payment Successful!</h3>
+                <p class="theme-text-secondary mb-4" data-translate="thank_you_purchasing" data-course="{{ course.get_localized_title(current_lang) }}">Thank you for purchasing {{ course.get_localized_title(current_lang) }}. You now have lifetime access to the course.</p>
+                <a href="{{ url_for('courses.course_detail', id=course.id) }}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold inline-block" data-translate="go_to_course">
+                    Go to Course
+                </a>
+            </div>
+        `;
+        
+        document.querySelector('.theme-border').innerHTML = successHtml;
+    }, 2000);
+});
+
+// Format card number input
+document.querySelector('input[placeholder="1234 5678 9012 3456"]').addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\s/g, '');
+    let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+    e.target.value = formattedValue;
+});
+
+// Format expiry date input
+document.querySelector('input[placeholder="MM/YY"]').addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.length >= 2) {
+        value = value.slice(0, 2) + '/' + value.slice(2, 4);
+    }
+    e.target.value = value;
+});
+</script>
+{% endblock %}

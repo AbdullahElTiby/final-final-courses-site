@@ -1,0 +1,161 @@
+{% extends "layout.html" %}
+
+{% block title %}Reports - Talent Scope{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header Section -->
+        <div class="text-center mb-12 fade-in">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4 neon-text" data-translate="reports_title">
+                Reports - Bakkah Learning
+            </h1>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed" data-translate="reports_subtitle">
+                Accessing Research and Insights: Download or view free reports on topics like project management, IT, business analysis, and organizational strategies—aligning with Bakkah's focus on education and training.
+            </p>
+        </div>
+
+        <!-- Main Content Card -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 md:p-12 card-hover">
+            <!-- Reports Description -->
+            <div class="mb-8">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4" data-translate="what_it_used_for">
+                    What It's Used For
+                </h2>
+                <div class="space-y-4 text-gray-600">
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-download text-red-500 mt-1"></i>
+                        <div>
+                            <h3 class="font-semibold text-gray-800" data-translate="accessing_research">Accessing Research and Insights</h3>
+                            <p data-translate="research_description">
+                                It's designed for users to download or view free reports on topics like project management, IT, business analysis, and organizational strategies—aligning with Bakkah's focus on education and training. This would serve as a value-add for professionals seeking data-driven content to inform career or business decisions.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-headset text-red-500 mt-1"></i>
+                        <div>
+                            <h3 class="font-semibold text-gray-800" data-translate="inquiries_support">Inquiries and Support</h3>
+                            <p data-translate="support_description">
+                                The primary interactive element is a WhatsApp link for direct messaging (to +966 59 903 5013), likely for questions about upcoming reports, custom requests, or general support.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-rocket text-red-500 mt-1"></i>
+                        <div>
+                            <h3 class="font-semibold text-gray-800" data-translate="future_expansion">Future Expansion</h3>
+                            <p data-translate="expansion_description">
+                                As a category page, it's positioned to grow into a resource library, similar to Bakkah's Knowledge Center or Webinars sections, but currently lacks depth.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Features -->
+            <div class="mb-10">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6" data-translate="key_features">Key Features</h2>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-gradient-to-r from-red-50 to-pink-50 p-6 rounded-xl border border-red-100">
+                        <div class="flex items-center space-x-3 mb-3">
+                            <i class="fas fa-heading text-red-500 text-xl"></i>
+                            <h3 class="font-semibold text-gray-800" data-translate="heading_branding">Heading and Branding</h3>
+                        </div>
+                        <p class="text-gray-600" data-translate="heading_description">
+                            Simple title emphasizing reports in the context of Bakkah Learning.
+                        </p>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-xl border border-green-100">
+                        <div class="flex items-center space-x-3 mb-3">
+                            <i class="fas fa-link text-green-500 text-xl"></i>
+                            <h3 class="font-semibold text-gray-800" data-translate="contact_integration">Contact Integration</h3>
+                        </div>
+                        <p class="text-gray-600" data-translate="contact_description">
+                            Easy access to WhatsApp for real-time assistance.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="mt-6 bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-xl border border-blue-100">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <i class="fas fa-info-circle text-blue-500 text-xl"></i>
+                        <h3 class="font-semibold text-gray-800" data-translate="current_status">Current Status</h3>
+                    </div>
+                    <p class="text-gray-600" data-translate="status_description">
+                        No other sections, buttons, lists, or downloads are present at this time.
+                    </p>
+                </div>
+            </div>
+
+            <!-- WhatsApp Contact Button -->
+            <div class="text-center">
+                <a href="https://wa.me/966599035013" 
+                   target="_blank" 
+                   class="inline-flex items-center space-x-3 bg-green-500 hover:bg-green-600 text-white font-semibold py-4 px-8 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl btn-glow">
+                    <i class="fab fa-whatsapp text-2xl"></i>
+                    <span data-translate="contact_whatsapp">Contact us on WhatsApp</span>
+                    <span class="text-sm opacity-90">+966 59 903 5013</span>
+                </a>
+                <p class="mt-4 text-sm text-gray-500" data-translate="whatsapp_replies">
+                    Typically replies instantly
+                </p>
+            </div>
+        </div>
+
+        <!-- Additional Information -->
+        <div class="mt-8 text-center">
+            <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-6">
+                <i class="fas fa-lightbulb text-yellow-500 text-2xl mb-3"></i>
+                <h3 class="text-lg font-semibold text-gray-800 mb-2" data-translate="coming_soon">Coming Soon</h3>
+                <p class="text-gray-600" data-translate="future_reports">
+                    We're working on expanding our reports library with more comprehensive resources and downloadable content. Stay tuned for updates!
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .fade-in {
+        animation: fadeIn 0.8s ease-in;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .card-hover {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .card-hover:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-glow {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-glow::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.5s;
+    }
+    
+    .btn-glow:hover::before {
+        left: 100%;
+    }
+</style>
+{% endblock %}
